@@ -18,13 +18,18 @@
     <dimen name="spacing_16">64dp</dimen>
 
     <!-- Section gaps (replaces divider lines per DESIGN.md) -->
-    <dimen name="section_gap">32dp</dimen>
+    <dimen name="section_gap">16dp</dimen>
     <dimen name="row_gap">20dp</dimen>
     <dimen name="card_gap">8dp</dimen>
     <dimen name="card_gap_grid">12dp</dimen>
 
-    <!-- Screen horizontal padding -->
-    <dimen name="screen_padding_horizontal">16dp</dimen>
+    <!-- Screen horizontal padding — widened for an immersive, editorial feel -->
+    <dimen name="screen_padding_horizontal">20dp</dimen>
+
+    <!-- Cinematic poster sizing (v2) — larger, poster-first cards -->
+    <dimen name="poster_card_width">160dp</dimen>
+    <dimen name="poster_card_height">236dp</dimen>
+    <dimen name="hero_height">500dp</dimen>
 
     <!-- ══════════════════════════════════════════ -->
     <!-- BORDER RADIUS               -->
@@ -55,6 +60,8 @@
     <!-- We use tonal layering, not drop shadows.  -->
     <!-- Only floating modals get elevation.       -->
     <dimen name="elevation_card">0dp</dimen>
+    <!-- Posters get a soft cinematic lift with a coloured spot shadow (API 28+) -->
+    <dimen name="elevation_card_raised">10dp</dimen>
     <dimen name="elevation_modal">4dp</dimen>
     <dimen name="elevation_bottom_nav">8dp</dimen>
 

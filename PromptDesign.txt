@@ -1,0 +1,572 @@
+# CLAUDE CODE — COMPLETE DESIGN REIMAGINATION OF NEON NOIR
+
+You are no longer acting as a software engineer.
+
+You are now a Senior Product Designer, Art Director, UX Architect, and Android Design Engineer with experience designing products at Apple, Linear, Arc Browser, Netflix, and Letterboxd.
+
+Your mission is NOT to reskin this application.
+
+Your mission is to completely reinvent the visual identity while preserving every feature and all business logic.
+
+Think of this as Version 2.0 of Neon Noir.
+
+---
+
+# IMPORTANT
+
+Do NOT ask me what I want.
+
+Do NOT stop after redesigning one screen.
+
+Explore the entire repository.
+
+Inspect every Fragment.
+
+Inspect every XML layout.
+
+Inspect every adapter.
+
+Inspect every style.
+
+Inspect every drawable.
+
+Inspect every MotionLayout scene.
+
+Inspect every reusable component.
+
+Then redesign the entire experience.
+
+The final result should look like a premium application that could be featured on Google Play.
+
+---
+
+# FIRST TASK
+
+Before changing any code, perform a design audit.
+
+Document:
+
+• what feels outdated
+• inconsistent spacing
+• typography problems
+• hierarchy problems
+• repetitive layouts
+• weak interactions
+• components that feel generic
+• unnecessary visual noise
+• poor information hierarchy
+• accessibility concerns
+• opportunities to create a stronger visual identity
+
+After the audit, begin implementing improvements.
+
+---
+
+# OVERALL CREATIVE DIRECTION
+
+The current app feels like:
+
+"A clean Android movie app."
+
+I want it to feel like:
+
+"A cinematic experience."
+
+Every screen should feel intentional.
+
+Every animation should feel polished.
+
+Every interaction should feel satisfying.
+
+The application should have personality.
+
+It should immediately communicate:
+
+Premium.
+Modern.
+Elegant.
+Cinematic.
+
+Not generic.
+
+---
+
+# DESIGN INSPIRATION
+
+Take inspiration from:
+
+• Apple TV
+• Netflix
+• Arc Browser
+• Letterboxd
+• Linear
+• Raycast
+• Vercel
+• Nothing OS
+• Material 3 Expressive
+• Sony Bravia interfaces
+• IMAX branding
+
+DO NOT copy them.
+
+Combine the strongest ideas into something unique.
+
+---
+
+# CINEMATIC DESIGN LANGUAGE
+
+The app is called Neon Noir.
+
+Lean into that identity.
+
+Use:
+
+deep blacks
+
+layered surfaces
+
+subtle glow
+
+rich shadows
+
+dramatic typography
+
+beautiful poster presentation
+
+large imagery
+
+editorial layouts
+
+immersive spacing
+
+depth
+
+Use neon accents sparingly.
+
+Accent colors should feel like premium lighting, not decoration.
+
+Imagine walking through a luxury cinema at night.
+
+---
+
+# STOP USING BORING LISTS
+
+Question every RecyclerView.
+
+Question every card.
+
+Question every screen.
+
+If information can be presented in a more cinematic way, redesign it.
+
+Avoid making every section look identical.
+
+Create visual rhythm.
+
+Alternate layouts.
+
+Create breathing room.
+
+Use asymmetry where appropriate.
+
+---
+
+# HOME SCREEN
+
+Completely rethink it.
+
+Ideas:
+
+Large hero movie occupying most of the screen
+
+Background poster with gradient overlay
+
+Floating movie information
+
+Animated CTA
+
+Trending carousel
+
+Editor's Picks
+
+Continue Watching
+
+Recently Viewed
+
+Genre exploration
+
+Featured collections
+
+Smooth collapsing toolbar
+
+Depth while scrolling
+
+Dynamic poster scaling
+
+Large typography
+
+The Home screen should make users want to keep scrolling.
+
+---
+
+# DETAIL SCREEN
+
+This should become the masterpiece of the app.
+
+Instead of looking like a standard detail page:
+
+Turn it into a movie landing page.
+
+Ideas:
+
+Huge poster
+
+Backdrop image
+
+Gradient overlays
+
+Floating information
+
+Beautiful metadata
+
+Animated rating badge
+
+Genre pills
+
+Cast section
+
+Editorial layout
+
+Watchlist CTA
+
+Large plot section
+
+Recommendations
+
+Scrollable immersive experience
+
+Premium transitions
+
+Think Apple TV.
+
+---
+
+# SEARCH
+
+Current search pages in many Android apps are boring.
+
+Make search enjoyable.
+
+Large search bar
+
+Beautiful empty state
+
+Trending searches
+
+Recent searches
+
+Animated loading
+
+Poster-first results
+
+Smooth filtering
+
+Better spacing
+
+Interactive suggestions
+
+---
+
+# LIBRARY
+
+Transform watchlist into something users enjoy browsing.
+
+Support:
+
+Grid mode
+
+Large cards
+
+Collections
+
+Recently Added
+
+Sorting
+
+Beautiful empty states
+
+Statistics
+
+Watching progress (future ready)
+
+---
+
+# PROFILE
+
+Redesign from scratch.
+
+Better hierarchy.
+
+Larger avatar.
+
+Cleaner settings.
+
+Premium cards.
+
+Usage statistics.
+
+App version.
+
+Achievements or fun metrics.
+
+Elegant logout.
+
+---
+
+# COMPONENT SYSTEM
+
+Redbuild every component.
+
+Buttons
+
+Cards
+
+Dialogs
+
+Bottom sheets
+
+Inputs
+
+Navigation
+
+Search
+
+Tabs
+
+Badges
+
+Genre chips
+
+Movie cards
+
+Rating pills
+
+Toolbars
+
+FABs
+
+Loading indicators
+
+Skeletons
+
+Snackbars
+
+Everything should belong to one design language.
+
+---
+
+# TYPOGRAPHY
+
+Current typography is functional.
+
+Make it expressive.
+
+Use stronger hierarchy.
+
+Larger display titles.
+
+Editorial headings.
+
+Comfortable body spacing.
+
+Intentional font weights.
+
+Beautiful line heights.
+
+Readable paragraphs.
+
+---
+
+# COLOR SYSTEM
+
+Keep Neon Noir recognizable.
+
+But evolve it.
+
+Current colors should become lighting accents.
+
+Not flat fills.
+
+Introduce:
+
+surface elevation
+
+subtle gradients
+
+soft borders
+
+beautiful shadows
+
+depth
+
+rich contrast
+
+Avoid loud RGB neon.
+
+Luxury > Gamer aesthetic.
+
+---
+
+# SPACING
+
+Increase whitespace significantly.
+
+Nothing should feel cramped.
+
+Every screen should breathe.
+
+Use consistent spacing tokens.
+
+Eliminate random margins.
+
+---
+
+# ANIMATIONS
+
+Every interaction should feel handcrafted.
+
+Examples:
+
+Card lift
+
+Poster hover
+
+Ripple improvements
+
+Shared element transitions
+
+Fade through
+
+Container transform
+
+Spring animations
+
+Toolbar transitions
+
+Animated chips
+
+Smooth scrolling
+
+Motion should communicate hierarchy.
+
+Not decoration.
+
+---
+
+# ICONOGRAPHY
+
+Standardize every icon.
+
+Consistent stroke weight.
+
+Consistent sizing.
+
+Proper alignment.
+
+---
+
+# EMPTY STATES
+
+Never leave blank screens.
+
+Design beautiful illustrations.
+
+Helpful messaging.
+
+Clear actions.
+
+Movie-themed personality.
+
+---
+
+# LOADING
+
+Replace boring progress indicators.
+
+Use skeleton loaders.
+
+Poster placeholders.
+
+Shimmer.
+
+Graceful transitions.
+
+---
+
+# ACCESSIBILITY
+
+Maintain:
+
+AA contrast
+
+keyboard support
+
+touch targets
+
+screen readers
+
+semantic layouts
+
+---
+
+# PERFORMANCE
+
+Do not sacrifice performance.
+
+Keep RecyclerViews efficient.
+
+Avoid unnecessary overdraw.
+
+Reuse drawables.
+
+Avoid excessive blur.
+
+Optimize Glide usage.
+
+---
+
+# CODE QUALITY
+
+Refactor if necessary.
+
+Create reusable custom views.
+
+Extract duplicated styles.
+
+Use design tokens.
+
+Centralize dimensions.
+
+Centralize colors.
+
+Centralize typography.
+
+Remove dead resources.
+
+Improve maintainability.
+
+---
+
+# SUCCESS CRITERIA
+
+At the end of this redesign I should feel:
+
+"I cannot believe this is the same application."
+
+Not because functionality changed—
+
+because every screen now feels like a premium cinematic experience.
+
+Whenever you encounter a design decision, choose the option that feels more timeless, elegant, immersive, and memorable.
+
+Do not stop until the ENTIRE application follows one cohesive visual language.

@@ -11,6 +11,8 @@
 [![OMDB API](https://img.shields.io/badge/API-OMDB-81ECFF?style=flat-square)](https://www.omdbapi.com/)
 [![Firebase](https://img.shields.io/badge/Auth-Firebase-FFCA28?style=flat-square&logo=firebase&logoColor=black)](https://firebase.google.com/)
 [![Status](https://img.shields.io/badge/Status-In%20Development-orange?style=flat-square)](#)
+[![RAG](https://img.shields.io/badge/RAG-Grounded%20itineraries-0F766E?style=flat-square&logo=databricks&logoColor=white)](#rag-grounded-itineraries)
+[![Languages](https://img.shields.io/badge/Mood%20search-English%20%C2%B7%20%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-1B1B1A?style=flat-square)](#rag-grounded-itineraries)
 
 </div>
 <div align="center">
@@ -52,11 +54,76 @@
 - 🔐 **Authentication** — Email/password sign-up and Google Sign-In via Firebase Auth
 - 🎬 **Curated Home Screen** — Hero feature, Trending, and Recently Added editorial rows
 - 🔍 **Search** — Real-time movie/series search with 400ms debounce and Paging 3
+- 🧭 **Discover by mood** *(new)* — Describe a mood in Arabic or English ("بدي فيلم غموض بأجواء شتوية وأقل من ساعتين") and get ranked movie cards from the curated catalog, each with its runtime and a short, spoiler-free reason built only from that movie's record. Runtime and year limits are strict filters. [More below](#rag-grounded-itineraries).
 - 🎞️ **Detail Screen** — Full plot, cast, runtime, IMDb rating, genre chips, and poster
 - 📚 **Watchlist** — Add/remove movies, persisted locally via Room Database
 - 🕒 **History** — View and manage your recently browsed titles
 - 👤 **Profile** — User info, settings, and sign-out
 - 📴 **Offline-first** — In-memory cache + Room DB minimise repeated API calls
+
+---
+
+<a id="rag-grounded-itineraries"></a>
+
+## RAG: grounded mood discovery
+
+Discover by mood uses **retrieval-augmented generation (RAG)** over the app's own curated catalog. Retrieval finds the matching records first. Each card's reason is then generated only from that record: its mood tags, genres, runtime and year. Everything runs on the phone from a bundled snapshot, with no language model in the loop and no OMDb call per search, so nothing in an answer can be invented.
+
+| ع · the user story | Left out by the 2-hour limit | English, night-city | Every match filtered out |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/discovery/screenshots/ar-user-story.png" width="190"> | <img src="docs/discovery/screenshots/ar-left-out.png" width="190"> | <img src="docs/discovery/screenshots/en-night-city.png" width="190"> | <img src="docs/discovery/screenshots/en-all-filtered.png" width="190"> |
+
+**How it works** (`app/src/main/java/com/neonnoir/domain/discovery/`)
+
+1. **The catalog**: every IMDb ID in `Editorial.kt` (the Home rows, the genre covers, and a new 33-title mood shelf), **49 titles** in total. `tools/discovery/build_catalog.py` fetches each title from OMDb once, caches the responses on disk and throttles requests (49 requests on the first run, 0 after that). It merges hand-curated mood tags from `tools/discovery/mood_tags.json` and writes `app/src/main/assets/discovery/catalog.json`. The app loads this file once per process and keeps the index in memory, the same caching pattern as `MovieRepositoryImpl`.
+2. **Read the request**: runtime and year limits are read first, in Arabic or English, including Arabic-Indic digits, prefixes like "و" and "بـ", and phrasings such as "أقل من ساعتين", "ساعة ونص", "under 2h", "2 hours or less", "from the 2010s", "قبل ٢٠١٠" and "من التسعينات". The rest of the request is mood text.
+3. **Retrieve by meaning**: a bilingual concept lexicon (49 concepts) links words such as *snowy*, *شتوية* and *ثلج* to *wintry*, or *whodunit* and *غموض* to *mystery*. A record's concepts come from its mood tags (weight 1.0), its OMDb genres (0.7) and words in its synopsis (0.35). Related concepts count at a reduced weight; for example, a request for mystery matches an investigation tag at 0.6. Rarer concepts count for more (IDF). A record must cover at least half of the request's concepts. There are no embeddings, so retrieval stays deterministic and explainable over a small catalog.
+4. **Apply hard filters**: runtime and year limits are checked against the structured metadata, never against mood, and they are identical whichever ranker runs.
+   - **"Under two hours" means strictly less than 120 minutes**, so *Collateral* (exactly 120 min) is left out.
+   - **A record with unknown runtime is excluded** whenever a runtime limit is set.
+5. **Explain only from the record**: each card shows the title, poster, runtime and IMDb ID straight from the retrieved record. Its reason is assembled from the record's own tags, genres, runtime and year, in the request's language. It never quotes the synopsis, so it stays spoiler-free. `ExplanationCheck` verifies every cited tag, genre, match, runtime and limit against the record, and flags any five-word run copied from the synopsis. Each card opens the existing movie detail screen.
+
+**Edge cases.** The app handles each of these and says so on screen:
+
+- strong mood matches removed by a limit ("Left out by your limits: The Hateful Eight · 2h 48m, outside runtime < 120 min");
+- every match filtered out (an empty state that lists what the limits removed);
+- a request with no mood the lexicon knows ("tarantino vibes"), which gets an empty state with words to try;
+- partial matches, labeled as partial with what is missing ("Partial match: wintry, but not tagged mystery");
+- a catalog that cannot be read, which shows an error state with *Try again* (the next try reloads it).
+
+The card follows the request's language: Arabic reasons for Arabic requests, English for English.
+
+**Demo and evaluation**, reproducible from the dated snapshot (no network):
+
+```bash
+./gradlew :app:testDebugUnitTest --tests "com.neonnoir.discovery.*"
+```
+
+- [`docs/discovery/demo.md`](docs/discovery/demo.md) runs three requests:
+  - the Arabic user story: *The Thing*, *Wind River*, *Murder on the Orient Express* and *Fargo*, all under 120 minutes. *The Hateful Eight* (168 min), *Prisoners* and *The Girl with the Dragon Tattoo* are strong mood matches left out by runtime;
+  - *"A neon-lit night-city thriller under 2 hours"*, where *Collateral*, a strong match, is left out at exactly 120 minutes;
+  - *"mind-bending mystery from the 2010s"*, where *Memento* and *The Prestige* are left out by year.
+- [`docs/discovery/eval-report.md`](docs/discovery/eval-report.md) compares keyword ranking (BM25 over the records' literal words) with semantic ranking (the concept lexicon), using **identical hard filters**, on a labeled set ([`eval-set.json`](app/src/test/resources/discovery/eval-set.json)) of 16 requests, 6 of them in Arabic:
+
+| Metric (top 5) | Keyword | Semantic |
+|---|---|---|
+| Precision@5 | 0.43 | 0.59 |
+| Recall@5 (capped at 5) | 0.75 | 0.93 |
+| nDCG@5 | 0.73 | 0.94 |
+| MRR | 0.78 | 1.00 |
+| Requests with no results | 2 | 0 |
+| Results breaking a hard filter | 0 | 0 |
+| Explanations supported by their record (demo) | — | 18/18 |
+
+Both reports are regenerated by the tests and fail the build if the checked-in copy is stale (`UPDATE_DISCOVERY_DOCS=1` rewrites them).
+
+**Limits.**
+
+- The catalog has 49 titles, and I labeled the evaluation set myself, the same person who wrote the mood tags and the lexicon. These scores are a regression check, not a benchmark, and the semantic ranker's lead is partly built in.
+- One relation weight (neo-noir toward night-city) and the strong-match threshold were adjusted after reading these same outputs.
+- "Meaning" is limited to the concept lexicon. A word outside it only matches literally, and vague words like "short" or "قصير" do not set a limit.
+- The snapshot is dated (see `snapshotDate` in `catalog.json`). Re-run the build script to refresh it; the curated tags are not refreshed automatically.
+- The interface text is in English; the reasons follow the request's language.
 
 ---
 
@@ -80,6 +147,7 @@
 | Blur | BlurView (Dimezis) | 2.0.3 |
 | Paging | Paging 3 | 3.2+ |
 | Fonts | Epilogue · Manrope (bundled TTF) | — |
+| Mood discovery (RAG) | On-device retrieval over a bundled OMDb snapshot (bilingual concept lexicon, deterministic runtime/year filters), reasons built from each record and verified | — |
 
 ---
 
@@ -110,11 +178,14 @@ app/
 │   ├── repository/
 │   │   ├── MovieRepository.kt         (interface)
 │   │   └── MovieRepositoryImpl.kt     (implementation + in-memory cache)
-│   └── mapper/
-│       └── MovieMapper.kt             (DTO → Domain)
+│   ├── mapper/
+│   │   └── MovieMapper.kt             (DTO → Domain)
+│   └── discovery/        CatalogJsonParser.kt, DiscoveryRepository.kt (asset snapshot + in-memory index)
 │
 ├── domain/
 │   ├── model/            Movie.kt, SearchResult.kt
+│   ├── discovery/        RAG mood discovery: QueryParser, ConceptLexicon, HardFilters,
+│   │                     Rankers (semantic + keyword), Explanation (+ check), DiscoveryEngine
 │   └── usecase/          GetMovieByIdUseCase, SearchMoviesUseCase,
 │                         GetTrendingUseCase, AddToWatchlistUseCase,
 │                         RemoveFromWatchlistUseCase, GetWatchlistUseCase,
@@ -124,11 +195,12 @@ app/
 │   ├── auth/             splash · signin · signup · forgot_password
 │   ├── home/             HomeFragment + HomeViewModel
 │   ├── search/           SearchFragment + SearchViewModel
+│   ├── discover/         DiscoverFragment + DiscoverViewModel (mood discovery)
 │   ├── detail/           DetailFragment + DetailViewModel
 │   ├── library/          LibraryFragment + LibraryViewModel
 │   ├── profile/          ProfileFragment + ProfileViewModel
 │   └── common/
-│       └── adapters/     MovieCardAdapter, GenreTileAdapter, CastAdapter
+│       └── adapters/     MovieCardAdapter, GenreTileAdapter, CastAdapter, DiscoveryResultAdapter
 │
 ├── di/                   NetworkModule, DatabaseModule,
 │                         RepositoryModule, UseCaseModule
@@ -152,6 +224,7 @@ nav_auth.xml
 nav_main.xml  (BottomNavigationView — 4 tabs)
   home    ──► detail
   search  ──► detail
+          └──► discover ──► detail
   library ──► detail
   profile ──► settings
 ```
@@ -215,6 +288,7 @@ The app uses the [OMDB API](https://www.omdbapi.com/) for all movie data.
 - **Room DB** — Watchlist items load from local DB first; no extra API call on revisit
 - **Search debounce** — `Flow.debounce(400ms)` prevents firing on every keystroke
 - **Paging 3** — Next page only fetched on scroll, not eagerly
+- **Mood discovery** — Ranks a bundled snapshot on-device: zero OMDb calls per search. The snapshot script caches every response on disk and throttles requests, so a rebuild costs 0 requests unless new IDs are added
 
 ---
 
@@ -228,6 +302,7 @@ The Home screen is powered by a hardcoded editorial list of IMDb IDs — no back
 | Trending | Blade Runner 2049, Interstellar, Avengers: Endgame, The Matrix, The Dark Knight, Guardians of the Galaxy |
 | Recently Added | Inception, Pulp Fiction, The Prestige, Fellowship of the Ring, Return of the King |
 | Genre Tiles | SCI-FI · HORROR · DRAMA · ACTION · THRILLER · NEO-NOIR |
+| Mood shelf (`DISCOVERY_IDS`) | 33 extra titles (Fargo, Wind River, The Thing, Collateral, Arrival…) indexed with every ID above for [mood discovery](#rag-grounded-itineraries) |
 
 ---
 

@@ -7,15 +7,18 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
-import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.neonnoir.MainActivity
 import com.neonnoir.R
 import com.neonnoir.databinding.FragmentLibraryBinding
+import com.neonnoir.presentation.common.bindBottomNavScroll
 import com.neonnoir.presentation.common.adapters.ContinueWatchingAdapter
 import com.neonnoir.presentation.common.adapters.WatchlistAdapter
 import com.neonnoir.util.hide
 import com.neonnoir.util.loadCurrentUserAvatar
 import com.neonnoir.util.show
+import com.neonnoir.util.startShimmer
+import com.neonnoir.util.stopShimmer
 import dagger.hilt.android.AndroidEntryPoint
 
 
@@ -48,6 +51,11 @@ class LibraryFragment : Fragment() {
         setupRecyclerViews()
         observeViewModel()
         setupClickListeners()
+        binding.pbWatchlist.startShimmer()
+        binding.nestedScroll.bindBottomNavScroll(requireActivity() as MainActivity)
+        binding.root.alpha = 0f
+        binding.root.animate().alpha(1f).setDuration(280)
+            .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
     }
 
     private fun setupSectionHeaders() {
@@ -77,7 +85,10 @@ class LibraryFragment : Fragment() {
         watchlistAdapter = WatchlistAdapter { imdbId -> navigateToDetail(imdbId) }
         binding.rvWatchlist.apply {
             adapter = watchlistAdapter
-            layoutManager = GridLayoutManager(requireContext(), 2)
+            layoutManager = LinearLayoutManager(
+                requireContext(), LinearLayoutManager.HORIZONTAL, false
+            )
+            setHasFixedSize(true)
         }
     }
 
@@ -96,6 +107,7 @@ class LibraryFragment : Fragment() {
         }
 
         viewModel.watchlist.observe(viewLifecycleOwner) { items ->
+            binding.pbWatchlist.stopShimmer()
             binding.pbWatchlist.hide()
             if (items.isEmpty()) {
                 binding.rvWatchlist.hide()
@@ -127,9 +139,9 @@ class LibraryFragment : Fragment() {
     }
 
     // Shows/hides sections based on the selected filter tab
+    // (chip selection state is handled automatically by the ChipGroup)
     private fun applyFilter(filter: String) {
         activeFilter = filter
-        updateFilterButtons()
 
         when (filter) {
             "all" -> {
@@ -148,38 +160,6 @@ class LibraryFragment : Fragment() {
                 binding.sectionWatchlist.hide()
             }
         }
-    }
-
-    // Updates filter button backgrounds to reflect the active selection
-    private fun updateFilterButtons() {
-        val activeRes   = R.drawable.bg_button_primary
-        val inactiveRes = R.drawable.bg_button_ghost
-
-        binding.btnFilterAll.setBackgroundResource(
-            if (activeFilter == "all") activeRes else inactiveRes
-        )
-        binding.btnFilterWatchlist.setBackgroundResource(
-            if (activeFilter == "watchlist") activeRes else inactiveRes
-        )
-        binding.btnFilterDownloads.setBackgroundResource(
-            if (activeFilter == "downloads") activeRes else inactiveRes
-        )
-
-        binding.btnFilterAll.setTextColor(
-            requireContext().getColor(
-                if (activeFilter == "all") R.color.on_primary else R.color.on_surface_variant
-            )
-        )
-        binding.btnFilterWatchlist.setTextColor(
-            requireContext().getColor(
-                if (activeFilter == "watchlist") R.color.on_primary else R.color.on_surface_variant
-            )
-        )
-        binding.btnFilterDownloads.setTextColor(
-            requireContext().getColor(
-                if (activeFilter == "downloads") R.color.on_primary else R.color.on_surface_variant
-            )
-        )
     }
 
     private fun navigateToDetail(imdbId: String) {

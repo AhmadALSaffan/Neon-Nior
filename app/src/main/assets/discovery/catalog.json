@@ -1,0 +1,1007 @@
+{
+  "snapshotDate": "2026-11-13",
+  "source": "OMDb (www.omdbapi.com) by IMDb ID, plot=short; moodTags hand-curated in tools/discovery/mood_tags.json",
+  "movies": [
+    {
+      "imdbId": "tt1856101",
+      "title": "Blade Runner 2049",
+      "year": "2017",
+      "runtimeMinutes": 164,
+      "genres": [
+        "Action",
+        "Drama",
+        "Mystery"
+      ],
+      "plot": "Young Blade Runner K's discovery of a long-buried secret leads him to track down former Blade Runner Rick Deckard, who's been missing for thirty years.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BNzA1Njg4NzYxOV5BMl5BanBnXkFtZTgwODk5NjU3MzI@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+      "imdbRating": "8.0",
+      "moodTags": [
+        "cyberpunk",
+        "dystopia",
+        "ai",
+        "melancholic",
+        "slow_burn",
+        "mystery",
+        "noir"
+      ]
+    },
+    {
+      "imdbId": "tt0816692",
+      "title": "Interstellar",
+      "year": "2014",
+      "runtimeMinutes": 169,
+      "genres": [
+        "Adventure",
+        "Sci-Fi"
+      ],
+      "plot": "In a dystopian future where Earth has become near-uninhabitable, a team of astronauts embark on a mission to find a new home for humanity.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BYzdjMDAxZGItMjI2My00ODA1LTlkNzItOWFjMDU5ZDJlYWY3XkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+      "imdbRating": "8.7",
+      "moodTags": [
+        "space",
+        "epic",
+        "mind_bending",
+        "melancholic",
+        "survival"
+      ]
+    },
+    {
+      "imdbId": "tt4154796",
+      "title": "Avengers: Endgame",
+      "year": "2019",
+      "runtimeMinutes": 181,
+      "genres": [
+        "Action",
+        "Adventure",
+        "Sci-Fi"
+      ],
+      "plot": "After the devastating events of Avengers: Infinity War (2018), the universe is in ruins. With the help of remaining allies, the Avengers assemble once more in order to reverse Thanos' actions and restore balance to the universe.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BMTc5MDE2ODcwNV5BMl5BanBnXkFtZTgwMzI2NzQ2NzM@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+      "imdbRating": "8.4",
+      "moodTags": [
+        "superhero",
+        "epic",
+        "action"
+      ]
+    },
+    {
+      "imdbId": "tt0133093",
+      "title": "The Matrix",
+      "year": "1999",
+      "runtimeMinutes": 136,
+      "genres": [
+        "Action",
+        "Sci-Fi"
+      ],
+      "plot": "A computer hacker discovers that his life is nothing more than an elaborate simulation run by an evil AI.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BN2NmN2VhMTQtMDNiOS00NDlhLTliMjgtODE2ZTY0ODQyNDRhXkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
+      "imdbRating": "8.7",
+      "moodTags": [
+        "cyberpunk",
+        "mind_bending",
+        "action",
+        "dystopia",
+        "ai"
+      ]
+    },
+    {
+      "imdbId": "tt0468569",
+      "title": "The Dark Knight",
+      "year": "2008",
+      "runtimeMinutes": 152,
+      "genres": [
+        "Crime",
+        "Thriller"
+      ],
+      "plot": "When a menace known as the Joker wreaks havoc and chaos on the people of Gotham, Batman, James Gordon and Harvey Dent must work together to put an end to the madness.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BMTMxNTMwODM0NF5BMl5BanBnXkFtZTcwODAyMTk2Mw@@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+      "imdbRating": "9.1",
+      "moodTags": [
+        "superhero",
+        "crime",
+        "night_city",
+        "suspense"
+      ]
+    },
+    {
+      "imdbId": "tt2015381",
+      "title": "Guardians of the Galaxy",
+      "year": "2014",
+      "runtimeMinutes": 121,
+      "genres": [
+        "Action",
+        "Adventure",
+        "Comedy"
+      ],
+      "plot": "A group of intergalactic criminals must pull together to stop a fanatical warrior with plans to purge the universe.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BM2ZmNjQ2MzAtNDlhNi00MmQyLWJhZDMtNmJiMjFlOWY4MzcxXkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+      "imdbRating": "8.0",
+      "moodTags": [
+        "superhero",
+        "space",
+        "comedy",
+        "adventure"
+      ]
+    },
+    {
+      "imdbId": "tt1375666",
+      "title": "Inception",
+      "year": "2010",
+      "runtimeMinutes": 148,
+      "genres": [
+        "Adventure",
+        "Sci-Fi",
+        "Thriller"
+      ],
+      "plot": "A thief who steals corporate secrets through the use of dream-sharing technology is given the inverse task of planting an idea into the mind of a CEO, but his tragic past may doom the project and his team to disaster.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BMjAxMzY3NjcxNF5BMl5BanBnXkFtZTcwNTI5OTM0Mw@@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+      "imdbRating": "8.8",
+      "moodTags": [
+        "mind_bending",
+        "heist",
+        "dreams",
+        "action"
+      ]
+    },
+    {
+      "imdbId": "tt0110912",
+      "title": "Pulp Fiction",
+      "year": "1994",
+      "runtimeMinutes": 154,
+      "genres": [
+        "Crime",
+        "Drama"
+      ],
+      "plot": "The lives of two mob hitmen, a boxer, a gangster and his wife, and a pair of diner bandits intertwine in four tales of violence and redemption.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BYTViYTE3ZGQtNDBlMC00ZTAyLTkyODMtZGRiZDg0MjA2YThkXkEyXkFqcGc@._V1_QL75_UY562_CR3,0,380,562_.jpg",
+      "imdbRating": "8.8",
+      "moodTags": [
+        "crime",
+        "gangster",
+        "dark_comedy"
+      ]
+    },
+    {
+      "imdbId": "tt0482571",
+      "title": "The Prestige",
+      "year": "2006",
+      "runtimeMinutes": 130,
+      "genres": [
+        "Drama",
+        "Mystery",
+        "Sci-Fi"
+      ],
+      "plot": "Two magicians dismantle their lives to outmaneuver each other following a shared tragedy. They chase the ultimate illusion across Victorian London, sacrificing sanity and safety to master a teleportation feat that defies all logic.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BM2Y0YmM5MWYtZTYzNi00ZjU5LTlmOGYtZDQ4ODQyMjAzNjQ2XkEyXkFqcGc@._V1_QL75_UX380_CR0,2,380,562_.jpg",
+      "imdbRating": "8.5",
+      "moodTags": [
+        "mystery",
+        "mind_bending",
+        "magic",
+        "psychological"
+      ]
+    },
+    {
+      "imdbId": "tt0120737",
+      "title": "The Lord of the Rings: The Fellowship of the Ring",
+      "year": "2001",
+      "runtimeMinutes": 178,
+      "genres": [
+        "Adventure",
+        "Drama",
+        "Fantasy"
+      ],
+      "plot": "A meek Hobbit from the Shire and eight companions set out on a journey to destroy the powerful One Ring and save Middle-earth from the Dark Lord Sauron.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BNzIxMDQ2YTctNDY4MC00ZTRhLTk4ODQtMTVlOWY4NTdiYmMwXkEyXkFqcGc@._V1_QL75_UX380_CR0,1,380,562_.jpg",
+      "imdbRating": "8.9",
+      "moodTags": [
+        "fantasy",
+        "epic",
+        "adventure"
+      ]
+    },
+    {
+      "imdbId": "tt0167260",
+      "title": "The Lord of the Rings: The Return of the King",
+      "year": "2003",
+      "runtimeMinutes": 201,
+      "genres": [
+        "Adventure",
+        "Drama",
+        "Fantasy"
+      ],
+      "plot": "Gandalf and Aragorn lead the World of Men against Sauron's army to draw his gaze from Frodo and Sam as they approach Mount Doom with the One Ring.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BMTZkMjBjNWMtZGI5OC00MGU0LTk4ZTItODg2NWM3NTVmNWQ4XkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+      "imdbRating": "9.0",
+      "moodTags": [
+        "fantasy",
+        "epic",
+        "adventure",
+        "action"
+      ]
+    },
+    {
+      "imdbId": "tt5052448",
+      "title": "Get Out",
+      "year": "2017",
+      "runtimeMinutes": 104,
+      "genres": [
+        "Horror",
+        "Mystery",
+        "Thriller"
+      ],
+      "plot": "A young African-American visits his white girlfriend's parents for the weekend, where his simmering uneasiness about their reception of him eventually reaches a boiling point.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BMjUxMDQwNjcyNl5BMl5BanBnXkFtZTgwNzcwMzc0MTI@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+      "imdbRating": "7.8",
+      "moodTags": [
+        "horror",
+        "psychological",
+        "satire",
+        "suspense",
+        "mystery"
+      ]
+    },
+    {
+      "imdbId": "tt0068646",
+      "title": "The Godfather",
+      "year": "1972",
+      "runtimeMinutes": 175,
+      "genres": [
+        "Crime",
+        "Drama"
+      ],
+      "plot": "The aging patriarch of an organized crime dynasty transfers control of his clandestine empire to his reluctant son.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BNGEwYjgwOGQtYjg5ZS00Njc1LTk2ZGEtM2QwZWQ2NjdhZTE5XkEyXkFqcGc@._V1_QL75_UY562_CR8,0,380,562_.jpg",
+      "imdbRating": "9.2",
+      "moodTags": [
+        "gangster",
+        "crime",
+        "family",
+        "slow_burn"
+      ]
+    },
+    {
+      "imdbId": "tt1392190",
+      "title": "Mad Max: Fury Road",
+      "year": "2015",
+      "runtimeMinutes": 120,
+      "genres": [
+        "Action",
+        "Adventure",
+        "Sci-Fi"
+      ],
+      "plot": "In a post-apocalyptic wasteland, a woman rebels against a tyrannical ruler in search for her homeland with the aid of a group of female prisoners, a psychotic worshipper and a drifter named Max.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BZDRkODJhOTgtOTc1OC00NTgzLTk4NjItNDgxZDY4YjlmNDY2XkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+      "imdbRating": "8.1",
+      "moodTags": [
+        "action",
+        "desert",
+        "dystopia",
+        "survival"
+      ]
+    },
+    {
+      "imdbId": "tt0114369",
+      "title": "Seven",
+      "year": "1995",
+      "runtimeMinutes": 127,
+      "genres": [
+        "Crime",
+        "Drama",
+        "Mystery"
+      ],
+      "plot": "Two detectives try to track down a serial killer who chooses his victims based on the Seven Deadly Sins.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BY2IzNzMxZjctZjUxZi00YzAxLTk3ZjMtODFjODdhMDU5NDM1XkEyXkFqcGc@._V1_QL75_UX380_CR0,16,380,562_.jpg",
+      "imdbRating": "8.6",
+      "moodTags": [
+        "serial_killer",
+        "rain",
+        "noir",
+        "mystery",
+        "crime",
+        "dread",
+        "investigation"
+      ]
+    },
+    {
+      "imdbId": "tt0083658",
+      "title": "Blade Runner",
+      "year": "1982",
+      "runtimeMinutes": 117,
+      "genres": [
+        "Action",
+        "Drama",
+        "Sci-Fi"
+      ],
+      "plot": "A blade runner must pursue and terminate four replicants who stole a ship in space and have returned to Earth to find their creator.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BOWQ4YTBmNTQtMDYxMC00NGFjLTkwOGQtNzdhNmY1Nzc1MzUxXkEyXkFqcGc@._V1_QL75_UX380_CR0,2,380,562_.jpg",
+      "imdbRating": "8.1",
+      "moodTags": [
+        "cyberpunk",
+        "noir",
+        "rain",
+        "night_city",
+        "ai",
+        "melancholic"
+      ]
+    },
+    {
+      "imdbId": "tt0116282",
+      "title": "Fargo",
+      "year": "1996",
+      "runtimeMinutes": 98,
+      "genres": [
+        "Crime",
+        "Drama",
+        "Thriller"
+      ],
+      "plot": "A car salesman's inept crime falls apart due to his and his henchmen's bungling and the persistent police work of a dogged detective.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BNjg4MWE0MjEtODFhNy00MjA5LTg5ODktMzgwNWFmZTAwNjBlXkEyXkFqcGc@._V1_QL75_UY562_CR1,0,380,562_.jpg",
+      "imdbRating": "8.1",
+      "moodTags": [
+        "winter",
+        "crime",
+        "dark_comedy",
+        "small_town",
+        "investigation"
+      ]
+    },
+    {
+      "imdbId": "tt5362988",
+      "title": "Wind River",
+      "year": "2017",
+      "runtimeMinutes": 107,
+      "genres": [
+        "Crime",
+        "Drama",
+        "Mystery"
+      ],
+      "plot": "A wildlife officer helps a rookie FBI agent investigate the murder of a young woman on an American Indian reservation in Wyoming.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BMTUyMjU1OTUwM15BMl5BanBnXkFtZTgwMDg1NDQ2MjI@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+      "imdbRating": "7.7",
+      "moodTags": [
+        "winter",
+        "mystery",
+        "investigation",
+        "isolation",
+        "crime",
+        "slow_burn"
+      ]
+    },
+    {
+      "imdbId": "tt0084787",
+      "title": "The Thing",
+      "year": "1982",
+      "runtimeMinutes": 109,
+      "genres": [
+        "Horror",
+        "Mystery",
+        "Sci-Fi"
+      ],
+      "plot": "A research team in Antarctica is hunted by a shape-shifting alien that assumes the appearance of its victims.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BYTA3NDU5MWEtNTk4Yy00ZDNkLThmZTQtMjU3ZGVhYzAyMzU4XkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
+      "imdbRating": "8.2",
+      "moodTags": [
+        "winter",
+        "isolation",
+        "horror",
+        "dread",
+        "mystery",
+        "suspense"
+      ]
+    },
+    {
+      "imdbId": "tt3402236",
+      "title": "Murder on the Orient Express",
+      "year": "2017",
+      "runtimeMinutes": 114,
+      "genres": [
+        "Comedy",
+        "Crime",
+        "Drama"
+      ],
+      "plot": "When a murder occurs aboard the train on which he's travelling, celebrated Belgian detective Hercule Poirot is recruited to solve the case.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BNTlkYjBlZTctZjg2YS00NDMzLTlkMTMtNWExMGYyOTliMmEzXkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+      "imdbRating": "6.5",
+      "moodTags": [
+        "winter",
+        "mystery",
+        "investigation",
+        "train"
+      ]
+    },
+    {
+      "imdbId": "tt0278504",
+      "title": "Insomnia",
+      "year": "2002",
+      "runtimeMinutes": 118,
+      "genres": [
+        "Drama",
+        "Mystery",
+        "Thriller"
+      ],
+      "plot": "A Los Angeles detective chases a murder suspect in a remote Alaskan town.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BOTE2NzQ0MzQtMDRmZi00ZWRiLWE4MDEtY2M1Mjc3OGY5N2JkXkEyXkFqcGc@._V1_QL75_UY562_CR0,0,380,562_.jpg",
+      "imdbRating": "7.2",
+      "moodTags": [
+        "mystery",
+        "investigation",
+        "psychological",
+        "small_town"
+      ]
+    },
+    {
+      "imdbId": "tt1139797",
+      "title": "Let the Right One In",
+      "year": "2008",
+      "runtimeMinutes": 114,
+      "genres": [
+        "Drama",
+        "Fantasy",
+        "Horror"
+      ],
+      "plot": "A bullied boy forms a unique friendship with his new neighbor, a peculiar girl with a dark secret.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BNjgxZGFlYjktNjE2NC00YTkzLTlhY2QtNDJmMDhmMGEzOTcwXkEyXkFqcGc@._V1_QL75_UY562_CR9,0,380,562_.jpg",
+      "imdbRating": "7.8",
+      "moodTags": [
+        "winter",
+        "horror",
+        "vampire",
+        "loneliness",
+        "melancholic"
+      ]
+    },
+    {
+      "imdbId": "tt0100157",
+      "title": "Misery",
+      "year": "1990",
+      "runtimeMinutes": 107,
+      "genres": [
+        "Drama",
+        "Thriller"
+      ],
+      "plot": "After a famous author is rescued from a car crash by a fan of his novels, he comes to realize that the care he is receiving is only the beginning of a nightmare of captivity and abuse.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BNzY0ODQ3MTMxN15BMl5BanBnXkFtZTgwMDkwNTg4NjE@._V1_QL75_UX380_CR0,3,380,562_.jpg",
+      "imdbRating": "7.8",
+      "moodTags": [
+        "winter",
+        "isolation",
+        "suspense",
+        "psychological",
+        "dread"
+      ]
+    },
+    {
+      "imdbId": "tt0120324",
+      "title": "A Simple Plan",
+      "year": "1999",
+      "runtimeMinutes": 121,
+      "genres": [
+        "Crime",
+        "Drama",
+        "Thriller"
+      ],
+      "plot": "Hank Mitchell, a cautious accountant torn between morality and fear, struggles to keep stolen money hidden while mounting suspicion and escalating violence threaten to destroy his fragile control over a deal that was never truly s...",
+      "poster": "https://m.media-amazon.com/images/M/MV5BM2RiZGE0MGYtMmUxZS00NjZhLWJmNGEtMDNlN2RmMGFmOGJkXkEyXkFqcGc@._V1_QL75_UX380_CR0,1,380,562_.jpg",
+      "imdbRating": "7.5",
+      "moodTags": [
+        "winter",
+        "crime",
+        "suspense",
+        "small_town",
+        "psychological"
+      ]
+    },
+    {
+      "imdbId": "tt3460252",
+      "title": "The Hateful Eight",
+      "year": "2015",
+      "runtimeMinutes": 168,
+      "genres": [
+        "Crime",
+        "Drama",
+        "Mystery"
+      ],
+      "plot": "In the dead of a Wyoming winter, a bounty hunter and his prisoner find shelter in a cabin currently inhabited by a collection of nefarious characters.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BMjA1MTc1NTg5NV5BMl5BanBnXkFtZTgwOTM2MDEzNzE@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+      "imdbRating": "7.8",
+      "moodTags": [
+        "winter",
+        "mystery",
+        "isolation",
+        "suspense",
+        "crime"
+      ]
+    },
+    {
+      "imdbId": "tt1392214",
+      "title": "Prisoners",
+      "year": "2013",
+      "runtimeMinutes": 153,
+      "genres": [
+        "Crime",
+        "Drama",
+        "Mystery"
+      ],
+      "plot": "A desperate father takes the law into his own hands after police fail to find two kidnapped girls.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BMTg0NTIzMjQ1NV5BMl5BanBnXkFtZTcwNDc3MzM5OQ@@._V1_QL75_UY562_CR0,0,380,562_.jpg",
+      "imdbRating": "8.2",
+      "moodTags": [
+        "winter",
+        "mystery",
+        "investigation",
+        "dread",
+        "small_town",
+        "rain"
+      ]
+    },
+    {
+      "imdbId": "tt1568346",
+      "title": "The Girl with the Dragon Tattoo",
+      "year": "2011",
+      "runtimeMinutes": 158,
+      "genres": [
+        "Crime",
+        "Drama",
+        "Mystery"
+      ],
+      "plot": "Journalist Mikael Blomkvist is aided by eccentric hacker Lisbeth Salander in his search for a woman who has been missing for 40 years.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BMTczNDk4NTQ0OV5BMl5BanBnXkFtZTcwNDAxMDgxNw@@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+      "imdbRating": "7.8",
+      "moodTags": [
+        "winter",
+        "mystery",
+        "investigation",
+        "serial_killer",
+        "isolation",
+        "crime"
+      ]
+    },
+    {
+      "imdbId": "tt0081505",
+      "title": "The Shining",
+      "year": "1980",
+      "runtimeMinutes": 146,
+      "genres": [
+        "Drama",
+        "Horror"
+      ],
+      "plot": "A family heads to an isolated hotel for the winter, where a sinister presence influences the father into violence. At the same time, his psychic son sees horrifying forebodings from both the past and the future.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BNmM5ZThhY2ItOGRjOS00NzZiLWEwYTItNDgyMjFkOTgxMmRiXkEyXkFqcGc@._V1_QL75_UX380_CR0,8,380,562_.jpg",
+      "imdbRating": "8.4",
+      "moodTags": [
+        "winter",
+        "isolation",
+        "horror",
+        "psychological",
+        "dread"
+      ]
+    },
+    {
+      "imdbId": "tt2278388",
+      "title": "The Grand Budapest Hotel",
+      "year": "2014",
+      "runtimeMinutes": 99,
+      "genres": [
+        "Comedy",
+        "Drama"
+      ],
+      "plot": "The owner of an aging high-class hotel regales a writer with tales of serving as a lobby boy under an exceptional concierge in the hotel's glory years.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BMzM5NjUxOTEyMl5BMl5BanBnXkFtZTgwNjEyMDM0MDE@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+      "imdbRating": "8.1",
+      "moodTags": [
+        "winter",
+        "whimsical",
+        "comedy",
+        "adventure"
+      ]
+    },
+    {
+      "imdbId": "tt0209144",
+      "title": "Memento",
+      "year": "2001",
+      "runtimeMinutes": 113,
+      "genres": [
+        "Mystery",
+        "Thriller"
+      ],
+      "plot": "A former insurance investigator who now suffers from anterograde amnesia uses notes and tattoos to hunt down his wife's murderer.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BMGQ3Y2Q4NjktN2E4Ny00Y2Q2LTliZDUtZTNiNjRhY2I0NGIyXkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
+      "imdbRating": "8.4",
+      "moodTags": [
+        "mystery",
+        "mind_bending",
+        "psychological",
+        "noir"
+      ]
+    },
+    {
+      "imdbId": "tt2267998",
+      "title": "Gone Girl",
+      "year": "2014",
+      "runtimeMinutes": 149,
+      "genres": [
+        "Drama",
+        "Mystery",
+        "Thriller"
+      ],
+      "plot": "The husband of a missing woman becomes the main suspect in her disappearance.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BMTk0MDQ3MzAzOV5BMl5BanBnXkFtZTgwNzU1NzE3MjE@._V1_QL75_UY562_CR1,0,380,562_.jpg",
+      "imdbRating": "8.1",
+      "moodTags": [
+        "mystery",
+        "psychological",
+        "suspense",
+        "investigation"
+      ]
+    },
+    {
+      "imdbId": "tt0443706",
+      "title": "Zodiac",
+      "year": "2007",
+      "runtimeMinutes": 157,
+      "genres": [
+        "Crime",
+        "Drama",
+        "Mystery"
+      ],
+      "plot": "Between 1968 and 1983, a San Francisco cartoonist becomes an amateur detective obsessed with tracking down the Zodiac Killer, an unidentified individual who terrorizes Northern California with a killing spree.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BNDFkMTRkZmQtM2I0NC00NjJjLWJlMDctNTNiZWYxYzhjZDZiXkEyXkFqcGc@._V1_QL75_UY562_CR1,0,380,562_.jpg",
+      "imdbRating": "7.7",
+      "moodTags": [
+        "mystery",
+        "investigation",
+        "serial_killer",
+        "slow_burn",
+        "dread"
+      ]
+    },
+    {
+      "imdbId": "tt1130884",
+      "title": "Shutter Island",
+      "year": "2010",
+      "runtimeMinutes": 138,
+      "genres": [
+        "Mystery",
+        "Thriller"
+      ],
+      "plot": "Two US marshals are sent to a mental institution on an inhospitable island in order to investigate the disappearance of a patient.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BN2FjNWExYzEtY2YzOC00YjNlLTllMTQtNmIwM2Q1YzBhOWM1XkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+      "imdbRating": "8.2",
+      "moodTags": [
+        "mystery",
+        "psychological",
+        "rain",
+        "isolation",
+        "gothic",
+        "mind_bending",
+        "investigation"
+      ]
+    },
+    {
+      "imdbId": "tt0230600",
+      "title": "The Others",
+      "year": "2001",
+      "runtimeMinutes": 104,
+      "genres": [
+        "Horror",
+        "Mystery",
+        "Thriller"
+      ],
+      "plot": "In 1945, immediately following the end of Second World War, a woman who lives with her two photosensitive children on her darkened old family estate in the Channel Islands becomes convinced that the home is haunted.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BZTNhODBkODAtNDllYy00YTg1LWJmNDUtYjgzMzEzOWQ0YWNjXkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+      "imdbRating": "7.6",
+      "moodTags": [
+        "gothic",
+        "fog",
+        "mystery",
+        "horror",
+        "isolation",
+        "dread"
+      ]
+    },
+    {
+      "imdbId": "tt0047396",
+      "title": "Rear Window",
+      "year": "1954",
+      "runtimeMinutes": 112,
+      "genres": [
+        "Drama",
+        "Mystery",
+        "Thriller"
+      ],
+      "plot": "A bored photographer recovering from a broken leg passes the time by watching his neighbors and begins to suspect one of them of murder.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BODZhOWI1ODgtMzdiOS00YjNkLTgwOGUtYmIyZDg5ZmQwMzQ1XkEyXkFqcGc@._V1_QL75_UY562_CR2,0,380,562_.jpg",
+      "imdbRating": "8.4",
+      "moodTags": [
+        "mystery",
+        "suspense",
+        "summer_heat",
+        "investigation"
+      ]
+    },
+    {
+      "imdbId": "tt0071315",
+      "title": "Chinatown",
+      "year": "1974",
+      "runtimeMinutes": 130,
+      "genres": [
+        "Drama",
+        "Mystery",
+        "Thriller"
+      ],
+      "plot": "A private detective hired to expose an adulterer in 1930s Los Angeles finds himself caught up in a web of deceit, corruption, and murder.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BNmRmZTE0NmUtZjhiZi00MzQ3LTk3ZjctN2Q3ODYzY2U3MDk3XkEyXkFqcGc@._V1_QL75_UX380_CR0,7,380,562_.jpg",
+      "imdbRating": "8.1",
+      "moodTags": [
+        "noir",
+        "mystery",
+        "investigation",
+        "summer_heat",
+        "crime"
+      ]
+    },
+    {
+      "imdbId": "tt0780504",
+      "title": "Drive",
+      "year": "2011",
+      "runtimeMinutes": 100,
+      "genres": [
+        "Action",
+        "Drama"
+      ],
+      "plot": "A mysterious Hollywood action film stuntman gets in trouble with gangsters when he tries to help his neighbor's husband rob a pawn shop while serving as his getaway driver.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BYTFmNTFlOTAtNzEyNi00MWU2LTg3MGEtYjA2NWY3MDliNjlkXkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+      "imdbRating": "7.8",
+      "moodTags": [
+        "noir",
+        "night_city",
+        "crime",
+        "slow_burn"
+      ]
+    },
+    {
+      "imdbId": "tt2872718",
+      "title": "Nightcrawler",
+      "year": "2014",
+      "runtimeMinutes": 117,
+      "genres": [
+        "Crime",
+        "Drama",
+        "Thriller"
+      ],
+      "plot": "A petty thief desperate for work muscles into the world of crime journalism and becomes the star of his own story as he blurs the line between observer and participant.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BYjMwMmI5MWQtOTU4OS00OTAyLTg0OTYtNmQ5YzExZTQ3ZWJhXkEyXkFqcGc@._V1_QL75_UY562_CR5,0,380,562_.jpg",
+      "imdbRating": "7.8",
+      "moodTags": [
+        "night_city",
+        "noir",
+        "psychological",
+        "crime",
+        "suspense",
+        "satire"
+      ]
+    },
+    {
+      "imdbId": "tt0369339",
+      "title": "Collateral",
+      "year": "2004",
+      "runtimeMinutes": 120,
+      "genres": [
+        "Action",
+        "Crime",
+        "Drama"
+      ],
+      "plot": "A cab driver finds himself the hostage of an engaging contract killer as he makes his rounds from hit to hit during one night in Los Angeles.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BMjE3NjM5OTMxMV5BMl5BanBnXkFtZTcwOTIzMTQyMw@@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+      "imdbRating": "7.5",
+      "moodTags": [
+        "night_city",
+        "noir",
+        "crime",
+        "suspense",
+        "action"
+      ]
+    },
+    {
+      "imdbId": "tt0335266",
+      "title": "Lost in Translation",
+      "year": "2003",
+      "runtimeMinutes": 102,
+      "genres": [
+        "Comedy",
+        "Drama"
+      ],
+      "plot": "A fading movie star and a neglected married young woman come to be unlikely soulmates in Tokyo.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BMTUxMzk0NDg1MV5BMl5BanBnXkFtZTgwNDg0NjkxMDI@._V1_QL75_UX380_CR0,12,380,562_.jpg",
+      "imdbRating": "7.7",
+      "moodTags": [
+        "loneliness",
+        "melancholic",
+        "night_city"
+      ]
+    },
+    {
+      "imdbId": "tt0338013",
+      "title": "Eternal Sunshine of the Spotless Mind",
+      "year": "2004",
+      "runtimeMinutes": 108,
+      "genres": [
+        "Drama",
+        "Romance",
+        "Sci-Fi"
+      ],
+      "plot": "When their relationship turns sour, a couple undergoes a medical procedure to have each other erased from their memories forever.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BMTY4NzcwODg3Nl5BMl5BanBnXkFtZTcwNTEwOTMyMw@@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+      "imdbRating": "8.3",
+      "moodTags": [
+        "winter",
+        "romance",
+        "melancholic",
+        "mind_bending"
+      ]
+    },
+    {
+      "imdbId": "tt1798709",
+      "title": "Her",
+      "year": "2014",
+      "runtimeMinutes": 126,
+      "genres": [
+        "Drama",
+        "Romance",
+        "Sci-Fi"
+      ],
+      "plot": "In the near future, a lonely writer develops an unlikely relationship with an operating system designed to meet his every need.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BMjA1Nzk0OTM2OF5BMl5BanBnXkFtZTgwNjU2NjEwMDE@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+      "imdbRating": "7.9",
+      "moodTags": [
+        "romance",
+        "melancholic",
+        "ai",
+        "loneliness"
+      ]
+    },
+    {
+      "imdbId": "tt2402927",
+      "title": "Carol",
+      "year": "2016",
+      "runtimeMinutes": 118,
+      "genres": [
+        "Drama",
+        "Romance"
+      ],
+      "plot": "An aspiring photographer develops an intimate relationship with an older woman in 1950s New York.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BMTczNTQ4OTEyNV5BMl5BanBnXkFtZTgwNDgyMDI3NjE@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+      "imdbRating": "7.3",
+      "moodTags": [
+        "winter",
+        "holiday",
+        "romance",
+        "melancholic",
+        "slow_burn"
+      ]
+    },
+    {
+      "imdbId": "tt2543164",
+      "title": "Arrival",
+      "year": "2016",
+      "runtimeMinutes": 116,
+      "genres": [
+        "Drama",
+        "Mystery",
+        "Sci-Fi"
+      ],
+      "plot": "Linguist Louise Banks leads a team of investigators when gigantic spaceships touch down around the world. As nations teeter on the verge of global war, Banks and her crew must find a way to communicate with the extraterrestrial vi...",
+      "poster": "https://m.media-amazon.com/images/M/MV5BMTExMzU0ODcxNDheQTJeQWpwZ15BbWU4MDE1OTI4MzAy._V1_QL75_UX380_CR0,16,380,562_.jpg",
+      "imdbRating": "7.9",
+      "moodTags": [
+        "mind_bending",
+        "melancholic",
+        "fog",
+        "slow_burn",
+        "mystery"
+      ]
+    },
+    {
+      "imdbId": "tt0470752",
+      "title": "Ex Machina",
+      "year": "2015",
+      "runtimeMinutes": 108,
+      "genres": [
+        "Drama",
+        "Sci-Fi",
+        "Thriller"
+      ],
+      "plot": "A young programmer is selected to participate in a ground-breaking experiment in synthetic intelligence by evaluating the human qualities of a highly advanced humanoid A.I.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BMTUxNzc0OTIxMV5BMl5BanBnXkFtZTgwNDI3NzU2NDE@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+      "imdbRating": "7.7",
+      "moodTags": [
+        "ai",
+        "isolation",
+        "psychological",
+        "suspense"
+      ]
+    },
+    {
+      "imdbId": "tt2866360",
+      "title": "Coherence",
+      "year": "2014",
+      "runtimeMinutes": 89,
+      "genres": [
+        "Mystery",
+        "Sci-Fi",
+        "Thriller"
+      ],
+      "plot": "Strange things begin to happen when a group of friends gather for a dinner party on an evening when a comet is passing overhead.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BNzQ3ODUzNDY2M15BMl5BanBnXkFtZTgwNzg0ODY2MTE@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+      "imdbRating": "7.1",
+      "moodTags": [
+        "mind_bending",
+        "mystery",
+        "suspense"
+      ]
+    },
+    {
+      "imdbId": "tt0107048",
+      "title": "Groundhog Day",
+      "year": "1993",
+      "runtimeMinutes": 101,
+      "genres": [
+        "Comedy",
+        "Drama",
+        "Fantasy"
+      ],
+      "plot": "A curmudgeonly weatherman finds himself stuck in a time loop and is forced to relive the same day over and over again.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BOWE3MjQ3ZDAtNDQ2MC00YjBjLTk0ZWYtNjQ0YzQ4YWE3YTEyXkEyXkFqcGc@._V1_QL75_UX380_CR0,2,380,562_.jpg",
+      "imdbRating": "8.0",
+      "moodTags": [
+        "winter",
+        "time_loop",
+        "comedy",
+        "small_town",
+        "romance"
+      ]
+    },
+    {
+      "imdbId": "tt1706620",
+      "title": "Snowpiercer",
+      "year": "2014",
+      "runtimeMinutes": 126,
+      "genres": [
+        "Action",
+        "Drama",
+        "Sci-Fi"
+      ],
+      "plot": "In a future where a failed climate change experiment has killed all life except for the survivors who boarded the Snowpiercer (a train that travels around the globe), a new class system emerges.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BMTQ3NzA1MTY3MV5BMl5BanBnXkFtZTgwNzE2Mzg5MTE@._V1_QL75_UX380_CR0,1,380,562_.jpg",
+      "imdbRating": "7.1",
+      "moodTags": [
+        "winter",
+        "train",
+        "dystopia",
+        "action",
+        "survival"
+      ]
+    },
+    {
+      "imdbId": "tt8946378",
+      "title": "Knives Out",
+      "year": "2019",
+      "runtimeMinutes": 130,
+      "genres": [
+        "Comedy",
+        "Crime",
+        "Drama"
+      ],
+      "plot": "When renowned crime novelist Harlan Thrombey is found dead at his estate just after his 85th birthday, the inquisitive and debonair Detective Benoit Blanc is mysteriously enlisted to investigate.",
+      "poster": "https://m.media-amazon.com/images/M/MV5BZDU5ZTRkYmItZjg0Mi00ZTQwLThjMWItNWM3MTMxMzVjZmVjXkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+      "imdbRating": "7.9",
+      "moodTags": [
+        "mystery",
+        "investigation",
+        "dark_comedy",
+        "cozy"
+      ]
+    }
+  ]
+}

@@ -17,12 +17,19 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
+        <!-- Neon accent anchor -->
+        <View
+            android:layout_width="4dp"
+            android:layout_height="22dp"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/bg_accent_bar" />
+
         <TextView
             android:id="@+id/tv_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            style="@style/TextAppearance.NeonNoir.HeadlineSmall"
+            style="@style/TextAppearance.NeonNoir.HeadlineMedium"
             android:textColor="@color/on_surface"
             tools:text="Trending Now" />
 
@@ -44,7 +51,8 @@
         android:id="@+id/tv_section_subtitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="4dp"
         android:visibility="gone"
         style="@style/TextAppearance.NeonNoir.BodyMedium"
         android:textColor="@color/on_surface_variant"

@@ -5,6 +5,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import android.view.View
 import com.neonnoir.R
 import com.neonnoir.databinding.ItemMoviePortraitBinding
 import com.neonnoir.domain.model.SearchResult
@@ -42,7 +43,12 @@ class SearchResultAdapter(
             binding.ivPoster.loadPoster(item.poster)
             binding.tvTitle.text = item.title
             binding.tvMeta.text  = buildMeta(item)
-            binding.tvRating.text = "—"
+            if (item.imdbRating > 0f) {
+                binding.layoutRating.visibility = View.VISIBLE
+                binding.tvRating.text = String.format("%.1f", item.imdbRating)
+            } else {
+                binding.layoutRating.visibility = View.GONE
+            }
             binding.root.setOnClickListener { onItemClick(item.imdbId) }
         }
 

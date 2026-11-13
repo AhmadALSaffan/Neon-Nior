@@ -17,14 +17,18 @@ import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.snackbar.Snackbar
+import com.neonnoir.MainActivity
 import com.neonnoir.R
 import com.neonnoir.databinding.FragmentSearchBinding
+import com.neonnoir.presentation.common.bindBottomNavScroll
 import com.neonnoir.presentation.common.adapters.GenreTileAdapter
 import com.neonnoir.presentation.common.adapters.SearchResultAdapter
 import com.neonnoir.util.Resource
 import com.neonnoir.util.hide
 import com.neonnoir.util.loadCurrentUserAvatar
 import com.neonnoir.util.show
+import com.neonnoir.util.startShimmer
+import com.neonnoir.util.stopShimmer
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -57,6 +61,14 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
         setupSearchBar()
         setupClickListeners()
         observeViewModel()
+        binding.pbGenres.startShimmer()
+        binding.pbPopular.startShimmer()
+        val host = requireActivity() as MainActivity
+        binding.rvResults.bindBottomNavScroll(host)
+        binding.llDefaultState.bindBottomNavScroll(host)
+        binding.root.alpha = 0f
+        binding.root.animate().alpha(1f).setDuration(280)
+            .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
 
         val initialKeyword = args.keyword
         if (initialKeyword.isNotBlank()) {
@@ -76,7 +88,7 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
         resultsAdapter = SearchResultAdapter { imdbId -> navigateToDetail(imdbId) }
         binding.rvResults.apply {
             adapter       = resultsAdapter
-            layoutManager = GridLayoutManager(requireContext(), 3)
+            layoutManager = GridLayoutManager(requireContext(), 2)
         }
 
         popularAdapter = SearchResultAdapter { imdbId -> navigateToDetail(imdbId) }
@@ -118,6 +130,11 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
     }
 
     private fun setupClickListeners() {
+        binding.cardDiscover.setOnClickListener {
+            val typed = binding.etSearch.text?.toString()?.trim().orEmpty()
+            findNavController().navigate(SearchFragmentDirections.actionSearchToDiscover(typed))
+        }
+
         binding.tvClearAll.setOnClickListener {
             viewModel.clearRecentSearches()
             binding.llRecentChips.removeAllViews()
@@ -141,15 +158,18 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
         viewModel.results.observe(viewLifecycleOwner) { resource ->
             when (resource) {
                 is Resource.Loading -> {
+                    binding.pbLoading.startShimmer()
                     binding.pbLoading.show()
                     binding.rvResults.hide()
                 }
                 is Resource.Success -> {
+                    binding.pbLoading.stopShimmer()
                     binding.pbLoading.hide()
                     binding.rvResults.show()
                     resultsAdapter.submitList(resource.data)
                 }
                 is Resource.Error -> {
+                    binding.pbLoading.stopShimmer()
                     binding.pbLoading.hide()
                     binding.rvResults.show()
                     resultsAdapter.submitList(emptyList())
@@ -166,11 +186,13 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
                     binding.rvPopular.hide()
                 }
                 is Resource.Success -> {
+                    binding.pbPopular.stopShimmer()
                     binding.pbPopular.hide()
                     binding.rvPopular.show()
                     popularAdapter.submitList(resource.data)
                 }
                 is Resource.Error -> {
+                    binding.pbPopular.stopShimmer()
                     binding.pbPopular.hide()
                     binding.rvPopular.show()
                 }
@@ -180,6 +202,7 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
         // ── Explore Genres ──────────────────────────────────────────────────
         viewModel.genreItems.observe(viewLifecycleOwner) { items ->
             if (items.isNotEmpty()) {
+                binding.pbGenres.stopShimmer()
                 binding.pbGenres.hide()
                 binding.rvGenres.show()
                 genreAdapter.submitList(items)

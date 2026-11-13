@@ -15,18 +15,36 @@
         app:defaultNavHost="true"
         app:navGraph="@navigation/nav_main" />
 
-    <!-- Glass bottom navigation bar -->
-    <com.google.android.material.bottomnavigation.BottomNavigationView
+    <!-- Floating navigation island — custom tabs with a sliding pill -->
+    <FrameLayout
         android:id="@+id/bottom_nav"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="60dp"
         android:layout_gravity="bottom"
-        android:background="@color/glass_nav_bg"
-        app:elevation="@dimen/elevation_bottom_nav"
-        app:itemIconTint="@color/nav_item_color"
-        app:itemTextColor="@color/nav_item_color"
-        app:labelVisibilityMode="labeled"
-        app:menu="@menu/menu_bottom_nav"
-        android:fitsSystemWindows="true" />
+        android:layout_marginStart="@dimen/spacing_4"
+        android:layout_marginEnd="@dimen/spacing_4"
+        android:layout_marginBottom="@dimen/spacing_4"
+        android:background="@drawable/bg_nav_island"
+        android:elevation="16dp"
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp">
+
+        <!-- Sliding active-tab pill (drawn behind the items) -->
+        <View
+            android:id="@+id/nav_indicator"
+            android:layout_width="64dp"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_nav_indicator" />
+
+        <!-- Tab row — populated in MainActivity -->
+        <LinearLayout
+            android:id="@+id/nav_items"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="horizontal" />
+
+    </FrameLayout>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

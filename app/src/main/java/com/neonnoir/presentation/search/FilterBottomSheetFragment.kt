@@ -60,7 +60,7 @@ class FilterBottomSheetFragment(
 
     // Reads current UI selections and returns them via the callback
     private fun applyAndDismiss() {
-        val type = when (binding.rgType.checkedRadioButtonId) {
+        val type = when (binding.rgType.checkedChipId) {
             binding.rbTypeMovie.id  -> "movie"
             binding.rbTypeSeries.id -> "series"
             else                    -> null

@@ -5,5 +5,6 @@ data class SearchResult(
     val title:  String,
     val year:   String,
     val type:   String,
-    val poster: String
+    val poster: String,
+    val imdbRating: Float = 0f
 )

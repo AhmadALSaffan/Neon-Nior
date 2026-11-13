@@ -126,6 +126,7 @@ dependencies {
     implementation("com.sun.mail:android-activation:1.6.7")
     implementation("com.google.firebase:firebase-database-ktx")
     implementation("com.google.firebase:firebase-storage-ktx")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
     implementation("androidx.exifinterface:exifinterface:1.3.7")
 }
 apply (plugin="com.google.gms.google-services")

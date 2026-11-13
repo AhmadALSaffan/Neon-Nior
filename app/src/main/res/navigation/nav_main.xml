@@ -48,10 +48,42 @@
             app:popEnterAnim="@anim/fade_in"
             app:popExitAnim="@anim/slide_out_right" />
 
+        <action
+            android:id="@+id/action_search_to_discover"
+            app:destination="@id/nav_discover"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/fade_out"
+            app:popEnterAnim="@anim/fade_in"
+            app:popExitAnim="@anim/slide_out_right" />
+
         <argument
             android:name="keyword"
             app:argType="string"
             android:defaultValue="" />
+
+    </fragment>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- DISCOVER BY MOOD (natural language)     -->
+    <!-- ═══════════════════════════════════════ -->
+    <fragment
+        android:id="@+id/nav_discover"
+        android:name="com.neonnoir.presentation.discover.DiscoverFragment"
+        android:label="Discover"
+        tools:layout="@layout/fragment_discover">
+
+        <argument
+            android:name="query"
+            app:argType="string"
+            android:defaultValue="" />
+
+        <action
+            android:id="@+id/action_discover_to_detail"
+            app:destination="@id/nav_detail"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/fade_out"
+            app:popEnterAnim="@anim/fade_in"
+            app:popExitAnim="@anim/slide_out_right" />
 
     </fragment>
 
@@ -83,6 +115,50 @@
             app:popExitAnim="@anim/slide_out_right"
             app:popUpTo="@id/nav_detail"
             app:popUpToInclusive="true" />
+
+        <!-- Navigate to Reviews screen (slides up like a modal) -->
+        <action
+            android:id="@+id/action_detail_to_reviews"
+            app:destination="@id/nav_reviews"
+            app:enterAnim="@anim/slide_in_up"
+            app:exitAnim="@anim/fade_out"
+            app:popEnterAnim="@anim/fade_in"
+            app:popExitAnim="@anim/slide_out_down" />
+
+    </fragment>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- REVIEWS                                 -->
+    <!-- ═══════════════════════════════════════ -->
+    <fragment
+        android:id="@+id/nav_reviews"
+        android:name="com.neonnoir.presentation.reviews.ReviewsFragment"
+        android:label="Reviews"
+        tools:layout="@layout/fragment_reviews">
+
+        <argument
+            android:name="imdbId"
+            app:argType="string" />
+
+        <argument
+            android:name="title"
+            app:argType="string"
+            android:defaultValue="" />
+
+        <argument
+            android:name="poster"
+            app:argType="string"
+            android:defaultValue="" />
+
+        <argument
+            android:name="director"
+            app:argType="string"
+            android:defaultValue="" />
+
+        <argument
+            android:name="year"
+            app:argType="string"
+            android:defaultValue="" />
 
     </fragment>
 

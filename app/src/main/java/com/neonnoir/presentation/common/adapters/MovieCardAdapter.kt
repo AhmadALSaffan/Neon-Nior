@@ -1,6 +1,7 @@
 package com.neonnoir.presentation.common.adapters
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -10,7 +11,7 @@ import com.neonnoir.domain.model.Movie
 import com.neonnoir.util.loadPoster
 
 class MovieCardAdapter(
-    private val onMovieClick: (String) -> Unit
+    private val onMovieClick: (String, View) -> Unit
 ) : ListAdapter<Movie, MovieCardAdapter.ViewHolder>(DiffCallback()) {
 
     // Creates and inflates a new ViewHolder from item_movie_portrait.xml
@@ -32,6 +33,7 @@ class MovieCardAdapter(
 
         // Populates poster, rating, title, and meta from the Movie domain model
         fun bind(movie: Movie) {
+            binding.ivPoster.transitionName = "poster_${movie.imdbId}"
             binding.ivPoster.loadPoster(movie.poster)
             binding.tvTitle.text = movie.title
             binding.tvMeta.text = buildMeta(movie)
@@ -39,7 +41,7 @@ class MovieCardAdapter(
                 String.format("%.1f", movie.imdbRating)
             else
                 "—"
-            binding.root.setOnClickListener { onMovieClick(movie.imdbId) }
+            binding.root.setOnClickListener { onMovieClick(movie.imdbId, binding.ivPoster) }
         }
 
         // Formats the genre + year meta string shown below the title

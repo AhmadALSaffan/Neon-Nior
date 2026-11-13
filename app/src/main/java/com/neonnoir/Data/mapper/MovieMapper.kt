@@ -41,10 +41,10 @@ object MovieMapper {
         return if (h > 0) "${h}h ${m}m" else "${m}m"
     }
 
-    // Upgrades OMDB poster URL from 300px to 600px resolution
+    // Upgrades OMDB poster URL from 300px to original resolution
     private fun upgradePosterResolution(url: String): String {
         if (url == "N/A") return ""
-        return url.replace("SX300", "SX600")
+        return url.replace("._V1_SX300", "")
     }
 
     fun Movie.toEntity(): WatchlistEntity = WatchlistEntity(

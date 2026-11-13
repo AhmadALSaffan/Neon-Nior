@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Top scrim behind the floating home toolbar — keeps icons legible
+     over the billboard and over content that scrolls beneath it. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:startColor="#CC0A0A0A"
+        android:endColor="#000A0A0A"
+        android:type="linear" />
+</shape>

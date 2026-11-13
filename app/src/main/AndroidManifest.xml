@@ -27,16 +27,23 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
+        <!-- Video splash — app entry point -->
         <activity
-            android:name=".MainActivity"
+            android:name=".SplashActivity"
             android:exported="true"
-            android:windowSoftInputMode="adjustPan|stateHidden">
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.NeonNoir">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustPan|stateHidden" />
     </application>
 
 </manifest>

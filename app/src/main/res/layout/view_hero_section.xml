@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Hero section — included into fragment_home.xml via <include> -->
+<!-- Featured hero (v6) — one page of the Home billboard carousel. -->
 <FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="420dp">
+    android:layout_height="@dimen/hero_height">
 
-    <!-- ── Backdrop poster image ── -->
+    <!-- Backdrop -->
     <ImageView
         android:id="@+id/iv_hero_backdrop"
         android:layout_width="match_parent"
@@ -16,13 +16,13 @@
         android:scaleType="centerCrop"
         tools:src="@tools:sample/backgrounds/scenic" />
 
-    <!-- ── Gradient overlay: transparent → surface ── -->
+    <!-- Cinematic scrim -->
     <View
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@drawable/bg_hero_overlay" />
 
-    <!-- ── Content — pinned to bottom ── -->
+    <!-- Content -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -30,9 +30,9 @@
         android:orientation="vertical"
         android:paddingStart="@dimen/screen_padding_horizontal"
         android:paddingEnd="@dimen/screen_padding_horizontal"
-        android:paddingBottom="24dp">
+        android:paddingBottom="28dp">
 
-        <!-- Tags row: PREMIERE badge + meta text -->
+        <!-- Featured pill + meta -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -43,21 +43,20 @@
                 android:id="@+id/tv_premiere_badge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_badge_premiere"
-                android:paddingStart="8dp"
-                android:paddingTop="3dp"
-                android:paddingEnd="8dp"
-                android:paddingBottom="3dp"
-                android:text="PREMIERE"
+                android:background="@drawable/bg_badge_dark"
+                android:paddingStart="10dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="4dp"
+                android:text="FEATURED"
                 android:textColor="@color/primary"
                 style="@style/TextAppearance.NeonNoir.LabelCaps" />
 
-            <!-- Dot separator -->
             <View
                 android:layout_width="4dp"
                 android:layout_height="4dp"
-                android:layout_marginStart="8dp"
-                android:layout_marginEnd="8dp"
+                android:layout_marginStart="10dp"
+                android:layout_marginEnd="10dp"
                 android:background="@drawable/shape_dot"
                 android:backgroundTint="@color/on_surface_variant" />
 
@@ -71,65 +70,63 @@
 
         </LinearLayout>
 
-        <!-- Movie title — large display -->
+        <!-- Title -->
         <TextView
             android:id="@+id/tv_hero_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="12dp"
             android:maxLines="2"
             android:ellipsize="end"
             style="@style/TextAppearance.NeonNoir.DisplayLarge"
             android:textColor="@color/on_surface"
-            tools:text="BLADE RUNNER 2049" />
+            tools:text="Blade Runner 2049" />
 
-        <!-- Plot excerpt — max 2 lines -->
+        <!-- Short synopsis -->
         <TextView
             android:id="@+id/tv_hero_plot"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="10dp"
             android:maxLines="2"
             android:ellipsize="end"
             style="@style/TextAppearance.NeonNoir.BodyMedium"
             android:textColor="@color/on_surface_variant"
             tools:text="A young blade runner's discovery of a long-buried secret leads him to track down former blade runner Rick Deckard." />
 
-        <!-- Action buttons row -->
+        <!-- Actions -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:orientation="horizontal"
-            android:gravity="start">
+            android:layout_marginTop="20dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <!-- Primary CTA: Watch Now -->
             <Button
                 android:id="@+id/btn_hero_watch_now"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
+                android:layout_weight="1"
                 android:layout_height="@dimen/button_height"
                 android:background="@drawable/bg_button_primary"
                 android:drawableStart="@drawable/ic_play"
                 android:drawablePadding="8dp"
-                android:paddingStart="20dp"
-                android:paddingEnd="20dp"
-                android:text="Watch Now"
+                android:gravity="center"
+                android:text="Watch"
                 android:textColor="@color/on_primary"
                 style="@style/TextAppearance.NeonNoir.Button" />
 
-            <!-- Ghost CTA: + Watchlist -->
             <Button
                 android:id="@+id/btn_hero_watchlist"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
+                android:layout_weight="1"
                 android:layout_height="@dimen/button_height"
-                android:layout_marginStart="10dp"
-                android:background="@drawable/bg_button_ghost"
+                android:layout_marginStart="12dp"
+                android:background="@drawable/bg_button_glass"
                 android:drawableStart="@drawable/ic_add"
                 android:drawablePadding="8dp"
                 android:drawableTint="@color/on_surface"
-                android:paddingStart="20dp"
-                android:paddingEnd="20dp"
-                android:text="Watchlist"
+                android:gravity="center"
+                android:text="My List"
                 android:textColor="@color/on_surface"
                 style="@style/TextAppearance.NeonNoir.Button" />
 

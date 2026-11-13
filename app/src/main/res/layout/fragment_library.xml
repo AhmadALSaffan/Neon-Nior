@@ -1,148 +1,104 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical"
     android:background="@color/surface"
     tools:context=".presentation.library.LibraryFragment">
 
-    <!-- ═══════════════════════════════════════════ -->
-    <!-- APP BAR                                     -->
-    <!-- ═══════════════════════════════════════════ -->
-    <com.google.android.material.appbar.AppBarLayout
-        android:id="@+id/app_bar"
+    <!-- ─────────── HEADER ─────────── -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@android:color/transparent"
-        app:elevation="0dp">
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/screen_padding_horizontal"
+        android:paddingEnd="@dimen/screen_padding_horizontal"
+        android:paddingTop="@dimen/spacing_4"
+        android:paddingBottom="@dimen/spacing_3">
 
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
-            android:paddingStart="4dp"
-            android:paddingEnd="8dp">
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="My Library"
+            style="@style/TextAppearance.NeonNoir.DisplayMedium"
+            android:textColor="@color/on_surface" />
 
-            <!-- Section title -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="My Library"
-                style="@style/TextAppearance.NeonNoir.HeadlineSmall"
-                android:textColor="@color/primary" />
+        <ImageButton
+            android:id="@+id/btn_toolbar_search"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Search"
+            android:src="@drawable/ic_search"
+            app:tint="@color/on_surface" />
 
-            <!-- Right-side actions -->
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="end"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+        <ImageView
+            android:id="@+id/iv_avatar"
+            android:layout_width="@dimen/avatar_md"
+            android:layout_height="@dimen/avatar_md"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/shape_circle"
+            android:contentDescription="Profile"
+            android:scaleType="centerCrop" />
 
-                <ImageButton
-                    android:id="@+id/btn_toolbar_search"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Search"
-                    android:src="@drawable/ic_search"
-                    app:tint="@color/on_surface" />
+    </LinearLayout>
 
-                <ImageView
-                    android:id="@+id/iv_avatar"
-                    android:layout_width="@dimen/avatar_sm"
-                    android:layout_height="@dimen/avatar_sm"
-                    android:layout_marginStart="4dp"
-                    android:background="@drawable/shape_circle"
-                    android:contentDescription="Profile"
-                    android:scaleType="centerCrop" />
-
-            </LinearLayout>
-
-        </com.google.android.material.appbar.MaterialToolbar>
-
-    </com.google.android.material.appbar.AppBarLayout>
-
-    <!-- ═══════════════════════════════════════════ -->
-    <!-- SCROLLABLE CONTENT                          -->
-    <!-- ═══════════════════════════════════════════ -->
-    <androidx.core.widget.NestedScrollView
+    <!-- ─────────── FILTER CHIPS ─────────── -->
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/chip_group_filter"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="@dimen/screen_padding_horizontal"
+        android:paddingEnd="@dimen/screen_padding_horizontal"
+        android:paddingBottom="@dimen/spacing_3"
+        app:singleLine="true"
+        app:singleSelection="true"
+        app:selectionRequired="true">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/btn_filter_all"
+            style="@style/Widget.NeonNoir.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="All"
+            android:checked="true" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/btn_filter_watchlist"
+            style="@style/Widget.NeonNoir.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Watchlist" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/btn_filter_downloads"
+            style="@style/Widget.NeonNoir.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Downloads" />
+
+    </com.google.android.material.chip.ChipGroup>
+
+    <!-- ─────────── SCROLLABLE CONTENT ─────────── -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/nested_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:clipToPadding="false"
-        android:paddingBottom="@dimen/bottom_nav_height"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+        android:paddingBottom="@dimen/bottom_nav_height">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- ─────────────────────────────────── -->
-            <!-- FILTER PILLS                        -->
-            <!-- ─────────────────────────────────── -->
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:scrollbars="none"
-                android:paddingStart="@dimen/screen_padding_horizontal"
-                android:paddingEnd="@dimen/screen_padding_horizontal"
-                android:paddingTop="@dimen/spacing_4"
-                android:paddingBottom="@dimen/spacing_2">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical">
-
-                    <Button
-                        android:id="@+id/btn_filter_all"
-                        android:layout_width="wrap_content"
-                        android:layout_height="@dimen/button_height_compact"
-                        android:paddingStart="@dimen/spacing_6"
-                        android:paddingEnd="@dimen/spacing_6"
-                        android:text="All"
-                        android:textColor="@color/on_primary"
-                        android:background="@drawable/bg_button_primary"
-                        app:backgroundTint="@null"
-                        style="@style/TextAppearance.NeonNoir.Button"
-                        android:layout_marginEnd="@dimen/spacing_2" />
-
-                    <Button
-                        android:id="@+id/btn_filter_watchlist"
-                        android:layout_width="wrap_content"
-                        android:layout_height="@dimen/button_height_compact"
-                        android:paddingStart="@dimen/spacing_6"
-                        android:paddingEnd="@dimen/spacing_6"
-                        android:text="Watchlist"
-                        android:textColor="@color/on_surface_variant"
-                        android:background="@drawable/bg_button_ghost"
-                        app:backgroundTint="@null"
-                        style="@style/TextAppearance.NeonNoir.Button"
-                        android:layout_marginEnd="@dimen/spacing_2" />
-
-                    <Button
-                        android:id="@+id/btn_filter_downloads"
-                        android:layout_width="wrap_content"
-                        android:layout_height="@dimen/button_height_compact"
-                        android:paddingStart="@dimen/spacing_6"
-                        android:paddingEnd="@dimen/spacing_6"
-                        android:text="Downloads"
-                        android:textColor="@color/on_surface_variant"
-                        android:background="@drawable/bg_button_ghost"
-                        app:backgroundTint="@null"
-                        style="@style/TextAppearance.NeonNoir.Button" />
-
-                </LinearLayout>
-
-            </HorizontalScrollView>
-
-            <!-- ─────────────────────────────────── -->
-            <!-- CONTINUE WATCHING SECTION           -->
-            <!-- ─────────────────────────────────── -->
+            <!-- CONTINUE WATCHING -->
             <LinearLayout
                 android:id="@+id/section_continue"
                 android:layout_width="match_parent"
@@ -153,21 +109,24 @@
                     android:id="@+id/header_continue"
                     layout="@layout/view_section_header" />
 
-                <ProgressBar
+                <LinearLayout
                     android:id="@+id/pb_continue"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="@dimen/spacing_4"
-                    android:layout_marginBottom="@dimen/spacing_4"
-                    android:indeterminateTint="@color/primary"
-                    android:visibility="gone" />
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/row_gap"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <include layout="@layout/view_skeleton_poster_row" />
+
+                </LinearLayout>
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rv_continue"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/row_gap"
+                    android:clipChildren="false"
                     android:clipToPadding="false"
                     android:orientation="horizontal"
                     android:paddingStart="@dimen/screen_padding_horizontal"
@@ -175,21 +134,45 @@
                     android:visibility="gone"
                     app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
-                <!-- Empty state for Continue Watching -->
+                <!-- Empty: Continue Watching -->
                 <LinearLayout
                     android:id="@+id/empty_continue"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:gravity="center"
-                    android:paddingTop="@dimen/spacing_6"
-                    android:paddingBottom="@dimen/spacing_4"
+                    android:paddingTop="@dimen/spacing_8"
+                    android:paddingBottom="@dimen/spacing_6"
                     android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="72dp"
+                        android:layout_height="72dp"
+                        android:background="@drawable/shape_circle"
+                        android:backgroundTint="@color/surface_container_high"
+                        android:gravity="center"
+                        android:layout_marginBottom="@dimen/spacing_4">
+
+                        <ImageView
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:src="@drawable/ic_clapperboard"
+                            app:tint="@color/on_surface_variant"
+                            android:contentDescription="@null" />
+                    </LinearLayout>
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Nothing in progress yet"
+                        android:text="Nothing in progress"
+                        style="@style/TextAppearance.NeonNoir.HeadlineSmall"
+                        android:textColor="@color/on_surface" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_1"
+                        android:text="Movies you start will show up here"
                         style="@style/TextAppearance.NeonNoir.BodyMedium"
                         android:textColor="@color/on_surface_variant" />
 
@@ -197,9 +180,7 @@
 
             </LinearLayout>
 
-            <!-- ─────────────────────────────────── -->
-            <!-- ACTIVE DOWNLOADS SECTION            -->
-            <!-- ─────────────────────────────────── -->
+            <!-- ACTIVE DOWNLOADS -->
             <LinearLayout
                 android:id="@+id/section_downloads"
                 android:layout_width="match_parent"
@@ -210,20 +191,43 @@
                     android:id="@+id/header_downloads"
                     layout="@layout/view_section_header" />
 
-                <!-- Empty state for Downloads (always shown — no real download engine) -->
                 <LinearLayout
                     android:id="@+id/empty_downloads"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:gravity="center"
-                    android:paddingTop="@dimen/spacing_6"
-                    android:paddingBottom="@dimen/spacing_4">
+                    android:paddingTop="@dimen/spacing_8"
+                    android:paddingBottom="@dimen/spacing_6">
+
+                    <LinearLayout
+                        android:layout_width="72dp"
+                        android:layout_height="72dp"
+                        android:background="@drawable/shape_circle"
+                        android:backgroundTint="@color/surface_container_high"
+                        android:gravity="center"
+                        android:layout_marginBottom="@dimen/spacing_4">
+
+                        <ImageView
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:src="@drawable/ic_film"
+                            app:tint="@color/on_surface_variant"
+                            android:contentDescription="@null" />
+                    </LinearLayout>
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="No active downloads"
+                        android:text="No downloads"
+                        style="@style/TextAppearance.NeonNoir.HeadlineSmall"
+                        android:textColor="@color/on_surface" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_1"
+                        android:text="Save movies offline to watch anywhere"
                         style="@style/TextAppearance.NeonNoir.BodyMedium"
                         android:textColor="@color/on_surface_variant" />
 
@@ -231,9 +235,7 @@
 
             </LinearLayout>
 
-            <!-- ─────────────────────────────────── -->
-            <!-- YOUR WATCHLIST SECTION              -->
-            <!-- ─────────────────────────────────── -->
+            <!-- YOUR WATCHLIST -->
             <LinearLayout
                 android:id="@+id/section_watchlist"
                 android:layout_width="match_parent"
@@ -244,41 +246,63 @@
                     android:id="@+id/header_watchlist"
                     layout="@layout/view_section_header" />
 
-                <ProgressBar
+                <LinearLayout
                     android:id="@+id/pb_watchlist"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="@dimen/spacing_4"
-                    android:layout_marginBottom="@dimen/spacing_4"
-                    android:indeterminateTint="@color/primary"
-                    android:visibility="visible" />
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/row_gap"
+                    android:orientation="vertical">
+
+                    <include layout="@layout/view_skeleton_poster_row" />
+
+                </LinearLayout>
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rv_watchlist"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/row_gap"
-                    android:layout_marginStart="@dimen/screen_padding_horizontal"
-                    android:layout_marginEnd="@dimen/screen_padding_horizontal"
+                    android:orientation="horizontal"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:paddingStart="@dimen/screen_padding_horizontal"
+                    android:paddingEnd="@dimen/screen_padding_horizontal"
                     android:nestedScrollingEnabled="false"
-                    android:visibility="gone" />
+                    android:visibility="gone"
+                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
-                <!-- Empty state for Watchlist -->
+                <!-- Empty: Watchlist -->
                 <LinearLayout
                     android:id="@+id/empty_watchlist"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:gravity="center"
-                    android:paddingTop="@dimen/spacing_8"
-                    android:paddingBottom="@dimen/spacing_6"
+                    android:paddingTop="@dimen/spacing_10"
+                    android:paddingBottom="@dimen/spacing_8"
                     android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="84dp"
+                        android:layout_height="84dp"
+                        android:background="@drawable/shape_circle"
+                        android:backgroundTint="@color/badge_premiere_bg"
+                        android:gravity="center"
+                        android:layout_marginBottom="@dimen/spacing_5">
+
+                        <ImageView
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:src="@drawable/ic_bookmark_outline"
+                            app:tint="@color/primary"
+                            android:contentDescription="@null" />
+
+                    </LinearLayout>
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="No favorites yet"
+                        android:text="Your watchlist is empty"
                         style="@style/TextAppearance.NeonNoir.HeadlineSmall"
                         android:textColor="@color/on_surface"
                         android:layout_marginBottom="@dimen/spacing_2" />
@@ -294,9 +318,7 @@
 
             </LinearLayout>
 
-            <!-- ─────────────────────────────────── -->
-            <!-- DISCOVER MORE BUTTON                -->
-            <!-- ─────────────────────────────────── -->
+            <!-- DISCOVER MORE -->
             <Button
                 android:id="@+id/btn_discover_more"
                 android:layout_width="match_parent"
@@ -305,9 +327,13 @@
                 android:layout_marginEnd="@dimen/screen_padding_horizontal"
                 android:layout_marginTop="@dimen/section_gap"
                 android:layout_marginBottom="@dimen/section_gap"
-                android:text="DISCOVER MORE"
-                android:textColor="@color/primary"
                 android:background="@drawable/bg_button_ghost"
+                android:drawableStart="@drawable/ic_search"
+                android:drawablePadding="8dp"
+                android:drawableTint="@color/on_surface"
+                android:gravity="center"
+                android:text="Discover Movies"
+                android:textColor="@color/on_surface"
                 app:backgroundTint="@null"
                 style="@style/TextAppearance.NeonNoir.Button" />
 
@@ -315,4 +341,4 @@
 
     </androidx.core.widget.NestedScrollView>
 
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+</LinearLayout>

@@ -5,173 +5,171 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:background="@color/surface_container_low"
+    android:background="@color/surface_container"
     android:paddingStart="@dimen/screen_padding_horizontal"
     android:paddingEnd="@dimen/screen_padding_horizontal"
-    android:paddingBottom="@dimen/spacing_12">
+    android:paddingBottom="@dimen/spacing_8">
 
     <!-- Drag handle -->
     <View
-        android:layout_width="40dp"
+        android:layout_width="44dp"
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
         android:layout_marginTop="@dimen/spacing_3"
-        android:layout_marginBottom="@dimen/spacing_4"
-        android:background="@color/outline_variant" />
+        android:layout_marginBottom="@dimen/spacing_5"
+        android:background="@drawable/bg_skeleton_pill"
+        android:backgroundTint="@color/outline_variant" />
 
     <!-- Title -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Filter Results"
-        style="@style/TextAppearance.NeonNoir.HeadlineMedium"
+        android:text="Filters"
+        style="@style/TextAppearance.NeonNoir.HeadlineLarge"
         android:textColor="@color/on_surface"
-        android:paddingBottom="@dimen/spacing_5" />
+        android:paddingBottom="@dimen/spacing_6" />
 
-    <!-- TYPE label -->
+    <!-- TYPE -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="TYPE"
         style="@style/TextAppearance.NeonNoir.LabelCaps"
-        android:textColor="@color/secondary"
-        android:paddingBottom="@dimen/spacing_2" />
+        android:textColor="@color/on_surface_variant"
+        android:paddingBottom="@dimen/spacing_3" />
 
-    <!-- Type radio group -->
-    <RadioGroup
+    <com.google.android.material.chip.ChipGroup
         android:id="@+id/rg_type"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
+        app:singleSelection="true"
+        app:selectionRequired="true"
         android:layout_marginBottom="@dimen/spacing_6">
 
-        <RadioButton
+        <com.google.android.material.chip.Chip
             android:id="@+id/rb_type_all"
+            style="@style/Widget.NeonNoir.Chip.Choice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="All"
-            android:textColor="@color/on_surface"
-            android:buttonTint="@color/primary"
-            android:checked="true"
-            android:layout_marginEnd="@dimen/spacing_4" />
+            android:checked="true" />
 
-        <RadioButton
+        <com.google.android.material.chip.Chip
             android:id="@+id/rb_type_movie"
+            style="@style/Widget.NeonNoir.Chip.Choice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Movie"
-            android:textColor="@color/on_surface"
-            android:buttonTint="@color/primary"
-            android:layout_marginEnd="@dimen/spacing_4" />
+            android:text="Movies" />
 
-        <RadioButton
+        <com.google.android.material.chip.Chip
             android:id="@+id/rb_type_series"
+            style="@style/Widget.NeonNoir.Chip.Choice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Series"
-            android:textColor="@color/on_surface"
-            android:buttonTint="@color/primary" />
+            android:text="Series" />
 
-    </RadioGroup>
+    </com.google.android.material.chip.ChipGroup>
 
-    <!-- YEAR label -->
+    <!-- YEAR -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="YEAR"
         style="@style/TextAppearance.NeonNoir.LabelCaps"
-        android:textColor="@color/secondary"
-        android:paddingBottom="@dimen/spacing_2" />
+        android:textColor="@color/on_surface_variant"
+        android:paddingBottom="@dimen/spacing_3" />
 
     <EditText
         android:id="@+id/et_year"
         android:layout_width="match_parent"
         android:layout_height="@dimen/input_height"
-        android:background="@drawable/bg_input_default"
+        android:background="@drawable/bg_search_bar"
         android:hint="e.g. 2023"
         android:textColorHint="@color/on_surface_variant"
         android:textColor="@color/on_surface"
         android:inputType="number"
-        android:paddingStart="@dimen/spacing_4"
-        android:paddingEnd="@dimen/spacing_4"
+        android:maxLength="4"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
         android:layout_marginBottom="@dimen/spacing_6"
         style="@style/TextAppearance.NeonNoir.BodyMedium" />
 
-    <!-- GENRE label -->
+    <!-- GENRE -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="GENRE"
         style="@style/TextAppearance.NeonNoir.LabelCaps"
-        android:textColor="@color/secondary"
-        android:paddingBottom="@dimen/spacing_2" />
+        android:textColor="@color/on_surface_variant"
+        android:paddingBottom="@dimen/spacing_3" />
 
     <com.google.android.material.chip.ChipGroup
         android:id="@+id/chip_group_genre"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:singleSelection="true"
+        app:selectionRequired="true"
         android:layout_marginBottom="@dimen/spacing_8">
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chip_genre_all"
+            style="@style/Widget.NeonNoir.Chip.Choice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="All"
-            style="@style/Widget.MaterialComponents.Chip.Filter"
             android:checked="true" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chip_genre_scifi"
+            style="@style/Widget.NeonNoir.Chip.Choice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Sci-Fi"
-            style="@style/Widget.MaterialComponents.Chip.Filter" />
+            android:text="Sci-Fi" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chip_genre_horror"
+            style="@style/Widget.NeonNoir.Chip.Choice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Horror"
-            style="@style/Widget.MaterialComponents.Chip.Filter" />
+            android:text="Horror" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chip_genre_drama"
+            style="@style/Widget.NeonNoir.Chip.Choice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Drama"
-            style="@style/Widget.MaterialComponents.Chip.Filter" />
+            android:text="Drama" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chip_genre_action"
+            style="@style/Widget.NeonNoir.Chip.Choice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Action"
-            style="@style/Widget.MaterialComponents.Chip.Filter" />
+            android:text="Action" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chip_genre_thriller"
+            style="@style/Widget.NeonNoir.Chip.Choice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Thriller"
-            style="@style/Widget.MaterialComponents.Chip.Filter" />
+            android:text="Thriller" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chip_genre_noir"
+            style="@style/Widget.NeonNoir.Chip.Choice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Neo-Noir"
-            style="@style/Widget.MaterialComponents.Chip.Filter" />
+            android:text="Neo-Noir" />
 
     </com.google.android.material.chip.ChipGroup>
 
-    <!-- Apply button -->
+    <!-- Apply -->
     <Button
         android:id="@+id/btn_apply_filters"
         android:layout_width="match_parent"
         android:layout_height="@dimen/button_height"
         android:background="@drawable/bg_button_primary"
-        android:text="APPLY FILTERS"
+        android:text="Apply Filters"
         android:textColor="@color/on_primary"
         app:backgroundTint="@null"
         style="@style/TextAppearance.NeonNoir.Button" />

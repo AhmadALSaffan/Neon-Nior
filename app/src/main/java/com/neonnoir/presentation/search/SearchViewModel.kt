@@ -12,12 +12,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.neonnoir.constants.Editorial
 import com.neonnoir.domain.model.SearchResult
+import com.neonnoir.domain.usecase.GetMovieByIdUseCase
 import com.neonnoir.domain.usecase.GetTrendingUseCase
 import com.neonnoir.domain.usecase.SearchMoviesUseCase
 import com.neonnoir.presentation.common.adapters.GenreItem
 import com.neonnoir.util.Resource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
@@ -36,6 +39,7 @@ private val RECENT_SEARCHES_KEY = stringSetPreferencesKey("recent_searches")
 class SearchViewModel @Inject constructor(
     private val searchMoviesUseCase: SearchMoviesUseCase,
     private val getTrendingUseCase: GetTrendingUseCase,
+    private val getMovieByIdUseCase: GetMovieByIdUseCase,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
@@ -69,7 +73,22 @@ class SearchViewModel @Inject constructor(
                 .distinctUntilChanged()
                 .collectLatest { query ->
                     _results.postValue(Resource.Loading)
-                    _results.postValue(searchMoviesUseCase(query))
+                    val result = searchMoviesUseCase(query)
+                    if (result is Resource.Success) {
+                        // Fetch ratings in parallel for all results
+                        val enriched = coroutineScope {
+                            result.data.map { item ->
+                                async {
+                                    val rating = (getMovieByIdUseCase(item.imdbId) as? Resource.Success)
+                                        ?.data?.imdbRating ?: 0f
+                                    item.copy(imdbRating = rating)
+                                }
+                            }.map { it.await() }
+                        }
+                        _results.postValue(Resource.Success(enriched))
+                    } else {
+                        _results.postValue(result)
+                    }
                 }
         }
     }

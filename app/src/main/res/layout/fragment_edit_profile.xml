@@ -1,57 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical"
     android:background="@color/surface">
 
-    <!-- ═══════════════════════════════════════════ -->
-    <!-- TOOLBAR                                     -->
-    <!-- ═══════════════════════════════════════════ -->
-    <com.google.android.material.appbar.AppBarLayout
+    <!-- ─────────── TOP BAR ─────────── -->
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@android:color/transparent"
-        app:elevation="0dp">
+        android:layout_height="?attr/actionBarSize"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="16dp">
 
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
-            android:paddingStart="4dp"
-            android:paddingEnd="8dp">
+        <ImageButton
+            android:id="@+id/btn_back"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Back"
+            android:src="@drawable/ic_arrow_back"
+            app:tint="@color/on_surface" />
 
-            <ImageButton
-                android:id="@+id/btn_back"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Back"
-                android:src="@drawable/ic_arrow_back"
-                app:tint="@color/primary" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:text="Edit Profile"
+            style="@style/TextAppearance.NeonNoir.HeadlineMedium"
+            android:textColor="@color/on_surface" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:text="Edit Profile"
-                style="@style/TextAppearance.NeonNoir.HeadlineSmall"
-                android:textColor="@color/on_surface" />
+    </LinearLayout>
 
-        </com.google.android.material.appbar.MaterialToolbar>
-
-    </com.google.android.material.appbar.AppBarLayout>
-
-    <!-- ═══════════════════════════════════════════ -->
-    <!-- SCROLLABLE CONTENT                          -->
-    <!-- ═══════════════════════════════════════════ -->
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:clipToPadding="false"
-        android:paddingBottom="@dimen/spacing_8"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+        android:paddingBottom="@dimen/spacing_8">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -60,22 +50,19 @@
             android:paddingStart="@dimen/screen_padding_horizontal"
             android:paddingEnd="@dimen/screen_padding_horizontal">
 
-            <!-- ─────────────────────────────────── -->
-            <!-- PROFILE PHOTO                       -->
-            <!-- ─────────────────────────────────── -->
+            <!-- ── AVATAR ── -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:gravity="center"
-                android:paddingTop="@dimen/spacing_6"
+                android:paddingTop="@dimen/spacing_5"
                 android:paddingBottom="@dimen/spacing_8">
 
                 <FrameLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content">
 
-                    <!-- Avatar circle -->
                     <ImageView
                         android:id="@+id/iv_avatar"
                         android:layout_width="120dp"
@@ -84,23 +71,23 @@
                         android:padding="4dp"
                         android:scaleType="centerCrop"
                         android:contentDescription="Profile photo"
-                        android:clipToOutline="true" />
+                        android:clipToOutline="true"
+                        tools:src="@tools:sample/avatars" />
 
-                    <!-- Edit button — bottom right -->
                     <LinearLayout
                         android:id="@+id/btn_change_photo"
-                        android:layout_width="36dp"
-                        android:layout_height="36dp"
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
                         android:layout_gravity="bottom|end"
-                        android:layout_marginEnd="2dp"
                         android:background="@drawable/bg_button_primary"
                         android:gravity="center"
-                        android:elevation="4dp">
+                        android:elevation="6dp">
 
                         <ImageView
                             android:layout_width="18dp"
                             android:layout_height="18dp"
                             android:src="@drawable/ic_camera"
+                            app:tint="@color/on_primary"
                             android:contentDescription="Change photo" />
 
                     </LinearLayout>
@@ -111,30 +98,26 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_3"
-                    android:text="CHANGE PHOTO"
-                    style="@style/TextAppearance.NeonNoir.LabelCaps"
-                    android:textColor="@color/on_surface_variant" />
+                    android:text="Change Photo"
+                    style="@style/TextAppearance.NeonNoir.LabelMedium"
+                    android:textColor="@color/primary" />
 
             </LinearLayout>
 
-            <!-- ─────────────────────────────────── -->
-            <!-- FORM FIELDS                         -->
-            <!-- ─────────────────────────────────── -->
-
-            <!-- Full Name -->
+            <!-- ── FULL NAME ── -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/spacing_2"
                 android:text="FULL NAME"
                 style="@style/TextAppearance.NeonNoir.LabelCaps"
-                android:textColor="@color/secondary" />
+                android:textColor="@color/on_surface_variant" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/input_height"
                 android:layout_marginBottom="@dimen/spacing_5"
-                android:background="@drawable/bg_input_default"
+                android:background="@drawable/bg_input_field"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingStart="@dimen/spacing_4"
@@ -162,20 +145,20 @@
 
             </LinearLayout>
 
-            <!-- Email Address -->
+            <!-- ── EMAIL ── -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/spacing_2"
                 android:text="EMAIL ADDRESS"
                 style="@style/TextAppearance.NeonNoir.LabelCaps"
-                android:textColor="@color/secondary" />
+                android:textColor="@color/on_surface_variant" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/input_height"
                 android:layout_marginBottom="@dimen/spacing_5"
-                android:background="@drawable/bg_input_default"
+                android:background="@drawable/bg_input_field"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingStart="@dimen/spacing_4"
@@ -203,26 +186,23 @@
 
             </LinearLayout>
 
-            <!-- Bio -->
+            <!-- ── BIO ── -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/spacing_2"
                 android:text="BIO"
                 style="@style/TextAppearance.NeonNoir.LabelCaps"
-                android:textColor="@color/secondary" />
+                android:textColor="@color/on_surface_variant" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/spacing_5"
-                android:background="@drawable/bg_input_default"
+                android:background="@drawable/bg_input_field"
                 android:gravity="top"
                 android:orientation="horizontal"
-                android:paddingStart="@dimen/spacing_4"
-                android:paddingEnd="@dimen/spacing_4"
-                android:paddingTop="@dimen/spacing_4"
-                android:paddingBottom="@dimen/spacing_4">
+                android:padding="@dimen/spacing_4">
 
                 <ImageView
                     android:layout_width="20dp"
@@ -250,20 +230,20 @@
 
             </LinearLayout>
 
-            <!-- Phone Number -->
+            <!-- ── PHONE ── -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/spacing_2"
                 android:text="PHONE NUMBER"
                 style="@style/TextAppearance.NeonNoir.LabelCaps"
-                android:textColor="@color/secondary" />
+                android:textColor="@color/on_surface_variant" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/input_height"
-                android:layout_marginBottom="@dimen/spacing_5"
-                android:background="@drawable/bg_input_default"
+                android:layout_marginBottom="@dimen/spacing_6"
+                android:background="@drawable/bg_input_field"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingStart="@dimen/spacing_4"
@@ -291,14 +271,11 @@
 
             </LinearLayout>
 
-            <!-- ─────────────────────────────────── -->
-            <!-- ACCOUNT SECURITY                    -->
-            <!-- ─────────────────────────────────── -->
+            <!-- ── ACCOUNT SECURITY ── -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_6"
-                android:layout_marginBottom="@dimen/spacing_4"
+                android:layout_marginBottom="@dimen/spacing_3"
                 android:text="ACCOUNT SECURITY"
                 style="@style/TextAppearance.NeonNoir.LabelCaps"
                 android:textColor="@color/on_surface_variant" />
@@ -309,14 +286,13 @@
                 android:orientation="vertical"
                 android:background="@drawable/bg_card">
 
-                <!-- Change Password -->
                 <LinearLayout
                     android:id="@+id/row_change_password"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:padding="@dimen/spacing_5"
+                    android:padding="@dimen/spacing_4"
                     android:background="?attr/selectableItemBackground">
 
                     <LinearLayout
@@ -351,19 +327,13 @@
 
                 </LinearLayout>
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="@color/ghost_border" />
-
-                <!-- Two-Factor Authentication -->
                 <LinearLayout
                     android:id="@+id/row_two_factor"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:padding="@dimen/spacing_5"
+                    android:padding="@dimen/spacing_4"
                     android:background="?attr/selectableItemBackground">
 
                     <LinearLayout
@@ -400,11 +370,7 @@
 
             </LinearLayout>
 
-            <!-- ─────────────────────────────────── -->
-            <!-- ACTIONS                             -->
-            <!-- ─────────────────────────────────── -->
-
-            <!-- Upload progress -->
+            <!-- ── ACTIONS ── -->
             <ProgressBar
                 android:id="@+id/pb_upload"
                 android:layout_width="wrap_content"
@@ -420,7 +386,7 @@
                 android:layout_height="@dimen/button_height"
                 android:layout_marginTop="@dimen/spacing_8"
                 android:background="@drawable/bg_button_primary"
-                android:text="SAVE CHANGES"
+                android:text="Save Changes"
                 android:textColor="@color/on_primary"
                 app:backgroundTint="@null"
                 style="@style/TextAppearance.NeonNoir.Button" />
@@ -429,7 +395,7 @@
                 android:id="@+id/btn_cancel"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/button_height"
-                android:layout_marginTop="@dimen/spacing_3"
+                android:layout_marginTop="@dimen/spacing_2"
                 android:layout_marginBottom="@dimen/spacing_6"
                 android:background="@android:color/transparent"
                 android:text="Cancel"
@@ -441,4 +407,4 @@
 
     </androidx.core.widget.NestedScrollView>
 
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+</LinearLayout>

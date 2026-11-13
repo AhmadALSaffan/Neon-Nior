@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Home (v5) — streaming billboard: full-bleed hero behind a floating toolbar,
+     followed by poster-forward rows. -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -9,122 +11,65 @@
     tools:context=".presentation.home.HomeFragment">
 
     <!-- ═══════════════════════════════════════════ -->
-    <!-- APP BAR — transparent, scrolls with content -->
-    <!-- ═══════════════════════════════════════════ -->
-    <com.google.android.material.appbar.AppBarLayout
-        android:id="@+id/app_bar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@android:color/transparent"
-        app:elevation="0dp">
-
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
-            android:paddingStart="4dp"
-            android:paddingEnd="8dp"
-            app:layout_scrollFlags="scroll|enterAlways">
-
-            <!-- Hamburger / menu icon -->
-            <ImageButton
-                android:id="@+id/btn_menu"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Menu"
-                android:src="@drawable/ic_menu"
-                app:tint="@color/on_surface" />
-
-            <!-- Brand name — centred in toolbar -->
-            <TextView
-                android:id="@+id/tv_brand"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:text="Neon Noir"
-                android:textColor="@color/primary"
-                style="@style/TextAppearance.NeonNoir.HeadlineSmall" />
-
-            <!-- Right-side actions -->
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="end"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <!-- Search shortcut -->
-                <ImageButton
-                    android:id="@+id/btn_toolbar_search"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Search"
-                    android:src="@drawable/ic_search"
-                    app:tint="@color/on_surface" />
-
-                <!-- User avatar -->
-                <ImageView
-                    android:id="@+id/iv_avatar"
-                    android:layout_width="@dimen/avatar_sm"
-                    android:layout_height="@dimen/avatar_sm"
-                    android:layout_marginStart="4dp"
-                    android:background="@drawable/shape_circle"
-                    android:contentDescription="Profile"
-                    android:scaleType="centerCrop" />
-
-            </LinearLayout>
-
-        </com.google.android.material.appbar.MaterialToolbar>
-
-    </com.google.android.material.appbar.AppBarLayout>
-
-    <!-- ═══════════════════════════════════════════ -->
-    <!-- SCROLLABLE CONTENT                          -->
+    <!-- SCROLLABLE CONTENT (hero sits at the very top) -->
     <!-- ═══════════════════════════════════════════ -->
     <androidx.core.widget.NestedScrollView
         android:id="@+id/nested_scroll"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false"
-        android:paddingBottom="@dimen/bottom_nav_height"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+        android:paddingBottom="@dimen/bottom_nav_height">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- ─────────────────────────────────── -->
-            <!-- HERO SECTION                        -->
-            <!-- ─────────────────────────────────── -->
-            <include
-                android:id="@+id/hero_section"
-                layout="@layout/view_hero_section" />
+            <!-- ── FEATURED CAROUSEL (swipeable billboard) ── -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/hero_height">
 
-            <!-- ─────────────────────────────────── -->
-            <!-- TRENDING NOW                        -->
-            <!-- ─────────────────────────────────── -->
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rv_hero"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false" />
+
+            </FrameLayout>
+
+            <!-- Page indicator dots -->
+            <LinearLayout
+                android:id="@+id/hero_indicator"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="2dp"
+                android:gravity="center"
+                android:orientation="horizontal" />
+
+            <!-- ── TRENDING NOW ── -->
             <include
                 android:id="@+id/header_trending"
                 layout="@layout/view_section_header" />
 
-            <ProgressBar
+            <LinearLayout
                 android:id="@+id/pb_trending"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="@dimen/spacing_4"
-                android:layout_marginBottom="@dimen/spacing_4"
-                android:indeterminateTint="@color/primary"
-                android:visibility="visible" />
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/row_gap"
+                android:orientation="vertical">
+
+                <include layout="@layout/view_skeleton_poster_row" />
+
+            </LinearLayout>
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rv_trending"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/row_gap"
+                android:clipChildren="false"
                 android:clipToPadding="false"
                 android:orientation="horizontal"
                 android:paddingStart="@dimen/screen_padding_horizontal"
@@ -134,64 +79,28 @@
                 tools:itemCount="4"
                 tools:listitem="@layout/item_movie_portrait" />
 
-            <!-- ─────────────────────────────────── -->
-            <!-- TOP GENRES                          -->
-            <!-- ─────────────────────────────────── -->
-            <include
-                android:id="@+id/header_genres"
-                layout="@layout/view_section_header" />
-
-            <!--
-                2-column genre grid.
-                Using RecyclerView + GridLayoutManager(2) driven by GenreTileAdapter.
-                Height is constrained via a custom FixedGridRecyclerView or
-                wrap_content with RecyclerView.WRAP_CONTENT trick.
-                We set a fixed height here for predictability: 4 tiles × (120dp + 2×12dp gap) = 288dp.
-            -->
-            <ProgressBar
-                android:id="@+id/pb_genres"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="@dimen/spacing_4"
-                android:layout_marginBottom="@dimen/spacing_4"
-                android:indeterminateTint="@color/primary"
-                android:visibility="visible" />
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rv_genres"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/row_gap"
-                android:layout_marginStart="@dimen/screen_padding_horizontal"
-                android:layout_marginEnd="@dimen/screen_padding_horizontal"
-                android:nestedScrollingEnabled="false"
-                android:visibility="gone"
-                tools:itemCount="4"
-                tools:listitem="@layout/item_genre_tile" />
-
-            <!-- ─────────────────────────────────── -->
-            <!-- RECENTLY ADDED                      -->
-            <!-- ─────────────────────────────────── -->
+            <!-- ── RECENTLY ADDED ── -->
             <include
                 android:id="@+id/header_recent"
                 layout="@layout/view_section_header" />
 
-            <ProgressBar
+            <LinearLayout
                 android:id="@+id/pb_recent"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="@dimen/spacing_4"
-                android:layout_marginBottom="@dimen/spacing_4"
-                android:indeterminateTint="@color/primary"
-                android:visibility="visible" />
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/row_gap"
+                android:orientation="vertical">
+
+                <include layout="@layout/view_skeleton_poster_row" />
+
+            </LinearLayout>
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rv_recent"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/row_gap"
+                android:clipChildren="false"
                 android:clipToPadding="false"
                 android:orientation="horizontal"
                 android:paddingStart="@dimen/screen_padding_horizontal"
@@ -201,7 +110,38 @@
                 tools:itemCount="4"
                 tools:listitem="@layout/item_movie_portrait" />
 
-            <!-- Bottom breathing room above nav bar -->
+            <!-- ── BROWSE BY GENRE ── -->
+            <include
+                android:id="@+id/header_genres"
+                layout="@layout/view_section_header" />
+
+            <LinearLayout
+                android:id="@+id/pb_genres"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/row_gap"
+                android:orientation="vertical">
+
+                <include layout="@layout/view_skeleton_genre_grid" />
+
+            </LinearLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rv_genres"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/row_gap"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/spacing_2"
+                android:paddingEnd="@dimen/spacing_2"
+                android:visibility="gone"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                tools:itemCount="4"
+                tools:listitem="@layout/item_genre_tile" />
+
+            <!-- Bottom breathing room above nav island -->
             <Space
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/section_gap" />
@@ -209,6 +149,62 @@
         </LinearLayout>
 
     </androidx.core.widget.NestedScrollView>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- FLOATING TOOLBAR — overlays the billboard      -->
+    <!-- ═══════════════════════════════════════════ -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:layout_gravity="top"
+        android:background="@drawable/bg_topbar_scrim"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="16dp">
+
+        <ImageButton
+            android:id="@+id/btn_menu"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Menu"
+            android:src="@drawable/ic_menu"
+            app:tint="@color/on_surface" />
+
+        <TextView
+            android:id="@+id/tv_brand"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:text="Neon Noir"
+            android:textColor="@color/on_surface"
+            style="@style/TextAppearance.NeonNoir.HeadlineSmall" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <ImageButton
+            android:id="@+id/btn_toolbar_search"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Search"
+            android:src="@drawable/ic_search"
+            app:tint="@color/on_surface" />
+
+        <ImageView
+            android:id="@+id/iv_avatar"
+            android:layout_width="@dimen/avatar_sm"
+            android:layout_height="@dimen/avatar_sm"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/shape_circle"
+            android:contentDescription="Profile"
+            android:scaleType="centerCrop" />
+
+    </LinearLayout>
 
     <!-- ═══════════════════════════════════════════ -->
     <!-- LOADING OVERLAY                             -->

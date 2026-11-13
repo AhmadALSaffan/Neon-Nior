@@ -44,4 +44,47 @@ object Editorial {
         "tt0114369",  // Se7en                → THRILLER
         "tt0083658"   // Blade Runner (1982)  → NEO-NOIR
     )
+
+    // Mood-discovery shelf: extra curated titles indexed alongside every ID above.
+    // Snapshot + mood tags live in assets/discovery/catalog.json (tools/discovery/build_catalog.py).
+    val DISCOVERY_IDS = listOf(
+        "tt0116282",  // Fargo
+        "tt5362988",  // Wind River
+        "tt0084787",  // The Thing
+        "tt3402236",  // Murder on the Orient Express
+        "tt0278504",  // Insomnia
+        "tt1139797",  // Let the Right One In
+        "tt0100157",  // Misery
+        "tt0120324",  // A Simple Plan
+        "tt3460252",  // The Hateful Eight
+        "tt1392214",  // Prisoners
+        "tt1568346",  // The Girl with the Dragon Tattoo
+        "tt0081505",  // The Shining
+        "tt2278388",  // The Grand Budapest Hotel
+        "tt0209144",  // Memento
+        "tt2267998",  // Gone Girl
+        "tt0443706",  // Zodiac
+        "tt1130884",  // Shutter Island
+        "tt0230600",  // The Others
+        "tt0047396",  // Rear Window
+        "tt0071315",  // Chinatown
+        "tt0780504",  // Drive
+        "tt2872718",  // Nightcrawler
+        "tt0369339",  // Collateral
+        "tt0335266",  // Lost in Translation
+        "tt0338013",  // Eternal Sunshine of the Spotless Mind
+        "tt1798709",  // Her
+        "tt2402927",  // Carol
+        "tt2543164",  // Arrival
+        "tt0470752",  // Ex Machina
+        "tt2866360",  // Coherence
+        "tt0107048",  // Groundhog Day
+        "tt1706620",  // Snowpiercer
+        "tt8946378"   // Knives Out
+    )
+
+    // Every curated IMDb ID the mood-discovery index covers, deduplicated
+    val CATALOG_IDS: List<String>
+        get() = (listOf(FEATURED_HERO_ID) + TRENDING_IDS + RECENTLY_ADDED_IDS +
+            GENRE_COVER_IDS + DISCOVERY_IDS).distinct()
 }

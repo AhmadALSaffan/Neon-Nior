@@ -9,6 +9,8 @@ import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.FirebaseAuth
 import com.neonnoir.Data.local.entity.HistoryEntity
 import com.neonnoir.Data.repository.AuthRepository
+import com.neonnoir.Data.repository.ReviewRepository
+import com.neonnoir.domain.model.UserReview
 import com.neonnoir.domain.usecase.GetHistoryUseCase
 import com.neonnoir.domain.usecase.GetWatchlistUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -18,6 +20,7 @@ import javax.inject.Inject
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val authRepository: AuthRepository,
+    private val reviewRepository: ReviewRepository,
     getWatchlistUseCase: GetWatchlistUseCase,
     getHistoryUseCase: GetHistoryUseCase
 ) : ViewModel() {
@@ -37,6 +40,23 @@ class ProfileViewModel @Inject constructor(
 
     // History count derived from history items
     val historyCount: LiveData<Int> = history.map { it.size }
+
+    // Review count from Firebase — updates reactively
+    val reviewCount: LiveData<Int> = reviewRepository
+        .getUserReviewCount(currentUser?.uid ?: "")
+        .asLiveData()
+
+    // All reviews written by this user — updates reactively
+    val userReviews: LiveData<List<UserReview>> = reviewRepository
+        .getUserReviews(currentUser?.uid ?: "")
+        .asLiveData()
+
+    fun deleteReview(review: UserReview) {
+        val uid = currentUser?.uid ?: return
+        viewModelScope.launch {
+            reviewRepository.deleteReview(review.imdbId, review.reviewId, uid)
+        }
+    }
 
     // Emits true once sign-out is complete so the Fragment can switch graph
     private val _signedOut = MutableLiveData<Boolean>()

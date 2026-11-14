@@ -1,55 +1,89 @@
 package com.neonnoir.presentation.search
 
-import android.content.Context
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.stringSetPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.neonnoir.Data.discovery.DiscoveryRepository
+import com.neonnoir.Data.search.RecentSearchesStore
 import com.neonnoir.constants.Editorial
+import com.neonnoir.domain.discovery.DiscoveryResult
+import com.neonnoir.domain.home.HomeShelves
+import com.neonnoir.domain.home.ShelfItem
 import com.neonnoir.domain.model.SearchResult
+import com.neonnoir.domain.search.DecadeFilter
+import com.neonnoir.domain.search.SearchFilters
+import com.neonnoir.domain.search.SearchMode
+import com.neonnoir.domain.search.TitleResult
+import com.neonnoir.domain.search.TitleSearch
+import com.neonnoir.domain.search.TypeFilter
+import com.neonnoir.domain.usecase.DiscoverMoviesUseCase
 import com.neonnoir.domain.usecase.GetMovieByIdUseCase
 import com.neonnoir.domain.usecase.GetTrendingUseCase
 import com.neonnoir.domain.usecase.SearchMoviesUseCase
+import com.neonnoir.domain.usecase.ToggleWatchlistUseCase
+import com.neonnoir.domain.usecase.WatchlistChange
 import com.neonnoir.presentation.common.adapters.GenreItem
 import com.neonnoir.util.Resource
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-private val Context.searchDataStore: DataStore<Preferences>
-    by preferencesDataStore(name = "search_prefs")
 
-private val RECENT_SEARCHES_KEY = stringSetPreferencesKey("recent_searches")
+sealed class SearchUiState {
+    object Idle : SearchUiState()
+    object Loading : SearchUiState()
+    data class Titles(val query: String, val items: List<TitleResult>, val totalBeforeFilters: Int, val looksLikeMood: Boolean) : SearchUiState()
+    data class Mood(val result: DiscoveryResult) : SearchUiState()
+    data class Empty(val query: String, val mode: SearchMode, val reason: EmptyReason, val looksLikeMood: Boolean) : SearchUiState()
+    data class Offline(val message: String) : SearchUiState()
+}
 
+enum class EmptyReason { NO_MATCH, TOO_MANY, FILTERED_OUT }
+
+sealed interface SearchEvent {
+    data class WatchlistChanged(val change: WatchlistChange) : SearchEvent
+    data class Message(val text: String) : SearchEvent
+}
+
+private data class SearchRequest(val query: String, val mode: SearchMode, val filters: SearchFilters, val attempt: Int)
+
+@OptIn(FlowPreview::class)
 @HiltViewModel
 class SearchViewModel @Inject constructor(
-    private val searchMoviesUseCase: SearchMoviesUseCase,
-    private val getTrendingUseCase: GetTrendingUseCase,
-    private val getMovieByIdUseCase: GetMovieByIdUseCase,
-    @ApplicationContext private val context: Context
+    private val searchMovies: SearchMoviesUseCase,
+    private val getMovieById: GetMovieByIdUseCase,
+    private val getTrending: GetTrendingUseCase,
+    private val discoverMovies: DiscoverMoviesUseCase,
+    private val discovery: DiscoveryRepository,
+    private val watchlistToggle: ToggleWatchlistUseCase,
+    private val recentStore: RecentSearchesStore
 ) : ViewModel() {
 
-    private val _query = MutableStateFlow("")
+    private val query = MutableStateFlow("")
+    private val _mode = MutableStateFlow(SearchMode.TITLES)
+    val mode: StateFlow<SearchMode> = _mode.asStateFlow()
+    private val _filters = MutableStateFlow(SearchFilters())
+    val filters: StateFlow<SearchFilters> = _filters.asStateFlow()
+    private val attempt = MutableStateFlow(0)
 
-    private val _results = MutableLiveData<Resource<List<SearchResult>>>()
-    val results: LiveData<Resource<List<SearchResult>>> = _results
+    private val _uiState = MutableLiveData<SearchUiState>(SearchUiState.Idle)
+    val uiState: LiveData<SearchUiState> = _uiState
 
-    private val _popularMovies = MutableLiveData<Resource<List<SearchResult>>>()
-    val popularMovies: LiveData<Resource<List<SearchResult>>> = _popularMovies
+    private val _topTen = MutableLiveData<List<ShelfItem>>()
+    val topTen: LiveData<List<ShelfItem>> = _topTen
 
     private val _genreItems = MutableLiveData<List<GenreItem>>()
     val genreItems: LiveData<List<GenreItem>> = _genreItems
@@ -57,108 +91,156 @@ class SearchViewModel @Inject constructor(
     private val _recentSearches = MutableLiveData<List<String>>(emptyList())
     val recentSearches: LiveData<List<String>> = _recentSearches
 
+    private val _events = Channel<SearchEvent>(Channel.BUFFERED)
+    val events = _events.receiveAsFlow()
+
+    // Starts the search pipeline and loads the default content
     init {
-        observeQuery()
-        loadPopular()
+        observeRequests()
+        loadTopTen()
         loadGenreCovers()
         collectRecentSearches()
     }
 
-    // Debounces query input: waits 400ms after last keystroke, filters blanks, dedupes
-    private fun observeQuery() {
+    // Updates the typed text; the pipeline waits for a pause in typing
+    fun setQuery(text: String) { query.value = text }
+
+    // Switches between title search and mood search
+    fun setMode(mode: SearchMode) { _mode.value = mode }
+
+    // Picks a type chip (All, Movies, Series)
+    fun setType(type: TypeFilter) { _filters.value = _filters.value.copy(type = type) }
+
+    // Toggles a decade chip; tapping the selected decade clears it
+    fun toggleDecade(decade: DecadeFilter) {
+        val current = _filters.value.decade
+        _filters.value = _filters.value.copy(decade = if (current == decade) null else decade)
+    }
+
+    // Toggles the strict "under 2 hours" chip
+    fun toggleUnderTwoHours() { _filters.value = _filters.value.copy(underTwoHours = !_filters.value.underTwoHours) }
+
+    // Clears every filter chip
+    fun clearFilters() { _filters.value = SearchFilters() }
+
+    // Repeats the last search after a network failure
+    fun retry() { attempt.value += 1 }
+
+    // Debounces typing, then runs a title or mood search with the current chips
+    private fun observeRequests() {
         viewModelScope.launch {
-            _query
-                .debounce(400)
-                .filter { it.isNotBlank() }
+            combine(query, _mode, _filters, attempt) { q, m, f, a -> SearchRequest(q.trim(), m, f, a) }
+                .debounce(350)
                 .distinctUntilChanged()
-                .collectLatest { query ->
-                    _results.postValue(Resource.Loading)
-                    val result = searchMoviesUseCase(query)
-                    if (result is Resource.Success) {
-                        // Fetch ratings in parallel for all results
-                        val enriched = coroutineScope {
-                            result.data.map { item ->
-                                async {
-                                    val rating = (getMovieByIdUseCase(item.imdbId) as? Resource.Success)
-                                        ?.data?.imdbRating ?: 0f
-                                    item.copy(imdbRating = rating)
-                                }
-                            }.map { it.await() }
-                        }
-                        _results.postValue(Resource.Success(enriched))
-                    } else {
-                        _results.postValue(result)
+                .collectLatest { request ->
+                    if (request.query.isBlank()) {
+                        _uiState.value = SearchUiState.Idle
+                        return@collectLatest
                     }
+                    _uiState.value = SearchUiState.Loading
+                    _uiState.value = if (request.mode == SearchMode.MOOD) searchMood(request) else searchTitles(request)
                 }
         }
     }
 
-    // Fetches "2024" results and strips out any items that have no poster
-    private fun loadPopular() {
-        viewModelScope.launch {
-            _popularMovies.value = Resource.Loading
-            val result = searchMoviesUseCase("2024")
-            _popularMovies.value = when (result) {
-                is Resource.Success -> Resource.Success(result.data.filter { it.poster.isNotBlank() })
-                else -> result
+    // Searches OMDb by title, fills in runtime and rating from the cached detail lookups, then applies the chips
+    private suspend fun searchTitles(request: SearchRequest): SearchUiState {
+        val looksLikeMood = TitleSearch.looksLikeMood(request.query)
+        return when (val result = searchMovies(request.query)) {
+            is Resource.Success -> {
+                val enriched = enrich(result.data)
+                val filtered = TitleSearch.filter(enriched, request.filters)
+                when {
+                    enriched.isEmpty() -> SearchUiState.Empty(request.query, SearchMode.TITLES, EmptyReason.NO_MATCH, looksLikeMood)
+                    filtered.isEmpty() -> SearchUiState.Empty(request.query, SearchMode.TITLES, EmptyReason.FILTERED_OUT, looksLikeMood)
+                    else -> SearchUiState.Titles(request.query, filtered, enriched.size, looksLikeMood)
+                }
             }
+            is Resource.Error -> when {
+                result.message.contains("not found", ignoreCase = true) ->
+                    SearchUiState.Empty(request.query, SearchMode.TITLES, EmptyReason.NO_MATCH, looksLikeMood)
+                result.message.contains("too many", ignoreCase = true) ->
+                    SearchUiState.Empty(request.query, SearchMode.TITLES, EmptyReason.TOO_MANY, looksLikeMood)
+                else -> SearchUiState.Offline(result.message)
+            }
+            is Resource.Loading -> SearchUiState.Loading
         }
     }
 
-    // Fetches each genre's curated cover movie by ID and maps its poster to the tile.
-    // Uses GENRE_COVER_IDS so every genre gets a visually correct, poster-guaranteed film.
-    // Results are served from the in-memory cache after the first fetch.
-    private fun loadGenreCovers() {
-        viewModelScope.launch {
-            val movies = getTrendingUseCase(Editorial.GENRE_COVER_IDS)
-            val entries = Editorial.GENRE_SEARCHES.entries.toList()
-            val items = entries.mapIndexed { index, (label, keyword) ->
-                GenreItem(
-                    label    = label,
-                    keyword  = keyword,
-                    coverUrl = movies.getOrNull(index)?.poster ?: ""
+    // Looks up each result's details in parallel (served from the app's in-memory cache after the first time)
+    private suspend fun enrich(items: List<SearchResult>): List<TitleResult> = kotlinx.coroutines.coroutineScope {
+        items.map { item ->
+            async {
+                val movie = (getMovieById(item.imdbId) as? Resource.Success)?.data
+                TitleResult(
+                    imdbId = item.imdbId,
+                    title = item.title,
+                    year = item.year,
+                    type = item.type,
+                    poster = item.poster.ifBlank { movie?.poster.orEmpty() },
+                    rating = movie?.imdbRating ?: 0f,
+                    runtimeMinutes = TitleSearch.runtimeMinutes(movie?.runtime),
+                    genre = movie?.genres?.firstOrNull().orEmpty()
                 )
             }
-            _genreItems.value = items
+        }.awaitAll()
+    }
+
+    // Ranks the curated catalog by mood, turning the chips into strict runtime/year limits
+    private suspend fun searchMood(request: SearchRequest): SearchUiState =
+        when (val result = discoverMovies(TitleSearch.moodQuery(request.query, request.filters))) {
+            is Resource.Success ->
+                if (result.data.isEmpty) SearchUiState.Empty(request.query, SearchMode.MOOD, EmptyReason.NO_MATCH, true)
+                else SearchUiState.Mood(result.data)
+            is Resource.Error -> SearchUiState.Offline(result.message)
+            is Resource.Loading -> SearchUiState.Loading
+        }
+
+    // Reports whether a film is in the watchlist, for the long-press sheet
+    suspend fun isInWatchlist(imdbId: String): Boolean = watchlistToggle.isSaved(imdbId)
+
+    // Adds or removes a film and announces it so the screen can offer Undo
+    fun toggleWatchlist(imdbId: String, title: String) {
+        viewModelScope.launch {
+            val change = watchlistToggle(imdbId, title)
+            _events.send(change?.let { SearchEvent.WatchlistChanged(it) } ?: SearchEvent.Message("Couldn't save $title. Check your connection."))
         }
     }
 
-    // Collects recent searches from DataStore and emits up to 10 most recent
+    // Reverses a watchlist change from Undo
+    fun undoWatchlist(change: WatchlistChange) {
+        viewModelScope.launch { watchlistToggle.undo(change) }
+    }
+
+    // Builds the full Top 10 from the bundled catalog (works offline)
+    private fun loadTopTen() {
+        viewModelScope.launch {
+            (discovery.catalog() as? Resource.Success)?.let { _topTen.value = HomeShelves.topRated(it.data.movies) }
+        }
+    }
+
+    // Fetches each genre's curated cover by ID; served from the in-memory cache after the first fetch
+    private fun loadGenreCovers() {
+        viewModelScope.launch {
+            val movies = getTrending(Editorial.GENRE_COVER_IDS)
+            _genreItems.value = Editorial.GENRE_SEARCHES.entries.mapIndexed { index, (label, keyword) ->
+                GenreItem(label = label, keyword = keyword, coverUrl = movies.getOrNull(index)?.poster ?: "")
+            }
+        }
+    }
+
+    // Streams recent searches for the chips
     private fun collectRecentSearches() {
-        viewModelScope.launch {
-            context.searchDataStore.data
-                .map { prefs ->
-                    prefs[RECENT_SEARCHES_KEY]?.toList() ?: emptyList()
-                }
-                .collect { list ->
-                    _recentSearches.postValue(list.takeLast(10).reversed())
-                }
-        }
+        viewModelScope.launch { recentStore.recent.collect { _recentSearches.value = it } }
     }
 
-    // Updates the query StateFlow; debounce handles API call timing
-    fun setQuery(q: String) {
-        _query.value = q
+    // Remembers a completed search for the Recent chips
+    fun saveRecentSearch(text: String) {
+        viewModelScope.launch { recentStore.save(text) }
     }
 
-    // Persists a completed search query to DataStore for recent chips display
-    fun saveRecentSearch(query: String) {
-        if (query.isBlank()) return
-        viewModelScope.launch {
-            context.searchDataStore.edit { prefs ->
-                val current = prefs[RECENT_SEARCHES_KEY]?.toMutableSet() ?: mutableSetOf()
-                current.add(query.trim())
-                prefs[RECENT_SEARCHES_KEY] = current
-            }
-        }
-    }
-
-    // Clears all recent searches from DataStore
+    // Clears all recent searches
     fun clearRecentSearches() {
-        viewModelScope.launch {
-            context.searchDataStore.edit { prefs ->
-                prefs.remove(RECENT_SEARCHES_KEY)
-            }
-        }
+        viewModelScope.launch { recentStore.clear() }
     }
 }

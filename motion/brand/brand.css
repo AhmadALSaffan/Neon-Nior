@@ -1,0 +1,28 @@
+/* Neon Noir tokens (app/src/main/res/values/colors.xml) and type (Manrope; the app's Epilogue files are empty). */
+:root{
+  --surface:#0A0A0A;--c-low:#121214;--c:#18181A;--c-high:#1F1F22;--c-highest:#26262A;--bright:#2F2F34;
+  --primary:#D6263A;--primary-dark:#B01528;--primary-soft:rgba(214,38,58,.2);
+  --on:#FAFAFA;--on-var:#9A9A9F;--outline:#3A3A3E;--stroke:rgba(250,250,250,.08);
+  --success:#8FD9A0;--warning:#E8C879;
+}
+html,body{background:var(--surface)}
+html:not(.alpha) body.preview{background:var(--surface)}
+#stage{font-family:'Manrope',system-ui,sans-serif;color:var(--on);font-feature-settings:"tnum" 1}
+#shape{box-shadow:0 0 0 2px var(--stroke),0 30px 80px -20px rgba(0,0,0,.8)}
+.display{font-family:'Manrope',system-ui,sans-serif;font-weight:800;letter-spacing:-.02em}
+.muted{color:var(--on-var)}
+.ar{font-family:'Segoe UI','Noto Sans Arabic','Manrope',sans-serif}
+
+/* "Neon Noir" with the crimson four-point star from ic_app_logo */
+.wordmark{display:inline-flex;align-items:center;gap:.28em;font-family:'Manrope',sans-serif;font-weight:800;letter-spacing:-.03em;line-height:1;white-space:nowrap;color:var(--on)}
+.wordmark svg{width:.9em;height:.9em}
+
+/* App components at video scale */
+.pill{position:absolute;display:flex;align-items:center;gap:14px;border-radius:999px;background:var(--c);box-shadow:inset 0 0 0 2px var(--stroke);white-space:nowrap}
+.cta{position:absolute;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:999px;background:var(--primary);color:#fff;font-weight:700;font-size:26px;letter-spacing:.04em}
+.poster{position:absolute;border-radius:16px;background:var(--c-high) center/cover no-repeat;box-shadow:0 0 0 2px var(--stroke)}
+.badge{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;border-radius:8px;padding:5px 12px;font-size:18px;font-weight:700;letter-spacing:.06em;background:var(--c-highest);color:var(--on)}
+.badge.strong{background:var(--primary-soft);color:#FF8B9B}
+.caps{font-size:20px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--primary);white-space:nowrap}
+.meta{font-size:22px;font-weight:500;color:var(--on-var);white-space:nowrap}
+.caret{display:inline-block;width:3px;height:1.1em;background:var(--primary);margin:0 2px;vertical-align:-.18em}

@@ -46,6 +46,7 @@ class DetailViewModel @Inject constructor(
             when (movieResult) {
                 is Resource.Success -> {
                     _uiState.value = DetailUiState.Success(movieResult.data)
+                    repository.recordView(movieResult.data)
                     loadRelated(movieResult.data, imdbId)
                 }
                 is Resource.Error -> {

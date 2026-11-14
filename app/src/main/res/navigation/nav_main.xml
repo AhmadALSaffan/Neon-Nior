@@ -6,6 +6,31 @@
     android:id="@+id/nav_main"
     app:startDestination="@id/nav_home">
 
+    <!-- Sign up / sign in screens; the onboarding opens them by their internal deep links (neonnoir://auth/...) -->
+    <include app:graph="@navigation/nav_auth" />
+
+    <!-- ONBOARDING: first run while signed out. MainActivity makes it the start destination until it has been seen. -->
+    <fragment
+        android:id="@+id/nav_onboarding"
+        android:name="com.neonnoir.presentation.onboarding.OnboardingFragment"
+        android:label="Onboarding">
+
+        <!-- true when replayed from Profile: the last page shows "Done" instead of sign-in options -->
+        <argument
+            android:name="replay"
+            app:argType="boolean"
+            android:defaultValue="false" />
+
+        <action
+            android:id="@+id/action_onboarding_to_home"
+            app:destination="@id/nav_home"
+            app:enterAnim="@anim/fade_in"
+            app:exitAnim="@anim/fade_out"
+            app:popUpTo="@id/nav_onboarding"
+            app:popUpToInclusive="true" />
+
+    </fragment>
+
     <!-- ═══════════════════════════════════════ -->
     <!-- HOME                                    -->
     <!-- ═══════════════════════════════════════ -->
@@ -18,6 +43,14 @@
         <action
             android:id="@+id/action_home_to_detail"
             app:destination="@id/nav_detail"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/fade_out"
+            app:popEnterAnim="@anim/fade_in"
+            app:popExitAnim="@anim/slide_out_right" />
+
+        <action
+            android:id="@+id/action_home_to_discover"
+            app:destination="@id/nav_discover"
             app:enterAnim="@anim/slide_in_right"
             app:exitAnim="@anim/fade_out"
             app:popEnterAnim="@anim/fade_in"
@@ -58,6 +91,12 @@
 
         <argument
             android:name="keyword"
+            app:argType="string"
+            android:defaultValue="" />
+
+        <!-- "top10" scrolls to the full Top 10 (Home's "See all") -->
+        <argument
+            android:name="section"
             app:argType="string"
             android:defaultValue="" />
 
@@ -206,7 +245,30 @@
             app:popEnterAnim="@anim/fade_in"
             app:popExitAnim="@anim/slide_out_right" />
 
+        <action
+            android:id="@+id/action_profile_to_two_factor"
+            app:destination="@id/nav_two_factor"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/fade_out"
+            app:popEnterAnim="@anim/fade_in"
+            app:popExitAnim="@anim/slide_out_right" />
+
+        <action
+            android:id="@+id/action_profile_to_onboarding"
+            app:destination="@id/nav_onboarding"
+            app:enterAnim="@anim/fade_in"
+            app:exitAnim="@anim/fade_out"
+            app:popEnterAnim="@anim/fade_in"
+            app:popExitAnim="@anim/fade_out" />
+
     </fragment>
+
+    <!-- TWO-STEP VERIFICATION: authenticator-app (TOTP) setup and turn-off -->
+    <fragment
+        android:id="@+id/nav_two_factor"
+        android:name="com.neonnoir.presentation.profile.TwoFactorFragment"
+        android:label="Two-step verification"
+        tools:layout="@layout/fragment_two_factor" />
 
     <!-- ═══════════════════════════════════════ -->
     <!-- EDIT PROFILE                            -->

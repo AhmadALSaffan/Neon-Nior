@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Top 10 card: a big hollow rank number tucked behind the poster -->
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="164dp"
+    android:layout_height="186dp"
+    android:layout_marginEnd="4dp"
+    android:clipChildren="false">
+
+    <com.neonnoir.presentation.common.OutlinedTextView
+        android:id="@+id/tv_rank"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:fontFamily="@font/manrope_extrabold"
+        android:includeFontPadding="false"
+        android:letterSpacing="-0.06"
+        android:maxLines="1"
+        android:singleLine="true"
+        android:textSize="120sp"
+        tools:text="1" />
+
+    <com.google.android.material.card.MaterialCardView
+        style="@style/Widget.NeonNoir.PosterCard"
+        android:layout_width="112dp"
+        android:layout_height="168dp"
+        android:layout_gravity="end|top"
+        app:cardElevation="6dp">
+
+        <ImageView
+            android:id="@+id/iv_poster"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@null"
+            android:scaleType="centerCrop"
+            tools:src="@tools:sample/backgrounds/scenic" />
+
+    </com.google.android.material.card.MaterialCardView>
+
+</FrameLayout>

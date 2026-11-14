@@ -35,6 +35,7 @@ class AssetCatalogSource @Inject constructor(
 
 interface DiscoveryRepository {
     suspend fun discover(query: String): Resource<DiscoveryResult>
+    suspend fun catalog(): Resource<DiscoveryCatalog>
 }
 
 @Singleton
@@ -59,7 +60,25 @@ class DiscoveryRepositoryImpl(
         }
     }
 
+    // Returns the curated catalog snapshot from the same in-memory cache
+    override suspend fun catalog(): Resource<DiscoveryCatalog> = withContext(dispatcher) {
+        try {
+            Resource.Success(catalogCache())
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Could not load the movie catalog")
+        }
+    }
+
     // Builds the index once per process and reuses it, like the movie repository's in-memory cache
     private suspend fun engine(): DiscoveryEngine =
-        engine ?: mutex.withLock { engine ?: DiscoveryEngine(source.load()).also { engine = it } }
+        engine ?: mutex.withLock { engine ?: DiscoveryEngine(catalogUnlocked()).also { engine = it } }
+
+    @Volatile
+    private var catalog: DiscoveryCatalog? = null
+
+    // Loads the snapshot once and keeps it for every later call
+    private suspend fun catalogCache(): DiscoveryCatalog = catalog ?: mutex.withLock { catalogUnlocked() }
+
+    // Reads the snapshot when the caller already holds the lock
+    private fun catalogUnlocked(): DiscoveryCatalog = catalog ?: source.load().also { catalog = it }
 }

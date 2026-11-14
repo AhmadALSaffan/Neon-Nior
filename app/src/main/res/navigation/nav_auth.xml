@@ -20,6 +20,8 @@
         android:id="@+id/sign_in_fragment"
         android:name="com.neonnoir.presentation.auth.signin.SignInFragment"
         android:label="Sign In">
+        <!-- Internal link so the onboarding (nav_main) can open this screen inside the included graph -->
+        <deepLink app:uri="neonnoir://auth/sign-in" />
         <action
             android:id="@+id/action_signIn_to_signUp"
             app:destination="@id/sign_up_fragment" />
@@ -32,6 +34,7 @@
         android:id="@+id/sign_up_fragment"
         android:name="com.neonnoir.presentation.auth.signup.SignUpFragment"
         android:label="Sign Up">
+        <deepLink app:uri="neonnoir://auth/sign-up" />
         <action
             android:id="@+id/action_signUp_to_signIn"
             app:destination="@id/sign_in_fragment"

@@ -2,4 +2,25 @@
     <string name="app_name">Neon Noir</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_done">Done</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_continue_google">Continue with Google</string>
+    <string name="onboarding_create_account">Sign up with email</string>
+    <string name="onboarding_have_account">I have an account</string>
+    <string name="onboarding_browse">Browse without an account</string>
+    <string name="onboarding_1_title">Describe a mood</string>
+    <string name="onboarding_1_body">Ask in Arabic or English, like “a wintry mystery under two hours”, and get ranked films from the curated catalog, each with a short reason.</string>
+    <string name="onboarding_2_title">Limits are strict</string>
+    <string name="onboarding_2_body">“Under two hours” means under 120 minutes. Strong matches that miss your limits are listed, never quietly mixed in.</string>
+    <string name="onboarding_3_title">Keep what you find</string>
+    <string name="onboarding_3_body">Open any result for the full details, then save it to your watchlist in one tap.</string>
+    <string name="onboarding_scene_label">Discover by mood</string>
+    <string name="onboarding_scene_summary">runtime &lt; 120 min · ranked by mood</string>
+    <string name="onboarding_scene_strong">Strong matches</string>
+    <string name="onboarding_scene_left_out">LEFT OUT BY YOUR LIMITS</string>
+    <string name="onboarding_scene_added">Added to your watchlist</string>
+    <string name="onboarding_scene_watchlist">YOUR WATCHLIST</string>
 </resources>

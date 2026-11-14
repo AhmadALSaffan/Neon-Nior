@@ -11,5 +11,6 @@ data class WatchlistEntity(
     val poster:  String,
     val genre:   String,
     val rating:  Float,
+    val runtimeMinutes: Int? = null,
     val addedAt: Long = System.currentTimeMillis()
 )

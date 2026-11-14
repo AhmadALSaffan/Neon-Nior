@@ -14,7 +14,8 @@ import com.neonnoir.util.loadBackdrop
  * pages are snap-scrolled horizontally and fill the carousel viewport.
  */
 class HeroPagerAdapter(
-    private val onClick: (Movie) -> Unit
+    private val onClick: (Movie) -> Unit,
+    private val onWatchlist: (Movie) -> Unit = onClick
 ) : ListAdapter<Movie, HeroPagerAdapter.ViewHolder>(DiffCallback()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -40,7 +41,8 @@ class HeroPagerAdapter(
             binding.tvHeroPlot.text  = movie.plot
             binding.tvHeroMeta.text  = buildMeta(movie)
             binding.btnHeroWatchNow.setOnClickListener { onClick(movie) }
-            binding.btnHeroWatchlist.setOnClickListener { onClick(movie) }
+            binding.btnHeroWatchlist.setOnClickListener { onWatchlist(movie) }
+            binding.root.setOnClickListener { onClick(movie) }
         }
 
         private fun buildMeta(movie: Movie): String =

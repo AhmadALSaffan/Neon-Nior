@@ -1,0 +1,39 @@
+<title>05 Neon Noir sting</title>
+<style>
+#shape{box-shadow:none}
+.mark{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:40px;font-family:'Manrope',sans-serif;font-weight:800;font-size:180px;letter-spacing:-.03em;line-height:1;color:var(--on);white-space:nowrap}
+.mark span{display:inline-block}
+.mark .st{width:170px;height:170px}
+.tagline{position:absolute;left:-500px;width:1000px;top:130px;text-align:center;font-size:38px;font-weight:600;color:var(--on-var);white-space:nowrap}
+</style>
+
+<div data-slot="shape">
+  <div class="L" id="Lmark">
+    <div class="mark" id="mark"></div>
+    <div class="tagline" id="tag">Find a film by its mood · English · العربية</div>
+  </div>
+</div><!--/shape-->
+
+<script>
+const $=id=>document.getElementById(id);
+const WORD='Neon Noir';
+$('mark').innerHTML=`<span class="st" id="star">${N.star}</span><span>`+[...WORD].map((c,i)=>`<span id="c${i}">${c===' '?'&nbsp;':c}</span>`).join('')+'</span>';
+const T_STAR=0.25, T_LET=0.9, STAG=0.05, T_TAG=1.85;
+const starIn=M.track(0,[[T_STAR,1,[12,0.6]]]);
+const letters=[...WORD].map((_,i)=>M.track(0,[[T_LET+i*STAG,1,M.SOFT]]));
+let starShift=null;
+
+M.scene({
+  W:1920,H:1080,T:4.8,bg:'#0A0A0A',
+  SH:{s:{w:1400,h:420,r:40,bg:'#0A0A0A',cam:1.0}},
+  start:'s', intro:null, SEQ:[],
+  layers:[{el:'Lmark',tin:null,tout:null,update:(t)=>{
+    const st=$('star');
+    if(starShift===null){const r=st.getBoundingClientRect(),m=$('mark').getBoundingClientRect();starShift=(m.left+m.width/2)-(r.left+r.width/2);}
+    const s=Math.max(0,starIn(t)), slide=M.S(t-T_LET+0.1,9,0.92);
+    st.style.transform=`translateX(${(starShift*(1-slide)).toFixed(2)}px) rotate(${((1-s)*-90).toFixed(2)}deg) scale(${(s*(1+0.5*(1-slide))).toFixed(4)})`;
+    letters.forEach((f,i)=>{const v=M.clamp(f(t),0,1.15);const e=$('c'+i);e.style.opacity=M.clamp(v*1.2);e.style.transform=`translateY(${((1-v)*40).toFixed(2)}px)`;e.style.filter=v<0.98?`blur(${((1-M.clamp(v))*8).toFixed(2)}px)`:'none';});
+    const g=M.vis(t,T_TAG,null,{lin:0.4}); $('tag').style.opacity=g.o; $('tag').style.filter=g.blur>0.05?`blur(${g.blur.toFixed(2)}px)`:'none';
+  }}],
+});
+</script>

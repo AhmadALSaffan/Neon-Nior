@@ -4,6 +4,8 @@ import com.neonnoir.Data.discovery.AssetCatalogSource
 import com.neonnoir.Data.discovery.CatalogSource
 import com.neonnoir.Data.discovery.DiscoveryRepository
 import com.neonnoir.Data.discovery.DiscoveryRepositoryImpl
+import com.neonnoir.Data.onboarding.PrefsOnboardingRepository
+import com.neonnoir.Data.onboarding.OnboardingRepository
 import com.neonnoir.Data.repository.MovieRepository
 import com.neonnoir.Data.repository.MovieRepositoryImpl
 import com.neonnoir.Data.repository.ReviewRepository
@@ -36,4 +38,9 @@ abstract class RepositoryModule {
     // Binds the bundled asset snapshot as the discovery catalog source
     @Binds
     abstract fun bindCatalogSource(impl: AssetCatalogSource): CatalogSource
+
+    // Binds the flag that records whether the onboarding was completed
+    @Binds
+    @Singleton
+    abstract fun bindOnboardingRepository(impl: PrefsOnboardingRepository): OnboardingRepository
 }

@@ -2,7 +2,7 @@
 <resources>
 
     <!-- ════════════════════════════════════════════ -->
-    <!-- EPILOGUE — Display / Headlines               -->
+    <!-- MANROPE — Display / Headlines (Epilogue TTFs were empty) -->
     <!-- ════════════════════════════════════════════ -->
 
     <style name="TextAppearance.NeonNoir" parent="@android:style/TextAppearance">
@@ -10,7 +10,7 @@
 
     <!-- Reserved for full-bleed hero moments -->
     <style name="TextAppearance.NeonNoir.DisplayXL">
-        <item name="fontFamily">@font/epilogue_extrabold</item>
+        <item name="fontFamily">@font/manrope_extrabold</item>
         <item name="android:textSize">56sp</item>
         <item name="android:lineSpacingMultiplier">0.96</item>
         <item name="android:letterSpacing">-0.035</item>
@@ -18,7 +18,7 @@
     </style>
 
     <style name="TextAppearance.NeonNoir.DisplayLarge">
-        <item name="fontFamily">@font/epilogue_extrabold</item>
+        <item name="fontFamily">@font/manrope_extrabold</item>
         <item name="android:textSize">46sp</item>
         <item name="android:lineSpacingMultiplier">0.98</item>
         <item name="android:letterSpacing">-0.03</item>
@@ -26,28 +26,28 @@
     </style>
 
     <style name="TextAppearance.NeonNoir.DisplayMedium">
-        <item name="fontFamily">@font/epilogue_bold</item>
+        <item name="fontFamily">@font/manrope_extrabold</item>
         <item name="android:textSize">36sp</item>
         <item name="android:letterSpacing">-0.02</item>
         <item name="android:textColor">@color/on_surface</item>
     </style>
 
     <style name="TextAppearance.NeonNoir.HeadlineLarge">
-        <item name="fontFamily">@font/epilogue_bold</item>
+        <item name="fontFamily">@font/manrope_extrabold</item>
         <item name="android:textSize">28sp</item>
         <item name="android:letterSpacing">-0.01</item>
         <item name="android:textColor">@color/on_surface</item>
     </style>
 
     <style name="TextAppearance.NeonNoir.HeadlineMedium">
-        <item name="fontFamily">@font/epilogue_semibold</item>
+        <item name="fontFamily">@font/manrope_bold</item>
         <item name="android:textSize">22sp</item>
         <item name="android:letterSpacing">-0.01</item>
         <item name="android:textColor">@color/on_surface</item>
     </style>
 
     <style name="TextAppearance.NeonNoir.HeadlineSmall">
-        <item name="fontFamily">@font/epilogue_semibold</item>
+        <item name="fontFamily">@font/manrope_bold</item>
         <item name="android:textSize">18sp</item>
         <item name="android:textColor">@color/on_surface</item>
     </style>
@@ -141,6 +141,19 @@
         <item name="strokeWidth">0dp</item>
         <item name="rippleColor">@color/glow_secondary</item>
         <item name="android:foreground">?attr/selectableItemBackground</item>
+    </style>
+
+    <!-- Horizontal poster shelf on Home -->
+    <style name="Widget.NeonNoir.Shelf">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">@dimen/row_gap</item>
+        <item name="android:clipChildren">false</item>
+        <item name="android:clipToPadding">false</item>
+        <item name="android:paddingStart">@dimen/screen_padding_horizontal</item>
+        <item name="android:paddingEnd">@dimen/screen_padding_horizontal</item>
+        <item name="android:nestedScrollingEnabled">false</item>
+        <item name="android:overScrollMode">never</item>
     </style>
 
     <!-- Selectable filter chip — crimson fill when checked -->

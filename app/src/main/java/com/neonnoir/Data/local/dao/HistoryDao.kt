@@ -15,6 +15,10 @@ interface HistoryDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(entity: HistoryEntity)
 
+    // Removes one history entry
+    @Query("DELETE FROM history WHERE imdbId = :imdbId")
+    suspend fun deleteById(imdbId: String)
+
     // Removes all history entries
     @Query("DELETE FROM history")
     suspend fun clearAll()

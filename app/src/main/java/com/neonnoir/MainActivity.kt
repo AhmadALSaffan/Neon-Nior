@@ -23,13 +23,19 @@ import androidx.navigation.NavController
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.NavHostFragment
 import com.neonnoir.databinding.ActivityMainBinding
+import com.google.firebase.auth.FirebaseAuth
+import com.neonnoir.Data.onboarding.OnboardingRepository
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var navController: NavController
+
+    @Inject lateinit var onboarding: OnboardingRepository
+    @Inject lateinit var account: com.neonnoir.Data.auth.AccountRepository
 
     // The four top-level tabs, in order
     private data class Tab(val destId: Int, val iconRes: Int, val label: String)
@@ -56,6 +62,8 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         setupNavigation()
+        account.dropUnfinishedSignIn()
+        if (savedInstanceState == null) startWithOnboardingIfFirstRun()
         setupTabs()
 
         val islandMargin = dp(16)
@@ -71,6 +79,14 @@ class MainActivity : AppCompatActivity() {
             }
             windowInsets
         }
+    }
+
+    // Opens the first-run onboarding instead of Home for a signed-out user who has not seen it yet
+    private fun startWithOnboardingIfFirstRun() {
+        if (FirebaseAuth.getInstance().currentUser != null || onboarding.isDone()) return
+        val graph = navController.navInflater.inflate(R.navigation.nav_main)
+        graph.setStartDestination(R.id.nav_onboarding)
+        navController.setGraph(graph, null)
     }
 
     private fun setupNavigation() {

@@ -27,6 +27,7 @@ object DatabaseModule {
             AppDatabase::class.java,
             "neon_noir.db"
         )
+            .addMigrations(AppDatabase.MIGRATION_1_2)
             .fallbackToDestructiveMigration()
             .build()
 

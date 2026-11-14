@@ -12,8 +12,9 @@ import com.neonnoir.MainActivity
 private const val SCROLL_THRESHOLD = 10
 
 /** Hooks a [NestedScrollView] up to the host activity's nav island. */
-fun NestedScrollView.bindBottomNavScroll(activity: MainActivity) {
+fun NestedScrollView.bindBottomNavScroll(activity: MainActivity, onScroll: ((Int) -> Unit)? = null) {
     setOnScrollChangeListener { _, _, scrollY, _, oldScrollY ->
+        onScroll?.invoke(scrollY)
         val dy = scrollY - oldScrollY
         when {
             scrollY <= 0          -> activity.showBottomNav()

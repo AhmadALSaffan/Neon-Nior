@@ -23,6 +23,10 @@ interface WatchlistDao {
     @Query("SELECT EXISTS(SELECT 1 FROM watchlist WHERE imdbId = :imdbId)")
     suspend fun exists(imdbId: String): Boolean
 
+    // Fills in a saved film's runtime once it is known
+    @Query("UPDATE watchlist SET runtimeMinutes = :minutes WHERE imdbId = :imdbId")
+    suspend fun setRuntime(imdbId: String, minutes: Int)
+
     // Returns the total count of saved watchlist items
     @Query("SELECT COUNT(*) FROM watchlist")
     fun getCount(): Flow<Int>

@@ -2,6 +2,10 @@ package com.neonnoir.presentation.auth.signup
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.neonnoir.Data.auth.AuthErrors
+import com.neonnoir.Data.auth.GoogleSignIn
+import com.neonnoir.Data.auth.SecondFactorRequired
+import com.neonnoir.Data.auth.SecondFactorChallenge
 import com.neonnoir.Data.repository.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,13 +35,35 @@ class SignUpViewModel @Inject constructor(
                 _uiState.value = SignUpUiState.Loading
                 authRepository.signUpWithEmail(name, email, password)  // ← name, email, password
                     .onSuccess { _uiState.value = SignUpUiState.Success }
-                    .onFailure { _uiState.value = SignUpUiState.Error(it.message ?: "Sign up failed") }
+                    .onFailure { _uiState.value = SignUpUiState.Error(AuthErrors.message(it, "Sign up failed. Try again.")) }
             }
+        }
+    }
+
+    // Marks Google sign-up as running while the account sheet is open
+    fun googleStarted() {
+        _uiState.value = SignUpUiState.GoogleLoading
+    }
+
+    // Signs in to Firebase with the Google token (new accounts get a profile); a closed sheet returns to idle
+    fun signUpWithGoogle(token: Result<String>) {
+        viewModelScope.launch {
+            val result = token.fold(onSuccess = { authRepository.signInWithGoogle(it) }, onFailure = { Result.failure(it) })
+            _uiState.value = result.fold(
+                onSuccess = { SignUpUiState.GoogleSuccess },
+                onFailure = { e ->
+                    (e as? SecondFactorRequired)?.let { SignUpUiState.SecondFactor(it.challenge) }
+                        ?: GoogleSignIn.messageFor(e)?.let { SignUpUiState.Error(it) } ?: SignUpUiState.Idle
+                }
+            )
         }
     }
 }
 
 sealed class SignUpUiState {
+    object GoogleLoading : SignUpUiState()
+    object GoogleSuccess : SignUpUiState()
+    data class SecondFactor(val challenge: SecondFactorChallenge) : SignUpUiState()
     object Idle    : SignUpUiState()
     object Loading : SignUpUiState()
     object Success : SignUpUiState()

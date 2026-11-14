@@ -1,0 +1,54 @@
+<title>03 Arabic and English · same catalog, same ranking</title>
+<style>
+.seg{position:absolute;left:-210px;top:-292px;width:420px;height:66px;border-radius:999px;background:var(--c-highest)}
+.seg .ind{position:absolute;top:5px;height:56px;border-radius:999px;background:var(--primary)}
+.seg .lb{position:absolute;top:0;width:210px;height:66px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800}
+.qq{position:absolute;left:-560px;width:1120px;top:-198px;text-align:center;font-size:40px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.pp{position:absolute;top:-112px;width:118px;height:177px;border-radius:14px}
+.pr{position:absolute;top:74px;width:118px;text-align:center;font-weight:800;font-size:22px;color:var(--primary)}
+.why{position:absolute;left:-540px;width:1080px;top:122px;height:132px;border-radius:24px;background:var(--c-high)}
+.wt{position:absolute;left:28px;right:28px;top:22px;font-size:25px;line-height:1.5;color:var(--on)}
+.cap{position:absolute;left:-560px;width:1120px;top:278px;text-align:center;font-size:22px;font-weight:600;color:var(--on-var);white-space:nowrap}
+</style>
+
+<div data-slot="shape">
+  <div class="L" id="Lcard">
+    <div class="seg"><div class="ind" id="ind"></div><div class="lb" id="lEn" style="left:0">English</div><div class="lb ar" id="lAr" style="left:210px">العربية</div></div>
+    <div class="L" id="qEn"><div class="qq">A wintry mystery under two hours</div></div>
+    <div class="L" id="qAr"><div class="qq ar" dir="rtl">بدي فيلم غموض بأجواء شتوية وأقل من ساعتين</div></div>
+    <div id="posters"></div>
+    <div class="why">
+      <div class="L" id="wEn" style="left:0;top:0"><div class="wt" style="width:1024px">#1 The Thing · Matches your wintry + mystery request. Mood tags: wintry, mystery, isolation. Runs 1h 49m, under your 2h limit.</div></div>
+      <div class="L" id="wAr" style="left:0;top:0"><div class="wt ar" dir="rtl" style="width:1024px">#1 The Thing · يطابق طلبك: غموض + شتوي. وسومه: غموض، شتوي، عزلة. مدته ١٠٩ دقيقة، ضمن حدّك (أقل من ١٢٠ دقيقة).</div></div>
+    </div>
+    <div class="cap">Same catalog · same four titles · the reason follows your language</div>
+  </div>
+</div><!--/shape-->
+
+<script>
+const $=id=>document.getElementById(id);
+const P=['thing','windriver','orient','fargo'];
+const IMG={thing:'{{img:thing.jpg}}',windriver:'{{img:windriver.jpg}}',orient:'{{img:orient.jpg}}',fargo:'{{img:fargo.jpg}}'};
+$('posters').innerHTML=P.map((k,i)=>{const x=-286+i*148;return `<div class="poster pp" style="left:${x}px;background-image:url(${IMG[k]})"></div><div class="pr" style="left:${x}px">#${i+1}</div>`;}).join('');
+
+const T_AR=2.9, T_EN=6.6;
+const edgeL=M.track(5,[[T_AR,215,M.SLOW],[T_EN,5,M.FAST]]);
+const edgeR=M.track(205,[[T_AR,415,M.FAST],[T_EN,205,M.SLOW]]);
+const isAr=t=>t>=T_AR&&t<T_EN;
+
+M.scene({
+  W:1920,H:1080,T:9.6,bg:'#0A0A0A',
+  SH:{card:{w:1220,h:690,r:40,bg:'#121214',cam:1.36}},
+  start:'card', intro:0.1, SEQ:[],
+  layers:[{el:'Lcard',tin:0.1,tout:null,update:(t)=>{
+    const l=edgeL(t), r=edgeR(t); Object.assign($('ind').style,{left:l.toFixed(2)+'px',width:Math.max(0,r-l).toFixed(2)+'px'});
+    $('lEn').style.color=isAr(t)?'#9A9A9F':'#FFFFFF'; $('lAr').style.color=isAr(t)?'#FFFFFF':'#9A9A9F';
+    const o={din:0.04,lin:0.24,lout:0.1};
+    M.apply($('qEn'),M.vis(t,0.1,T_AR,o)); M.apply($('wEn'),M.vis(t,0.1,T_AR,o));
+    M.apply($('qAr'),M.vis(t,T_AR,T_EN,o)); M.apply($('wAr'),M.vis(t,T_AR,T_EN,o));
+    if(t>=T_EN){M.apply($('qEn'),M.vis(t,T_EN,null,o)); M.apply($('wEn'),M.vis(t,T_EN,null,o));}
+  }}],
+  cursor:{size:42,clicks:[T_AR,T_EN],keys:[[0,640,300],[2.2,640,300],[2.75,150,-258],[3.2,150,-258],[6.0,-60,-258],[6.5,-60,-258],[7.4,620,320]]},
+  extra:(t)=>{$('cursor').style.opacity=(1-M.eo((t-6.9)/0.5)).toFixed(3);},
+});
+</script>

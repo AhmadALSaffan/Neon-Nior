@@ -16,19 +16,10 @@
 
 </div>
 <div align="center">
-  <table>
-    <tr>
-      <td align="center" style="background:#1a1a1a; border-radius:24px; padding:12px; border: 2px solid #333;">
-        <img
-          src="https://github.com/user-attachments/assets/e765906c-bcbc-450c-bfa6-3dc437075e91"
-          alt="Yalla Khedma app demo"
-          width="360"
-          style="border-radius:16px; display:block;"
-        />
-      </td>
-    </tr>
-  </table>
-</div> 
+  <a href="docs/demo/neon-noir.mp4">
+    <img src="docs/demo/neon-noir.gif" alt="Neon Noir app demo: mood search, home, library and profile" width="100%" />
+  </a>
+</div>
 
 
 ---
@@ -37,7 +28,7 @@
 
 **Neon Noir** is a native Android movie discovery app built with Kotlin and a clean MVVM architecture. It lets users search millions of movies and series via the OMDB API, manage a personal watchlist, track viewing history, and sign in with email or Google — all wrapped in a deep dark aesthetic with neon pink, purple, and cyan accents.
 
-> Fonts: **Epilogue** (display) · **Manrope** (body)  
+> Font: **Manrope** (display and body)  
 > Color palette: `#0E0E11` base · `#FF8B9B` pink · `#A98BFF` purple · `#81ECFF` cyan
 
 ---
@@ -187,7 +178,7 @@ Short animations of each feature, in the app's own design (made in [`motion/`](m
 | Animations | MotionLayout + Lottie | — |
 | Blur | BlurView (Dimezis) | 2.0.3 |
 | Paging | Paging 3 | 3.2+ |
-| Fonts | Epilogue · Manrope (bundled TTF) | — |
+| Font | Manrope (bundled TTF) | — |
 | Mood discovery (RAG) | On-device retrieval over a bundled OMDb snapshot (bilingual concept lexicon, deterministic runtime/year filters), reasons built from each record and verified | — |
 
 ---

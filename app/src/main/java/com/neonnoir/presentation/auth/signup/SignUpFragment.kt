@@ -1,5 +1,11 @@
 package com.neonnoir.presentation.auth.signup
 
+import com.neonnoir.util.EmailOtpSender
+import com.neonnoir.presentation.common.motion.shake
+import com.neonnoir.presentation.common.motion.riseIn
+import com.neonnoir.presentation.common.motion.prepareTransitions
+import com.neonnoir.presentation.common.motion.enterAsChild
+import com.neonnoir.presentation.common.fitSystemBars
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -29,6 +35,12 @@ class SignUpFragment : Fragment(R.layout.fragment_sign_up) {
     @Inject lateinit var googleSignIn: GoogleSignIn
     @Inject lateinit var account: AccountRepository
 
+    // Slides in over the screen it was opened from
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enterAsChild()
+    }
+
     // Inflates ViewBinding and returns the root view
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -41,16 +53,20 @@ class SignUpFragment : Fragment(R.layout.fragment_sign_up) {
     // Sets up click listeners and starts observing UI state
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        binding.rootAuth.fitSystemBars(top = true, bottom = true)
         setupClickListeners()
         observeUiState()
+        prepareTransitions(view)
     }
 
     // Wires all button click actions
     private fun setupClickListeners() {
+        binding.tvTerms.setOnClickListener { binding.cbTerms.toggle() }
+        binding.google.tvGoogle.text = "Sign up with Google"
         binding.btnBack.visibility = if (findNavController().previousBackStackEntry != null) View.VISIBLE else View.GONE
         binding.btnBack.setOnClickListener { findNavController().popBackStack() }
         binding.btnTogglePassword.bindPasswordToggle(binding.etPassword, binding.etConfirm)
-        binding.btnGoogle.setOnClickListener {
+        binding.google.btnGoogle.setOnClickListener {
             viewModel.googleStarted()
             viewLifecycleOwner.lifecycleScope.launch {
                 viewModel.signUpWithGoogle(googleSignIn.requestIdToken(requireActivity()))
@@ -85,13 +101,14 @@ class SignUpFragment : Fragment(R.layout.fragment_sign_up) {
                     is SignUpUiState.Success -> {
                         showLoading(false)
                         val email = binding.etEmail.text.toString().trim()
-                        navigateToOtp(email)
+                        if (EmailOtpSender.isConfigured) navigateToOtp(email) else switchToMainGraph()
                     }
                     is SignUpUiState.Error -> {
                         showLoading(false)
                         showGoogleLoading(false)
-                        binding.tvError.visibility = View.VISIBLE
                         binding.tvError.text = state.message
+                        binding.tvError.riseIn(distanceDp = 6)
+                        binding.btnSignUp.shake()
                     }
                     is SignUpUiState.Idle -> {
                         showLoading(false)
@@ -111,18 +128,17 @@ class SignUpFragment : Fragment(R.layout.fragment_sign_up) {
     // Shows or hides loading state on the sign up button
     private fun showLoading(isLoading: Boolean) {
         binding.btnSignUp.isEnabled = !isLoading
-        binding.progressBar.visibility = if (isLoading) View.VISIBLE else View.GONE
         binding.btnSignUp.text = if (isLoading) "Creating account…" else "Create account"
         binding.tvError.visibility = View.GONE
     }
 
     // Swaps the Google mark for a spinner and blocks double taps while Google sign-up runs
     private fun showGoogleLoading(isLoading: Boolean) {
-        binding.btnGoogle.isEnabled = !isLoading
+        binding.google.btnGoogle.isEnabled = !isLoading
         binding.btnSignUp.isEnabled = !isLoading
-        binding.ivGoogle.visibility = if (isLoading) View.GONE else View.VISIBLE
-        binding.pbGoogle.visibility = if (isLoading) View.VISIBLE else View.GONE
-        binding.tvGoogle.text = if (isLoading) "Signing in…" else "Sign up with Google"
+        binding.google.ivGoogle.visibility = if (isLoading) View.GONE else View.VISIBLE
+        binding.google.pbGoogle.visibility = if (isLoading) View.VISIBLE else View.GONE
+        binding.google.tvGoogle.text = if (isLoading) "Signing in…" else "Sign up with Google"
     }
 
     // Replaces the nav graph with nav_main to enter the app after Google sign-up

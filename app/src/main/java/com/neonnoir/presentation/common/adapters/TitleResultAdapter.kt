@@ -46,7 +46,7 @@ class TitleResultAdapter(
 
         // Shows poster, highlighted title, year · type · runtime · genre and rating
         fun bind(item: TitleResult) {
-            binding.ivPoster.transitionName = "poster_${item.imdbId}"
+            binding.cardPoster.transitionName = "row_${item.imdbId}"
             binding.ivPoster.loadPoster(item.poster)
             binding.tvTitle.text = highlighted(item.title)
             binding.tvMeta.text = listOfNotNull(
@@ -57,7 +57,7 @@ class TitleResultAdapter(
             ).joinToString(" · ")
             binding.layoutRating.visibility = if (item.rating > 0f) View.VISIBLE else View.GONE
             binding.tvRating.text = String.format(Locale.US, "%.1f", item.rating)
-            binding.root.setOnClickListener { onClick(item, binding.ivPoster) }
+            binding.root.setOnClickListener { onClick(item, binding.cardPoster) }
             binding.root.setOnLongClickListener {
                 it.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                 onLongClick(item)

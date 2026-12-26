@@ -1,68 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <!-- ═════════════════════════════════════════ -->
-    <!-- SPACING (4pt base grid)     -->
-    <!-- ════════════════════════════════════════ -->
+    <!-- Spacing, 4dp grid -->
     <dimen name="spacing_1">4dp</dimen>
     <dimen name="spacing_2">8dp</dimen>
     <dimen name="spacing_3">12dp</dimen>
     <dimen name="spacing_4">16dp</dimen>
     <dimen name="spacing_5">20dp</dimen>
     <dimen name="spacing_6">24dp</dimen>
-    <dimen name="spacing_7">28dp</dimen>
     <dimen name="spacing_8">32dp</dimen>
     <dimen name="spacing_10">40dp</dimen>
     <dimen name="spacing_12">48dp</dimen>
-    <dimen name="spacing_14">56dp</dimen>
     <dimen name="spacing_16">64dp</dimen>
 
-    <!-- Section gaps (replaces divider lines per DESIGN.md) -->
-    <dimen name="section_gap">16dp</dimen>
-    <dimen name="row_gap">20dp</dimen>
-    <dimen name="card_gap">8dp</dimen>
+    <dimen name="section_gap">36dp</dimen>
+    <dimen name="row_gap">16dp</dimen>
+    <dimen name="card_gap">12dp</dimen>
     <dimen name="card_gap_grid">12dp</dimen>
-
-    <!-- Screen horizontal padding — widened for an immersive, editorial feel -->
     <dimen name="screen_padding_horizontal">20dp</dimen>
 
-    <!-- Cinematic poster sizing (v2) — larger, poster-first cards -->
-    <dimen name="poster_card_width">160dp</dimen>
-    <dimen name="poster_card_height">236dp</dimen>
-    <dimen name="hero_height">500dp</dimen>
+    <!-- Posters -->
+    <dimen name="poster_card_width">136dp</dimen>
+    <dimen name="poster_card_height">204dp</dimen>
 
-    <!-- ══════════════════════════════════════════ -->
-    <!-- BORDER RADIUS               -->
-    <!-- ════════════════════════════════════════ -->
-    <dimen name="radius_sm">6dp</dimen>
-    <dimen name="radius_md">12dp</dimen>
+    <!-- Corners: posters 14, controls 16, cards 20, sheets 28, chips round -->
+    <dimen name="radius_sm">8dp</dimen>
+    <dimen name="radius_md">14dp</dimen>
     <dimen name="radius_lg">16dp</dimen>
-    <dimen name="radius_xl">24dp</dimen>
-    <dimen name="radius_full">999dp</dimen>   <!-- Pills, CTA buttons -->
+    <dimen name="radius_xl">20dp</dimen>
+    <dimen name="radius_sheet">28dp</dimen>
+    <dimen name="radius_full">999dp</dimen>
 
-    <!-- ═════════════════════════════════════════ -->
-    <!-- COMPONENT SIZES             -->
-    <!-- ═══════════════════════════════════════ -->
-    <dimen name="button_height">52dp</dimen>
+    <!-- Featured shelf -->
+    <dimen name="hero_poster_width">240dp</dimen>
+    <dimen name="hero_poster_height">360dp</dimen>
+    <dimen name="hero_shelf_height">368dp</dimen>
+
+    <!-- Film page -->
+    <dimen name="detail_poster_height">560dp</dimen>
+    <dimen name="detail_content_top">416dp</dimen>
+
+    <!-- Components -->
+    <dimen name="button_height">56dp</dimen>
     <dimen name="button_height_compact">44dp</dimen>
     <dimen name="input_height">56dp</dimen>
+    <dimen name="toolbar_height">60dp</dimen>
     <dimen name="bottom_nav_height">64dp</dimen>
-    <dimen name="avatar_sm">32dp</dimen>
+    <dimen name="avatar_sm">36dp</dimen>
     <dimen name="avatar_md">40dp</dimen>
-    <dimen name="avatar_lg">80dp</dimen>
-    <dimen name="progress_bar_height">3dp</dimen>
-    <dimen name="card_corner_radius">12dp</dimen>
-    <dimen name="genre_tile_corner_radius">12dp</dimen>
-
-    <!-- ═════════════════════════════════════════ -->
-    <!-- ELEVATION (tonal layering)  -->
-    <!-- ════════════════════════════════════════ -->
-    <!-- We use tonal layering, not drop shadows.  -->
-    <!-- Only floating modals get elevation.       -->
-    <dimen name="elevation_card">0dp</dimen>
-    <!-- Posters get a soft cinematic lift with a coloured spot shadow (API 28+) -->
-    <dimen name="elevation_card_raised">10dp</dimen>
-    <dimen name="elevation_modal">4dp</dimen>
-    <dimen name="elevation_bottom_nav">8dp</dimen>
-
+    <dimen name="avatar_lg">96dp</dimen>
 </resources>

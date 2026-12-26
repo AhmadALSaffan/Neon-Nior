@@ -26,8 +26,8 @@ android {
         applicationId = "com.neonnoir"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "2.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "OMDB_API_KEY",      "\"${localProp("OMDB_API_KEY")}\"")
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${localProp("GOOGLE_WEB_CLIENT_ID")}\"")
@@ -58,6 +58,11 @@ android {
         }
     }
 
+    // These three library lint checks crash on this Android Gradle Plugin version and stop release builds
+    lint {
+        disable += setOf("NullSafeMutableLiveData", "FrequentlyChangingValue", "RememberInComposition")
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -66,6 +71,11 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            // Anyone can unpack a published APK, so release builds never carry the mailbox login
+            buildConfigField("String", "OTP_EMAIL", "\"\"")
+            buildConfigField("String", "OTP_EMAIL_PASSWORD", "\"\"")
+            // The debug key's SHA-1 is the one registered in Firebase, which Google sign-in needs
+            signingConfig = signingConfigs.getByName("debug")
         }
         debug {
             isDebuggable = true
@@ -126,6 +136,9 @@ dependencies {
     implementation(libs.googleid)
     implementation(libs.swiperefresh)
     implementation(libs.zxing.core)
+    implementation(libs.palette)
+    implementation(libs.dynamicanimation)
+    implementation(libs.profileinstaller)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.foundation)

@@ -1,61 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Portrait movie card (v6) — clean 2:3 poster with title/rating set below.
-     Used in Home rows and the Search results grid. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="@dimen/poster_card_width"
     android:layout_height="wrap_content"
+    android:layout_marginEnd="@dimen/card_gap"
+    android:clickable="true"
+    android:focusable="true"
     android:orientation="vertical"
-    android:clipChildren="false"
-    android:clipToPadding="false"
-    android:layout_marginEnd="@dimen/card_gap">
+    android:stateListAnimator="@animator/press">
 
-    <!-- Poster — locked to a 2:3 cinema ratio at any width -->
     <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card_poster"
         style="@style/Widget.NeonNoir.PosterCard"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="@dimen/poster_card_height">
 
-        <androidx.constraintlayout.widget.ConstraintLayout
+        <ImageView
+            android:id="@+id/iv_poster"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-            <ImageView
-                android:id="@+id/iv_poster"
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:contentDescription="@null"
-                android:scaleType="centerCrop"
-                app:layout_constraintDimensionRatio="2:3"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                tools:src="@tools:sample/backgrounds/scenic" />
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop" />
     </com.google.android.material.card.MaterialCardView>
 
-    <!-- Title -->
     <TextView
         android:id="@+id/tv_title"
+        style="@style/TextAppearance.NeonNoir.LabelMedium"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
-        android:maxLines="1"
         android:ellipsize="end"
-        style="@style/TextAppearance.NeonNoir.HeadlineSmall"
-        android:textSize="14sp"
-        android:textColor="@color/on_surface"
-        tools:text="The Silent Echo" />
+        android:maxLines="1" />
 
-    <!-- Meta row: rating + genre/year -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="2dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -68,34 +49,28 @@
             android:orientation="horizontal">
 
             <ImageView
-                android:layout_width="11dp"
-                android:layout_height="11dp"
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:importantForAccessibility="no"
                 android:src="@drawable/ic_star_small"
-                app:tint="@color/primary"
-                android:contentDescription="@null" />
+                app:tint="@color/primary" />
 
             <TextView
                 android:id="@+id/tv_rating"
+                style="@style/TextAppearance.NeonNoir.LabelSmall"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="3dp"
-                style="@style/TextAppearance.NeonNoir.LabelSmall"
-                android:textColor="@color/on_surface"
-                tools:text="8.4" />
-
+                android:layout_marginStart="4dp"
+                android:textColor="@color/on_surface" />
         </LinearLayout>
 
         <TextView
             android:id="@+id/tv_meta"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:maxLines="1"
-            android:ellipsize="end"
             style="@style/TextAppearance.NeonNoir.LabelSmall"
-            android:textColor="@color/on_surface_variant"
-            tools:text="Thriller • 2024" />
-
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1" />
     </LinearLayout>
-
 </LinearLayout>

@@ -1,5 +1,11 @@
 package com.neonnoir.presentation.discover
 
+import com.neonnoir.presentation.common.motion.stagger
+import com.neonnoir.presentation.common.motion.prepareTransitions
+import com.neonnoir.presentation.common.motion.openFilm
+import com.neonnoir.presentation.common.motion.enterAsChild
+import com.neonnoir.presentation.common.views.show
+import com.neonnoir.presentation.common.fitSystemBars
 import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -38,6 +44,12 @@ class DiscoverFragment : Fragment(R.layout.fragment_discover) {
     private val args: DiscoverFragmentArgs by navArgs()
     private lateinit var resultsAdapter: DiscoveryResultAdapter
 
+    // Slides in over the screen it was opened from
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enterAsChild()
+    }
+
     // Inflates ViewBinding and returns the root view
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentDiscoverBinding.inflate(inflater, container, false)
@@ -47,16 +59,21 @@ class DiscoverFragment : Fragment(R.layout.fragment_discover) {
     // Sets up the prompt, example requests, result list and state observer
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        binding.rootDiscover.fitSystemBars(top = true)
+        binding.scrollContent.fitSystemBars(bottom = true)
         setupRecyclerView()
         setupPrompt()
         buildExamples()
         observeViewModel()
-        if (savedInstanceState == null && args.query.isNotBlank()) binding.etPrompt.setText(args.query)
+        if (savedInstanceState == null && args.query.isNotBlank() && binding.etPrompt.text.isNullOrEmpty()) binding.etPrompt.setText(args.query)
+        prepareTransitions(view)
     }
 
     // Configures the ranked result list
     private fun setupRecyclerView() {
-        resultsAdapter = DiscoveryResultAdapter { imdbId -> openDetail(imdbId) }
+        resultsAdapter = DiscoveryResultAdapter { movie, poster ->
+            openFilm(DiscoverFragmentDirections.actionDiscoverToDetail(movie.imdbId, movie.poster), movie.imdbId, poster)
+        }
         binding.rvResults.layoutManager = LinearLayoutManager(requireContext())
         binding.rvResults.adapter = resultsAdapter
     }
@@ -71,7 +88,6 @@ class DiscoverFragment : Fragment(R.layout.fragment_discover) {
                 true
             } else false
         }
-        binding.btnRetry.setOnClickListener { viewModel.retry() }
     }
 
     // Adds the three demo requests as tappable chips
@@ -82,6 +98,10 @@ class DiscoverFragment : Fragment(R.layout.fragment_discover) {
             val chip = inflater.inflate(R.layout.item_recent_chip, binding.llExamples, false) as TextView
             chip.text = query
             chip.maxLines = 2
+            chip.maxWidth = Int.MAX_VALUE
+            chip.layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
+            chip.minHeight = resources.getDimensionPixelSize(R.dimen.spacing_12)
+            chip.setPadding(chip.paddingLeft, chip.paddingLeft / 2, chip.paddingRight, chip.paddingLeft / 2)
             chip.textDirection = View.TEXT_DIRECTION_FIRST_STRONG
             (chip.layoutParams as LinearLayout.LayoutParams).bottomMargin =
                 resources.getDimensionPixelSize(R.dimen.spacing_2)
@@ -106,7 +126,9 @@ class DiscoverFragment : Fragment(R.layout.fragment_discover) {
             when (state) {
                 is DiscoverUiState.Results -> showResults(state.result)
                 is DiscoverUiState.Empty -> showEmpty(state.result)
-                is DiscoverUiState.Error -> binding.tvError.text = state.message
+                is DiscoverUiState.Error -> binding.layoutState.show(
+                    R.drawable.ic_wifi_off, "Couldn’t search the catalog", state.message, "Try again", { viewModel.retry() }
+                )
                 else -> Unit
             }
         }
@@ -119,9 +141,8 @@ class DiscoverFragment : Fragment(R.layout.fragment_discover) {
         else { binding.pbLoading.stopShimmer(); binding.pbLoading.hide() }
         binding.layoutIdle.visibility = if (state is DiscoverUiState.Idle) View.VISIBLE else View.GONE
         binding.layoutResults.visibility = if (state is DiscoverUiState.Results) View.VISIBLE else View.GONE
-        binding.layoutEmpty.visibility = if (state is DiscoverUiState.Empty) View.VISIBLE else View.GONE
-        binding.layoutError.visibility = if (state is DiscoverUiState.Error) View.VISIBLE else View.GONE
-        if (state !is DiscoverUiState.Results && state !is DiscoverUiState.Empty) binding.layoutExcluded.hide()
+        if (state !is DiscoverUiState.Empty && state !is DiscoverUiState.Error) binding.layoutState.root.hide()
+        if (state !is DiscoverUiState.Results && state !is DiscoverUiState.Empty) binding.layoutExcluded.root.hide()
     }
 
     // Fills the summary line, result cards and the left-out note
@@ -131,16 +152,18 @@ class DiscoverFragment : Fragment(R.layout.fragment_discover) {
         result.query.year?.let { parts += ExplanationBuilder.yearText(it, false) }
         parts += if (result.query.conceptIds.isEmpty()) "sorted by IMDb rating" else "ranked by mood"
         binding.tvSummary.text = parts.joinToString(" · ")
+        val fresh = resultsAdapter.currentList != result.results
         resultsAdapter.submitList(result.results)
+        if (fresh) binding.rvResults.stagger()
         showExcluded(result)
-        binding.scrollContent.scrollTo(0, 0)
+        if (fresh) binding.scrollContent.scrollTo(0, 0)
     }
 
     // Explains why nothing came back, separating "no mood match" from "all matches filtered out"
     private fun showEmpty(result: DiscoveryResult) {
         resultsAdapter.submitList(emptyList())
         val query = result.query
-        binding.tvEmptyBody.text = when {
+        val body = when {
             result.excluded.isNotEmpty() ->
                 "Movies match that mood, but none pass your limits. They are listed below."
             query.conceptIds.isEmpty() && !query.hasConstraints ->
@@ -148,16 +171,17 @@ class DiscoverFragment : Fragment(R.layout.fragment_discover) {
             else ->
                 "Nothing in the ${result.catalogSize} curated titles fits that mood within your limits."
         }
+        binding.layoutState.show(R.drawable.ic_moon, "Nothing fits that mood", body)
         showExcluded(result)
     }
 
     // Lists strong matches that hard filters removed, with the metadata that removed them
     private fun showExcluded(result: DiscoveryResult) {
         if (result.excluded.isEmpty()) {
-            binding.layoutExcluded.hide()
+            binding.layoutExcluded.root.hide()
             return
         }
-        binding.tvExcluded.text = result.excluded.joinToString("\n") { ex ->
+        binding.layoutExcluded.tvExcluded.text = result.excluded.joinToString("\n") { ex ->
             val movie = ex.movie
             val why = when (ex.reason) {
                 ExclusionReason.RUNTIME_OVER_LIMIT ->
@@ -169,12 +193,7 @@ class DiscoverFragment : Fragment(R.layout.fragment_discover) {
             }
             "${movie.title} · $why"
         }
-        binding.layoutExcluded.show()
-    }
-
-    // Opens the existing movie detail screen for a result
-    private fun openDetail(imdbId: String) {
-        findNavController().navigate(DiscoverFragmentDirections.actionDiscoverToDetail(imdbId))
+        binding.layoutExcluded.root.show()
     }
 
     // Hides the soft keyboard

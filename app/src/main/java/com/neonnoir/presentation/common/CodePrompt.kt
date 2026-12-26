@@ -1,6 +1,7 @@
 package com.neonnoir.presentation.common
 
-import android.graphics.Color
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.neonnoir.presentation.common.motion.shake
 import android.text.InputType
 import android.view.View
 import android.view.WindowManager
@@ -53,12 +54,15 @@ fun Fragment.showValuePrompt(
             }.onFailure { e ->
                 sheet.tvError.text = AccountRepository.messageFor(e)
                 sheet.tvError.visibility = View.VISIBLE
+                sheet.etValue.shake()
             }
         }
     }
     dialog.setOnDismissListener { if (!succeeded) onCancel?.invoke() }
     dialog.setContentView(sheet.root)
-    (sheet.root.parent as? View)?.setBackgroundColor(Color.TRANSPARENT)
+    dialog.fitSheet(sheet.root)
+    dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+    dialog.behavior.skipCollapsed = true
     dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
     dialog.show()
     sheet.etValue.requestFocus()

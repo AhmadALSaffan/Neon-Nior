@@ -1,6 +1,5 @@
 package com.neonnoir.presentation.common
 
-import android.graphics.Color
 import android.view.View
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
@@ -41,14 +40,15 @@ fun Fragment.showQuickActions(
         onOpen()
     }
     dialog.setContentView(sheet.root)
-    (sheet.root.parent as? View)?.setBackgroundColor(Color.TRANSPARENT)
+    dialog.fitSheet(sheet.root)
     dialog.show()
 }
 
 // Builds a snackbar that sits above the floating nav island instead of behind it
 fun Fragment.noirSnackbar(root: View, text: String): Snackbar {
     val bar = Snackbar.make(root, text, Snackbar.LENGTH_LONG)
-    requireActivity().findViewById<View>(R.id.bottom_nav)?.takeIf { it.isShown }?.let { bar.anchorView = it }
+    val activity = requireActivity()
+    if (activity.findViewById<View>(R.id.bottom_nav)?.isShown == true) bar.anchorView = activity.findViewById(R.id.dock_place)
     return bar
 }
 

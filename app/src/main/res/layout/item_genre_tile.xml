@@ -1,87 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Genre tile (v7) — full-colour poster, a genre-tinted fade from the bottom, an outline icon badge,
-     bold title and an "Explore" hint. Horizontal row on Home, 2-column grid on Search. -->
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.NeonNoir.PosterCard"
     android:layout_width="match_parent"
-    android:layout_height="200dp"
+    android:layout_height="116dp"
     android:layout_margin="6dp"
-    android:foreground="?attr/selectableItemBackground"
-    app:cardBackgroundColor="@color/surface_container"
-    app:cardCornerRadius="18dp"
-    app:cardElevation="0dp"
-    app:rippleColor="@color/glow_secondary"
-    app:strokeColor="@color/stroke_card"
-    app:strokeWidth="1dp">
+    android:clickable="true"
+    android:focusable="true"
+    android:stateListAnimator="@animator/press"
+    app:cardCornerRadius="@dimen/radius_lg">
 
-    <FrameLayout
+    <ImageView
+        android:id="@+id/iv_genre_bg"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop" />
+
+    <View
+        android:id="@+id/v_tint"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="14dp">
+
+        <TextView
+            android:id="@+id/tv_genre_label"
+            style="@style/TextAppearance.NeonNoir.HeadlineMedium"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:includeFontPadding="false"
+            android:maxLines="1" />
 
         <ImageView
-            android:id="@+id/iv_genre_bg"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:contentDescription="@null"
-            android:scaleType="centerCrop"
-            tools:src="@tools:sample/backgrounds/scenic" />
-
-        <!-- Genre-tinted fade, set in the adapter -->
-        <View
-            android:id="@+id/v_tint"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" />
-
-        <!-- Outline icon badge -->
-        <FrameLayout
-            android:id="@+id/badge"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:layout_gravity="top|start"
-            android:layout_margin="12dp">
-
-            <ImageView
-                android:id="@+id/iv_genre_icon"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_gravity="center"
-                android:contentDescription="@null"
-                app:tint="@color/white"
-                tools:src="@drawable/ic_genre_rocket" />
-
-        </FrameLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="bottom"
-            android:orientation="vertical"
-            android:padding="14dp">
-
-            <TextView
-                android:id="@+id/tv_genre_label"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:maxLines="1"
-                android:textColor="@color/white"
-                style="@style/TextAppearance.NeonNoir.HeadlineMedium"
-                tools:text="Sci-Fi" />
-
-            <TextView
-                android:id="@+id/tv_genre_hint"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:alpha="0.85"
-                android:drawablePadding="4dp"
-                android:text="Explore"
-                android:textColor="@color/white"
-                style="@style/TextAppearance.NeonNoir.LabelSmall" />
-
-        </LinearLayout>
-
-    </FrameLayout>
-
+            android:id="@+id/iv_genre_icon"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:importantForAccessibility="no"
+            app:tint="@color/on_surface" />
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

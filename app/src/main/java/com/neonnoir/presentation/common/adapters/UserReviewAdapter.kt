@@ -35,20 +35,9 @@ class UserReviewAdapter(
                 item.timestamp, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS
             ).toString()
 
-            if (item.moviePoster.isNotBlank()) {
-                binding.ivMoviePoster.loadPoster(item.moviePoster)
-            }
+            binding.ivMoviePoster.loadPoster(item.moviePoster)
 
-            val stars = listOf(binding.star1, binding.star2, binding.star3, binding.star4, binding.star5)
-            stars.forEachIndexed { index, iv ->
-                val n = index + 1
-                iv.alpha = when {
-                    item.rating >= n        -> 1f
-                    item.rating >= n - 0.5f -> 0.5f
-                    else                    -> 0.25f
-                }
-            }
-
+            binding.stars.rating = item.rating
             binding.btnDelete.setOnClickListener { onDeleteClick(item) }
         }
     }

@@ -38,11 +38,10 @@ class CastAdapter : RecyclerView.Adapter<CastAdapter.ViewHolder>() {
         private val binding: ItemCastMemberBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
-        // Sets the actor name, extracts up-to-2 initials, clears the character field
+        // Sets the actor name, extracts up-to-2 initials
         fun bind(fullName: String) {
             binding.tvActorName.text = fullName
             binding.tvInitials.text  = buildInitials(fullName)
-            binding.tvCharacter.text = ""
         }
 
         // Takes the first letter of each word, max two, and uppercases them

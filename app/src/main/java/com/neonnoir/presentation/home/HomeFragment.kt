@@ -1,30 +1,30 @@
 package com.neonnoir.presentation.home
 
-import android.animation.ValueAnimator
-import android.annotation.SuppressLint
-import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.LayoutInflater
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.DecelerateInterpolator
-import android.view.animation.LinearInterpolator
-import android.widget.ImageView
-import android.widget.LinearLayout
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
+import com.neonnoir.presentation.common.fitSystemBars
+import com.neonnoir.presentation.common.views.setBacking
+import com.neonnoir.presentation.common.motion.enterAsTab
+import com.neonnoir.presentation.common.motion.leaveForChild
+import com.neonnoir.presentation.common.motion.leaveForTab
+import com.neonnoir.presentation.common.motion.openFilm
+import com.neonnoir.presentation.common.motion.pop
+import com.neonnoir.presentation.common.motion.prepareTransitions
+import com.neonnoir.presentation.common.motion.riseIn
+import com.neonnoir.presentation.common.motion.roll
+import com.neonnoir.presentation.common.motion.stagger
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.navigation.fragment.FragmentNavigatorExtras
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.PagerSnapHelper
-import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.chip.Chip
-import com.google.android.material.chip.ChipDrawable
 import com.google.firebase.auth.FirebaseAuth
 import com.neonnoir.MainActivity
 import com.neonnoir.R
@@ -33,7 +33,6 @@ import com.neonnoir.databinding.ViewSectionHeaderBinding
 import com.neonnoir.domain.home.HomeShelves
 import com.neonnoir.domain.home.ShelfItem
 import com.neonnoir.presentation.common.adapters.GenreTileAdapter
-import com.neonnoir.presentation.common.adapters.HeroPagerAdapter
 import com.neonnoir.presentation.common.adapters.ShelfAdapter
 import com.neonnoir.presentation.common.MoodIcons
 import com.neonnoir.presentation.common.QuickActionTarget
@@ -61,7 +60,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private val viewModel: HomeViewModel by viewModels()
 
-    private lateinit var heroAdapter: HeroPagerAdapter
+    private var featured: FeaturedShelf? = null
     private lateinit var moodAdapter: ShelfAdapter
     private lateinit var watchlistAdapter: ShelfAdapter
     private lateinit var historyAdapter: ShelfAdapter
@@ -69,23 +68,13 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private lateinit var topAdapter: ShelfAdapter
     private lateinit var genreAdapter: GenreTileAdapter
 
-    private val heroSnapHelper = PagerSnapHelper()
     private val revealed = mutableSetOf<Int>()
-    private var heroTouched = false
-    private val motionOn get() = ValueAnimator.areAnimatorsEnabled()
+    private var shownMood: String? = null
 
-    private val autoAdvance = object : Runnable {
-        // Moves the billboard to the next film every few seconds unless the user is touching it
-        override fun run() {
-            val b = _binding ?: return
-            val count = heroAdapter.itemCount
-            if (count > 1 && !heroTouched) {
-                val lm = b.rvHero.layoutManager as LinearLayoutManager
-                val current = heroSnapHelper.findSnapView(lm)?.let { lm.getPosition(it) } ?: 0
-                b.rvHero.smoothScrollToPosition((current + 1) % count)
-            }
-            b.rvHero.postDelayed(this, HERO_INTERVAL_MS)
-        }
+    // Home is a tab, so it fades through to its neighbours
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enterAsTab()
     }
 
     // Inflates ViewBinding and returns the root view
@@ -99,7 +88,17 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         super.onViewCreated(view, savedInstanceState)
         binding.tvBrand.text = greeting()
         setupHeaders()
-        setupHero()
+        binding.content.fitSystemBars(top = true, dock = true)
+        binding.toolbar.fitSystemBars(top = true)
+        binding.toolbar.setBacking(0f)
+        featured = FeaturedShelf(
+            binding,
+            onOpen = { movie, poster -> navigateToDetail(movie.imdbId, movie.poster, poster) },
+            onSave = { movie ->
+                binding.btnHeroWatchlist.pop()
+                viewModel.toggleWatchlist(ShelfItem(movie.imdbId, movie.title, movie.poster, "", movie.imdbRating))
+            }
+        )
         setupShelves()
         setupMoodChips()
         setupRefresh()
@@ -107,112 +106,57 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         observeViewModel()
         collectEvents()
         binding.pbHero.startShimmer()
-        binding.pbMood.startShimmer()
-        binding.pbGenres.startShimmer()
+        binding.pbMood.root.startShimmer()
+        binding.pbGenres.root.startShimmer()
         binding.nestedScroll.bindBottomNavScroll(requireActivity() as MainActivity) { y ->
-            binding.toolbarBackdrop.alpha = (y / dp(220).toFloat()).coerceIn(0f, 1f)
+            binding.toolbar.setBacking(y / dp(220).toFloat())
         }
-        binding.root.alpha = 0f
-        binding.root.animate().alpha(1f).setDuration(280).setInterpolator(DecelerateInterpolator()).start()
+        prepareTransitions(view)
     }
 
     // Titles, subtitles and "See all" targets for every shelf
     private fun setupHeaders() {
-        header(binding.headerWatchlist, "Your watchlist", "Saved on this phone") { findNavController().navigate(R.id.nav_library) }
-        header(binding.headerHistory, "Recently viewed", "Pick up where you left off") { findNavController().navigate(R.id.nav_library) }
-        header(binding.headerShort, "Under 2 hours tonight", "Strictly less than 120 minutes") {
+        header(binding.headerWatchlist, "Your watchlist") { openTab(R.id.nav_library) }
+        header(binding.headerHistory, "Recently viewed") { openTab(R.id.nav_library) }
+        header(binding.headerShort, "Under 2 hours tonight") {
             openDiscover(HomeShelves.UNDER_TWO_HOURS_QUERY)
         }
-        header(binding.headerTop, "Top 10 in Neon Noir", "By IMDb rating, from the curated catalog") {
+        header(binding.headerTop, "Top 10 in Neon Noir", "By IMDb rating") {
+            leaveForTab()
             findNavController().navigate(
                 HomeFragmentDirections.actionHomeToSearch(keyword = "", section = com.neonnoir.presentation.search.SearchFragment.SECTION_TOP)
             )
         }
-        header(binding.headerGenres, "Browse genres", "Jump into a genre search") { findNavController().navigate(R.id.nav_search) }
-        header(binding.headerMood, "", "Ranked by mood from 49 curated titles") {
+        header(binding.headerGenres, "Browse genres") { openTab(R.id.nav_search) }
+        header(binding.headerMood, "") {
             viewModel.selectedMood.value?.let { openDiscover(it.query) }
         }
     }
 
     // Fills one section header and its "See all" action
-    private fun header(h: ViewSectionHeaderBinding, title: String, subtitle: String, onSeeAll: () -> Unit) {
+    private fun header(h: ViewSectionHeaderBinding, title: String, subtitle: String? = null, onSeeAll: () -> Unit) {
         h.tvSectionTitle.text = title
         h.tvSectionSubtitle.text = subtitle
-        h.tvSectionSubtitle.show()
-        h.tvViewAll.text = "SEE ALL →"
+        h.tvSectionSubtitle.isVisible = subtitle != null
         h.tvViewAll.show()
         h.tvViewAll.setOnClickListener { onSeeAll() }
     }
 
-    // Billboard carousel: snap paging, dots, slow zoom on the current film, auto-advance
-    @SuppressLint("ClickableViewAccessibility")
-    private fun setupHero() {
-        heroAdapter = HeroPagerAdapter(
-            onClick = { movie -> navigateToDetail(movie.imdbId) },
-            onWatchlist = { movie -> viewModel.toggleWatchlist(ShelfItem(movie.imdbId, movie.title, movie.poster, "", movie.imdbRating)) }
-        )
-        binding.rvHero.apply {
-            adapter = heroAdapter
-            layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
-            setHasFixedSize(true)
-        }
-        heroSnapHelper.attachToRecyclerView(binding.rvHero)
-        binding.rvHero.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            // Keeps the active dot in step while swiping
-            override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
-                currentHeroPosition()?.let { setActiveDot(it) }
-            }
-
-            // Starts the slow zoom on the film that just settled
-            override fun onScrollStateChanged(rv: RecyclerView, newState: Int) {
-                if (newState == RecyclerView.SCROLL_STATE_IDLE) kenBurns()
-            }
-        })
-        binding.rvHero.setOnTouchListener { _, event ->
-            when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> heroTouched = true
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> heroTouched = false
-            }
-            false
-        }
-    }
-
-    // Returns the adapter position of the billboard page in view
-    private fun currentHeroPosition(): Int? {
-        val lm = binding.rvHero.layoutManager as? LinearLayoutManager ?: return null
-        return heroSnapHelper.findSnapView(lm)?.let { lm.getPosition(it) }
-    }
-
-    // Zooms the current billboard image slowly and resets the others (skipped when animations are off)
-    private fun kenBurns() {
-        if (!motionOn) return
-        val lm = binding.rvHero.layoutManager as? LinearLayoutManager ?: return
-        val current = heroSnapHelper.findSnapView(lm)
-        for (i in 0 until binding.rvHero.childCount) {
-            val page = binding.rvHero.getChildAt(i)
-            val image = page.findViewById<ImageView>(R.id.iv_hero_backdrop) ?: continue
-            image.animate().cancel()
-            if (page == current) {
-                image.scaleX = 1f
-                image.scaleY = 1f
-                image.animate().scaleX(1.08f).scaleY(1.08f).setDuration(HERO_INTERVAL_MS + 500)
-                    .setInterpolator(LinearInterpolator()).start()
-            } else {
-                image.scaleX = 1f
-                image.scaleY = 1f
-            }
-        }
+    // Opens a sibling tab from a shelf's "See all"
+    private fun openTab(destination: Int) {
+        leaveForTab()
+        findNavController().navigate(destination)
     }
 
     // Creates the poster shelves; every poster opens on tap and shows quick actions on long-press
     private fun setupShelves() {
-        val open: (ShelfItem, View) -> Unit = { item, poster -> navigateToDetail(item.imdbId, poster) }
+        val open: (ShelfItem, View) -> Unit = { item, poster -> navigateToDetail(item.imdbId, item.poster, poster) }
         val quick: (ShelfItem) -> Unit = { item -> showQuickActions(item) }
-        moodAdapter = ShelfAdapter(onClick = open, onLongClick = quick)
-        watchlistAdapter = ShelfAdapter(onClick = open, onLongClick = quick)
-        historyAdapter = ShelfAdapter(onClick = open, onLongClick = quick)
-        shortAdapter = ShelfAdapter(onClick = open, onLongClick = quick)
-        topAdapter = ShelfAdapter(ranked = true, onClick = open, onLongClick = quick)
+        moodAdapter = ShelfAdapter("mood", onClick = open, onLongClick = quick)
+        watchlistAdapter = ShelfAdapter("watchlist", onClick = open, onLongClick = quick)
+        historyAdapter = ShelfAdapter("history", onClick = open, onLongClick = quick)
+        shortAdapter = ShelfAdapter("short", onClick = open, onLongClick = quick)
+        topAdapter = ShelfAdapter("top", ranked = true, onClick = open, onLongClick = quick)
         listOf(
             binding.rvMood to moodAdapter,
             binding.rvWatchlist to watchlistAdapter,
@@ -234,7 +178,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         group.removeAllViews()
         val selectedId = viewModel.selectedMood.value?.id
         HomeShelves.MOODS.forEach { mood ->
-            val chip = requireContext().noirChip(mood.label, MoodIcons.forMood(mood.id), mood.id == selectedId) {
+            val chip = requireContext().noirChip(mood.label, MoodIcons.forMood(mood.id), mood.id == selectedId, MoodIcons.colorOf(mood.id)) {
                 viewModel.selectMood(mood)
             }.apply {
                 id = View.generateViewId()
@@ -274,12 +218,13 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                     binding.layoutError.hide()
                     binding.pbHero.stopShimmer()
                     binding.pbHero.hide()
-                    heroAdapter.submitList(resource.data) { binding.rvHero.post { kenBurns() } }
-                    buildHeroIndicator(resource.data.size)
+                    showBillboard(true)
+                    featured?.submit(resource.data)
                 }
                 is Resource.Error -> {
                     binding.swipeRefresh.isRefreshing = false
                     binding.pbHero.stopShimmer()
+                    showBillboard(false)
                     binding.tvError.text = "Check your connection. Mood shelves still work offline."
                     reveal(binding.layoutError)
                 }
@@ -287,7 +232,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
         viewModel.selectedMood.observe(viewLifecycleOwner) { mood ->
             binding.headerMood.tvSectionTitle.text = mood.label
-            binding.headerMood.tvSectionTitle.setStartIcon(MoodIcons.forMood(mood.id), R.color.primary, sizeDp = 22, paddingDp = 10)
+            binding.headerMood.tvSectionTitle.setStartIcon(MoodIcons.forMood(mood.id), MoodIcons.colorOf(mood.id), sizeDp = 22, paddingDp = 10)
             for (i in 0 until binding.chipMoods.childCount) {
                 val chip = binding.chipMoods.getChildAt(i) as Chip
                 chip.isChecked = chip.tag == mood.id
@@ -298,21 +243,29 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             when (resource) {
                 is Resource.Loading -> Unit
                 is Resource.Success -> {
-                    binding.pbMood.stopShimmer()
-                    binding.pbMood.hide()
-                    moodAdapter.submitList(resource.data.items) { binding.rvMood.scrollToPosition(0) }
-                    reveal(binding.rvMood)
+                    binding.pbMood.root.stopShimmer()
+                    binding.pbMood.root.hide()
+                    val changed = shownMood != null && shownMood != resource.data.mood.id
+                    val first = shownMood == null
+                    shownMood = resource.data.mood.id
+                    moodAdapter.submitList(if (changed) null else resource.data.items)
+                    if (changed) {
+                        moodAdapter.submitList(resource.data.items)
+                        binding.rvMood.scrollToPosition(0)
+                    }
+                    if (changed || first) binding.rvMood.stagger(R.anim.stagger_slide)
+                    binding.rvMood.show()
                 }
                 is Resource.Error -> {
-                    binding.pbMood.stopShimmer()
-                    binding.pbMood.hide()
+                    binding.pbMood.root.stopShimmer()
+                    binding.pbMood.root.hide()
                     showMessage(resource.message)
                 }
             }
         }
         viewModel.watchlist.observe(viewLifecycleOwner) { items ->
             watchlistAdapter.submitList(items)
-            binding.headerWatchlist.tvSectionSubtitle.text = "${items.size} saved on this phone"
+            featured?.setSaved(items.map { it.imdbId }.toSet())
             if (items.isEmpty()) binding.sectionWatchlist.hide() else reveal(binding.sectionWatchlist)
         }
         viewModel.history.observe(viewLifecycleOwner) { items ->
@@ -329,8 +282,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
         viewModel.genreItems.observe(viewLifecycleOwner) { items ->
             if (items.isNotEmpty()) {
-                binding.pbGenres.stopShimmer()
-                binding.pbGenres.hide()
+                binding.pbGenres.root.stopShimmer()
+                binding.pbGenres.root.hide()
                 genreAdapter.submitList(items)
                 reveal(binding.rvGenres)
             }
@@ -366,53 +319,30 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     // Attaches toolbar, Surprise me and Try again actions
     private fun setupClickListeners() {
         binding.btnToolbarSearch.setOnClickListener { navigateToSearch("") }
-        binding.ivAvatar.setOnClickListener { findNavController().navigate(R.id.nav_profile) }
-        binding.btnSurprise.setStartIcon(R.drawable.ic_dice, R.color.on_surface, sizeDp = 16)
-        binding.btnSurprise.setOnClickListener { viewModel.surpriseMe() }
+        binding.btnAvatar.setOnClickListener { openTab(R.id.nav_profile) }
+        binding.btnSurprise.setOnClickListener {
+            binding.ivDice.roll()
+            viewModel.surpriseMe()
+        }
         binding.btnRetry.setOnClickListener {
             binding.layoutError.hide()
+            showBillboard(true)
             binding.pbHero.show()
             binding.pbHero.startShimmer()
             viewModel.refresh()
         }
     }
 
+    // Without a featured film its buttons would do nothing, so the whole billboard steps aside
+    private fun showBillboard(visible: Boolean) {
+        listOf(binding.heroFrame, binding.heroInfo, binding.heroActions, binding.heroIndicator).forEach { it.isVisible = visible }
+    }
+
     // Fades and lifts a section in the first time it gets content
     private fun reveal(view: View) {
         if (view.visibility == View.VISIBLE && view.id in revealed) return
         view.show()
-        if (!motionOn || !revealed.add(view.id)) return
-        view.alpha = 0f
-        view.translationY = dp(18).toFloat()
-        view.animate().alpha(1f).translationY(0f).setDuration(360).setInterpolator(DecelerateInterpolator()).start()
-    }
-
-    // Creates one dot per billboard page
-    private fun buildHeroIndicator(count: Int) {
-        val container = binding.heroIndicator
-        if (container.childCount == count) return
-        container.removeAllViews()
-        repeat(count) {
-            val dot = View(requireContext())
-            dot.background = ContextCompat.getDrawable(requireContext(), R.drawable.shape_dot)
-            dot.layoutParams = LinearLayout.LayoutParams(dp(7), dp(7)).apply { marginStart = dp(3); marginEnd = dp(3) }
-            container.addView(dot)
-        }
-        setActiveDot(0)
-    }
-
-    // Highlights the active dot (crimson, widened) and dims the rest
-    private fun setActiveDot(active: Int) {
-        val container = binding.heroIndicator
-        val on = ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.primary))
-        val off = ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.outline_variant))
-        for (i in 0 until container.childCount) {
-            val dot = container.getChildAt(i)
-            val lp = dot.layoutParams as LinearLayout.LayoutParams
-            lp.width = if (i == active) dp(18) else dp(7)
-            dot.layoutParams = lp
-            dot.backgroundTintList = if (i == active) on else off
-        }
+        if (revealed.add(view.id)) view.riseIn()
     }
 
     // Time-aware greeting using the signed-in user's first name when available
@@ -436,21 +366,18 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     // Opens Discover by mood with a request already filled in and run
     private fun openDiscover(query: String) {
+        leaveForChild()
         findNavController().navigate(HomeFragmentDirections.actionHomeToDiscover(query))
     }
 
-    // Navigates to the detail screen, with a shared poster transition when a view is given
-    private fun navigateToDetail(imdbId: String, sharedView: View? = null) {
-        val action = HomeFragmentDirections.actionHomeToDetail(imdbId)
-        if (sharedView != null) {
-            findNavController().navigate(action, FragmentNavigatorExtras(sharedView to "poster_$imdbId"))
-        } else {
-            findNavController().navigate(action)
-        }
+    // Opens a film; when its poster was tapped, the poster grows into the page
+    private fun navigateToDetail(imdbId: String, posterUrl: String = "", poster: View? = null) {
+        openFilm(HomeFragmentDirections.actionHomeToDetail(imdbId, posterUrl), imdbId, poster)
     }
 
     // Navigates to Search, optionally pre-filled with a genre keyword
     private fun navigateToSearch(keyword: String) {
+        leaveForTab()
         findNavController().navigate(HomeFragmentDirections.actionHomeToSearch(keyword))
     }
 
@@ -458,23 +385,19 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     override fun onResume() {
         super.onResume()
         binding.ivAvatar.loadCurrentUserAvatar()
-        binding.rvHero.removeCallbacks(autoAdvance)
-        if (motionOn) binding.rvHero.postDelayed(autoAdvance, HERO_INTERVAL_MS)
+        featured?.start()
     }
 
     // Stops the auto-advance while the screen is hidden
     override fun onPause() {
         super.onPause()
-        binding.rvHero.removeCallbacks(autoAdvance)
+        featured?.stop()
     }
 
     // Cleans up ViewBinding reference to prevent memory leaks
     override fun onDestroyView() {
         super.onDestroyView()
+        featured = null
         _binding = null
-    }
-
-    private companion object {
-        const val HERO_INTERVAL_MS = 6000L
     }
 }

@@ -1,6 +1,7 @@
 package com.neonnoir.presentation.common.adapters
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -9,53 +10,38 @@ import com.neonnoir.databinding.ViewHeroSectionBinding
 import com.neonnoir.domain.model.Movie
 import com.neonnoir.util.loadBackdrop
 
-/**
- * Featured billboard carousel. Each page is the hero layout bound to one movie;
- * pages are snap-scrolled horizontally and fill the carousel viewport.
- */
+// The featured shelf: one large poster per film; the title and buttons live in the screen below it
 class HeroPagerAdapter(
-    private val onClick: (Movie) -> Unit,
-    private val onWatchlist: (Movie) -> Unit = onClick
+    private val onClick: (Movie, View) -> Unit
 ) : ListAdapter<Movie, HeroPagerAdapter.ViewHolder>(DiffCallback()) {
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val binding = ViewHeroSectionBinding.inflate(
-            LayoutInflater.from(parent.context), parent, false
-        )
-        binding.root.layoutParams = RecyclerView.LayoutParams(
-            RecyclerView.LayoutParams.MATCH_PARENT,
-            RecyclerView.LayoutParams.MATCH_PARENT
-        )
-        return ViewHolder(binding)
-    }
+    // Inflates one poster
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
+        ViewHolder(ViewHeroSectionBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
+    // Binds the film at this position
     override fun onBindViewHolder(holder: ViewHolder, position: Int) = holder.bind(getItem(position))
 
-    inner class ViewHolder(
-        private val binding: ViewHeroSectionBinding
-    ) : RecyclerView.ViewHolder(binding.root) {
+    // Returns the film shown at a position
+    fun filmAt(position: Int): Movie? = currentList.getOrNull(position)
 
+    inner class ViewHolder(private val binding: ViewHeroSectionBinding) : RecyclerView.ViewHolder(binding.root) {
+
+        // Shows the poster and opens the film from it
         fun bind(movie: Movie) {
+            binding.cardPoster.transitionName = "hero_${movie.imdbId}"
+            binding.cardPoster.contentDescription = movie.title
             binding.ivHeroBackdrop.loadBackdrop(movie.poster)
-            binding.tvHeroTitle.text = movie.title
-            binding.tvHeroPlot.text  = movie.plot
-            binding.tvHeroMeta.text  = buildMeta(movie)
-            binding.btnHeroWatchNow.setOnClickListener { onClick(movie) }
-            binding.btnHeroWatchlist.setOnClickListener { onWatchlist(movie) }
-            binding.root.setOnClickListener { onClick(movie) }
+            binding.cardPoster.setOnClickListener { onClick(movie, binding.cardPoster) }
         }
-
-        private fun buildMeta(movie: Movie): String =
-            listOf(movie.genres.firstOrNull() ?: "", movie.runtime, movie.year)
-                .filter { it.isNotBlank() && it != "N/A" }
-                .joinToString(" • ")
     }
 
     class DiffCallback : DiffUtil.ItemCallback<Movie>() {
-        override fun areItemsTheSame(oldItem: Movie, newItem: Movie): Boolean =
-            oldItem.imdbId == newItem.imdbId
 
-        override fun areContentsTheSame(oldItem: Movie, newItem: Movie): Boolean =
-            oldItem == newItem
+        // Treats pages with the same IMDb ID as the same film
+        override fun areItemsTheSame(oldItem: Movie, newItem: Movie): Boolean = oldItem.imdbId == newItem.imdbId
+
+        // Rebinds when anything about the film changed
+        override fun areContentsTheSame(oldItem: Movie, newItem: Movie): Boolean = oldItem == newItem
     }
 }

@@ -1,5 +1,9 @@
 package com.neonnoir.presentation.common.adapters
 
+import androidx.core.content.ContextCompat
+import com.neonnoir.R
+import android.view.View
+import com.neonnoir.domain.discovery.CatalogMovie
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
@@ -12,7 +16,7 @@ import com.neonnoir.domain.discovery.RuntimeFormat
 import com.neonnoir.util.loadPoster
 
 class DiscoveryResultAdapter(
-    private val onItemClick: (String) -> Unit
+    private val onItemClick: (CatalogMovie, View) -> Unit
 ) : ListAdapter<RankedMovie, DiscoveryResultAdapter.ViewHolder>(DiffCallback()) {
 
     // Inflates one result card
@@ -30,23 +34,27 @@ class DiscoveryResultAdapter(
         private val binding: ItemDiscoveryResultBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
-        // Renders poster, title, runtime and IMDb ID straight from the retrieved record, plus its reason
+        // Renders poster, title and runtime straight from the retrieved record, plus its reason
         fun bind(item: RankedMovie, rank: Int) {
             val movie = item.movie
             val arabic = item.explanation.language == QueryLanguage.ARABIC
+            binding.cardPoster.transitionName = "mood_${movie.imdbId}"
             binding.ivPoster.loadPoster(movie.poster)
-            binding.tvRank.text = "#$rank"
+            binding.tvRank.text = "$rank"
             binding.tvTitle.text = movie.title
             val runtime = movie.runtimeMinutes?.let { RuntimeFormat.short(it) } ?: "runtime unknown"
-            binding.tvMeta.text = listOf(movie.year, runtime, movie.imdbId).filter { it.isNotBlank() }.joinToString(" · ")
+            binding.tvMeta.text = listOf(movie.year, runtime).filter { it.isNotBlank() }.joinToString(" · ")
             binding.tvStrength.text = when {
-                item.score.matches.isEmpty() -> if (arabic) "ضمن حدودك" else "FITS YOUR LIMITS"
-                item.score.isStrong -> if (arabic) "تطابق قوي" else "STRONG MATCH"
-                else -> if (arabic) "تطابق جزئي" else "PARTIAL MATCH"
+                item.score.matches.isEmpty() -> if (arabic) "ضمن حدودك" else "Fits your limits"
+                item.score.isStrong -> if (arabic) "تطابق قوي" else "Strong match"
+                else -> if (arabic) "تطابق جزئي" else "Partial match"
             }
+            val strong = item.score.isStrong && item.score.matches.isNotEmpty()
+            binding.tvStrength.setBackgroundResource(if (strong) R.drawable.bg_badge_strong else R.drawable.bg_badge_dark)
+            binding.tvStrength.setTextColor(ContextCompat.getColor(binding.root.context, if (strong) R.color.primary else R.color.on_surface_variant))
             binding.tvReason.text = item.explanation.text
             binding.root.contentDescription = "${movie.title}, $runtime"
-            binding.root.setOnClickListener { onItemClick(movie.imdbId) }
+            binding.root.setOnClickListener { onItemClick(movie, binding.cardPoster) }
         }
     }
 

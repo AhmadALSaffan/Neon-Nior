@@ -1,42 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Top 10 card: a big hollow rank number tucked behind the poster -->
-<FrameLayout
+<!-- The numeral stands behind the poster, like a marquee number -->
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="164dp"
-    android:layout_height="186dp"
-    android:layout_marginEnd="4dp"
-    android:clipChildren="false">
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginEnd="10dp"
+    android:clickable="true"
+    android:clipChildren="false"
+    android:focusable="true"
+    android:gravity="bottom"
+    android:orientation="horizontal"
+    android:stateListAnimator="@animator/press">
 
     <com.neonnoir.presentation.common.OutlinedTextView
         android:id="@+id/tv_rank"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom|start"
-        android:fontFamily="@font/manrope_extrabold"
+        android:fontFamily="@font/sofia_cond_extrabold"
         android:includeFontPadding="false"
-        android:letterSpacing="-0.06"
-        android:maxLines="1"
+        android:letterSpacing="-0.02"
         android:singleLine="true"
-        android:textSize="120sp"
-        tools:text="1" />
+        android:textSize="168sp"
+        android:translationY="22dp"
+        app:fontFamily="@font/sofia_cond_extrabold" />
 
     <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card_poster"
         style="@style/Widget.NeonNoir.PosterCard"
-        android:layout_width="112dp"
-        android:layout_height="168dp"
-        android:layout_gravity="end|top"
-        app:cardElevation="6dp">
+        android:layout_width="124dp"
+        android:layout_height="186dp"
+        android:layout_marginStart="-14dp">
 
         <ImageView
             android:id="@+id/iv_poster"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:contentDescription="@null"
-            android:scaleType="centerCrop"
-            tools:src="@tools:sample/backgrounds/scenic" />
-
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop" />
     </com.google.android.material.card.MaterialCardView>
-
-</FrameLayout>
+</LinearLayout>

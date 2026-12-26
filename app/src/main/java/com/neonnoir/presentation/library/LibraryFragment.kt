@@ -1,17 +1,29 @@
 package com.neonnoir.presentation.library
 
+import com.neonnoir.presentation.common.motion.countTo
+import com.neonnoir.presentation.common.motion.roll
+import com.neonnoir.presentation.common.motion.stagger
+import com.neonnoir.presentation.common.motion.prepareTransitions
+import com.neonnoir.presentation.common.motion.openFilm
+import com.neonnoir.presentation.common.motion.leaveForTab
+import com.neonnoir.presentation.common.motion.enterAsTab
+import com.neonnoir.presentation.common.views.hide
+import com.neonnoir.presentation.common.views.show
+import com.neonnoir.presentation.common.fitSystemBars
+import androidx.core.view.isVisible
+import androidx.core.view.children
+import com.google.android.material.chip.Chip
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.navigation.fragment.FragmentNavigatorExtras
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.neonnoir.MainActivity
@@ -26,8 +38,6 @@ import com.neonnoir.presentation.common.attachSwipeToRemove
 import com.neonnoir.presentation.common.bindBottomNavScroll
 import com.neonnoir.presentation.common.noirChip
 import com.neonnoir.presentation.common.noirSnackbar
-import com.neonnoir.presentation.common.setStartIcon
-import com.neonnoir.util.loadCurrentUserAvatar
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import java.text.DateFormat
@@ -44,6 +54,14 @@ class LibraryFragment : Fragment(R.layout.fragment_library) {
 
     private lateinit var watchlistAdapter: LibraryRowAdapter
     private lateinit var historyAdapter: LibraryRowAdapter
+    private var enteredOnce = false
+    private var shownTab: LibraryTab? = null
+
+    // Library is a tab, so it fades through to its neighbours
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enterAsTab()
+    }
 
     // Inflates ViewBinding and returns the root view
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -54,6 +72,10 @@ class LibraryFragment : Fragment(R.layout.fragment_library) {
     // Builds tabs, lists, swipe-to-remove and observers
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        binding.rootLibrary.fitSystemBars(top = true)
+        binding.scrollWatchlist.fitSystemBars(dock = true)
+        binding.scrollHistory.fitSystemBars(dock = true)
+        shownTab = null
         setupLists()
         setupActions()
         observeViewModel()
@@ -61,11 +83,12 @@ class LibraryFragment : Fragment(R.layout.fragment_library) {
         val host = requireActivity() as MainActivity
         binding.scrollWatchlist.bindBottomNavScroll(host)
         binding.scrollHistory.bindBottomNavScroll(host)
+        prepareTransitions(view)
     }
 
     // Creates both lists and lets rows be swiped away
     private fun setupLists() {
-        val open: (LibraryRow, View) -> Unit = { row, poster -> navigateToDetail(row.imdbId, poster) }
+        val open: (LibraryRow, View) -> Unit = { row, poster -> navigateToDetail(row.imdbId, row.poster, poster) }
         watchlistAdapter = LibraryRowAdapter(open)
         historyAdapter = LibraryRowAdapter(open)
         binding.rvWatchlist.layoutManager = LinearLayoutManager(requireContext())
@@ -81,15 +104,22 @@ class LibraryFragment : Fragment(R.layout.fragment_library) {
         }
     }
 
-    // Tabs, Pick one for tonight, Clear all and the avatar
+    // Tabs, Pick one for tonight and Clear all
     private fun setupActions() {
-        binding.tabWatchlist.setOnClickListener { viewModel.setTab(LibraryTab.WATCHLIST) }
-        binding.tabHistory.setOnClickListener { viewModel.setTab(LibraryTab.HISTORY) }
-        binding.tvPick.setStartIcon(R.drawable.ic_dice, R.color.on_primary, sizeDp = 20, paddingDp = 10)
-        binding.btnPick.setOnClickListener { viewModel.pickForTonight() }
-        binding.tvSwipeHint.setStartIcon(R.drawable.ic_trash, R.color.secondary_fixed_dim, sizeDp = 14, paddingDp = 6)
+        binding.tabsLibrary.setItems("Watchlist", "Recently viewed") { index ->
+            viewModel.setTab(if (index == 0) LibraryTab.WATCHLIST else LibraryTab.HISTORY)
+        }
+        binding.btnPick.setOnClickListener {
+            binding.ivPick.roll()
+            viewModel.pickForTonight()
+        }
         binding.btnClearHistory.setOnClickListener { confirmClearHistory() }
-        binding.ivAvatar.setOnClickListener { findNavController().navigate(R.id.nav_profile) }
+        WatchlistSort.entries.forEach { sort ->
+            binding.chipSort.addView(requireContext().noirChip(sort.label, null, false) { viewModel.setSort(sort) }.apply {
+                id = View.generateViewId()
+                tag = sort
+            })
+        }
     }
 
     // Observes the tab, the watchlist (with stats and sort) and the viewing history
@@ -109,12 +139,15 @@ class LibraryFragment : Fragment(R.layout.fragment_library) {
                 )
             })
             val s = view.stats
-            binding.tvStatCount.text = s.count.toString()
+            binding.tvStatCount.countTo(s.count.toFloat()) { it.toInt().toString() }
             binding.tvStatCountLabel.text = if (s.count == 1) "film" else "films"
-            binding.tvStatTime.text = if (s.totalMinutes > 0) Library.formatTotal(s.totalMinutes) else "—"
+            binding.tvStatTime.text = if (s.totalMinutes > 0) Library.formatTotal(s.totalMinutes) else "–"
             binding.tvStatTimeLabel.text = if (s.unknownRuntimes > 0 && s.totalMinutes > 0) "to watch, +${s.unknownRuntimes} unknown" else "to watch"
-            binding.tvStatRating.text = s.averageRating?.let { String.format(Locale.US, "%.1f", it) } ?: "—"
-            renderSortChips(view.sort)
+            s.averageRating.let { avg ->
+                if (avg == null) binding.tvStatRating.text = "–"
+                else binding.tvStatRating.countTo(avg.toFloat()) { String.format(Locale.US, "%.1f", it) }
+            }
+            binding.chipSort.children.filterIsInstance<Chip>().forEach { it.isChecked = it.tag == view.sort }
             render()
         }
         viewModel.history.observe(viewLifecycleOwner) { list ->
@@ -123,7 +156,7 @@ class LibraryFragment : Fragment(R.layout.fragment_library) {
             historyAdapter.submitList(list.map { h ->
                 LibraryRow(h.imdbId, h.title, h.poster, Library.viewedLabel(h.watchedAt, now) { dateFormat.format(Date(it)) }, 0f)
             })
-            binding.tvHistoryCount.text = "${list.size} ${if (list.size == 1) "film" else "films"} · swipe left to remove"
+            binding.tvHistoryCount.text = "${list.size} ${if (list.size == 1) "film" else "films"}"
             render()
         }
     }
@@ -132,42 +165,42 @@ class LibraryFragment : Fragment(R.layout.fragment_library) {
     private fun render() {
         val b = _binding ?: return
         val onWatchlist = viewModel.tab.value == LibraryTab.WATCHLIST
-        b.tabWatchlist.setBackgroundResource(if (onWatchlist) R.drawable.bg_button_primary else 0)
-        b.tabHistory.setBackgroundResource(if (onWatchlist) 0 else R.drawable.bg_button_primary)
-        b.tvTabWatchlist.setTextColor(color(if (onWatchlist) R.color.on_primary else R.color.on_surface_variant))
-        b.tvTabHistory.setTextColor(color(if (onWatchlist) R.color.on_surface_variant else R.color.on_primary))
         val watchCount = viewModel.watchlist.value?.items?.size
         val historyCount = viewModel.history.value?.size
-        b.tvTabWatchlist.text = if (watchCount != null && watchCount > 0) "Watchlist · $watchCount" else "Watchlist"
+        b.tabsLibrary.setLabel(0, if (watchCount != null && watchCount > 0) "Watchlist · $watchCount" else "Watchlist")
+        b.tabsLibrary.select(if (onWatchlist) 0 else 1)
 
         val empty = if (onWatchlist) watchCount == 0 else historyCount == 0
-        b.scrollWatchlist.visibility = if (onWatchlist && !empty) View.VISIBLE else View.GONE
-        b.scrollHistory.visibility = if (!onWatchlist && !empty) View.VISIBLE else View.GONE
-        b.layoutEmpty.visibility = if (empty) View.VISIBLE else View.GONE
-        if (empty) {
-            if (onWatchlist) {
-                b.ivEmptyIcon.setImageResource(R.drawable.ic_bookmark_outline)
-                b.tvEmptyTitle.text = "Your watchlist is empty"
-                b.tvEmptyBody.text = "Save films from Home, Search or any detail page. Hold a poster to save it fast."
-                b.btnEmptyAction.text = "Find something to watch"
-                b.btnEmptyAction.setOnClickListener { findNavController().navigate(R.id.nav_home) }
-            } else {
-                b.ivEmptyIcon.setImageResource(R.drawable.ic_history)
-                b.tvEmptyTitle.text = "Nothing viewed yet"
-                b.tvEmptyBody.text = "Films you open will show up here, newest first."
-                b.btnEmptyAction.text = "Browse by mood"
-                b.btnEmptyAction.setOnClickListener { findNavController().navigate(R.id.nav_search) }
-            }
+        b.scrollWatchlist.isVisible = onWatchlist && !empty
+        b.scrollHistory.isVisible = !onWatchlist && !empty
+        when {
+            !empty -> b.layoutState.hide()
+            onWatchlist -> b.layoutState.show(
+                R.drawable.ic_bookmark_outline, "Your watchlist is empty",
+                "Save films from Home, Search or any film page. Hold a poster to save it fast.",
+                "Find something to watch", { openTab(R.id.nav_home) }
+            )
+            else -> b.layoutState.show(
+                R.drawable.ic_history, "Nothing viewed yet",
+                "Films you open will show up here, newest first.",
+                "Browse by mood", { openTab(R.id.nav_search) }
+            )
+        }
+        // Rows rise in when the user arrives on a tab, not on every data change
+        val tab = viewModel.tab.value
+        val ready = if (onWatchlist) watchCount != null else historyCount != null
+        if (ready && shownTab != tab) {
+            if (shownTab != null || !enteredOnce) (if (onWatchlist) b.rvWatchlist else b.rvHistory).stagger()
+            enteredOnce = true
+            shownTab = tab
+            (activity as? MainActivity)?.showBottomNav()
         }
     }
 
-    // One chip per sort order; the chosen order is remembered
-    private fun renderSortChips(selected: WatchlistSort) {
-        val group = binding.chipSort
-        group.removeAllViews()
-        WatchlistSort.entries.forEach { sort ->
-            group.addView(requireContext().noirChip(sort.label, null, sort == selected) { viewModel.setSort(sort) })
-        }
+    // Opens a sibling tab from an empty state
+    private fun openTab(destination: Int) {
+        leaveForTab()
+        findNavController().navigate(destination)
     }
 
     // Opens a picked film, and offers Undo after removing from the watchlist or history
@@ -195,7 +228,7 @@ class LibraryFragment : Fragment(R.layout.fragment_library) {
 
     // Asks before wiping the whole history
     private fun confirmClearHistory() {
-        AlertDialog.Builder(requireContext())
+        MaterialAlertDialogBuilder(requireContext())
             .setTitle("Clear viewing history?")
             .setMessage("This removes every film from Recently viewed. Your watchlist stays as it is.")
             .setPositiveButton("Clear") { _, _ -> viewModel.clearHistory() }
@@ -206,17 +239,9 @@ class LibraryFragment : Fragment(R.layout.fragment_library) {
     // Resolves a colour resource
     private fun color(res: Int): Int = ContextCompat.getColor(requireContext(), res)
 
-    // Opens the existing detail screen, with a shared poster transition when a view is given
-    private fun navigateToDetail(imdbId: String, sharedView: View? = null) {
-        val action = LibraryFragmentDirections.actionLibraryToDetail(imdbId)
-        if (sharedView != null) findNavController().navigate(action, FragmentNavigatorExtras(sharedView to "poster_$imdbId"))
-        else findNavController().navigate(action)
-    }
-
-    // Refreshes the avatar
-    override fun onResume() {
-        super.onResume()
-        binding.ivAvatar.loadCurrentUserAvatar()
+    // Opens a film; when its poster was tapped, the poster grows into the page
+    private fun navigateToDetail(imdbId: String, posterUrl: String = "", poster: View? = null) {
+        openFilm(LibraryFragmentDirections.actionLibraryToDetail(imdbId, posterUrl), imdbId, poster)
     }
 
     // Cleans up ViewBinding reference to prevent memory leaks

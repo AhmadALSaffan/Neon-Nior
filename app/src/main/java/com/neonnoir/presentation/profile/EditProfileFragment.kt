@@ -1,5 +1,16 @@
 package com.neonnoir.presentation.profile
 
+import com.neonnoir.presentation.common.motion.pop
+import com.neonnoir.presentation.common.motion.prepareTransitions
+import com.neonnoir.presentation.common.motion.enterAsChild
+import com.neonnoir.presentation.common.fitSystemBars
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import androidx.core.graphics.drawable.RoundedBitmapDrawableFactory
+import androidx.core.view.isVisible
+import androidx.core.net.toUri
+import androidx.navigation.NavDeepLinkRequest
+import com.google.firebase.auth.FirebaseAuth
+import com.neonnoir.R
 import android.Manifest
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -9,7 +20,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
@@ -56,12 +66,18 @@ class EditProfileFragment : Fragment() {
     ) { grants ->
         val allGranted = grants.values.all { it }
         if (allGranted) showImageSourceDialog()
-        else Snackbar.make(binding.root, "Permission required to change photo", Snackbar.LENGTH_SHORT).show()
+        else Snackbar.make(binding.root, "Allow camera and photo access to change your picture", Snackbar.LENGTH_SHORT).show()
     }
 
     // ──────────────────────────────────────────────
     // LIFECYCLE
     // ──────────────────────────────────────────────
+
+    // Slides in over the screen it was opened from
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enterAsChild()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -72,9 +88,11 @@ class EditProfileFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        binding.rootEdit.fitSystemBars(top = true, bottom = true)
         prefillForm()
         observeViewModel()
         setupClickListeners()
+        prepareTransitions(view)
     }
 
     // ──────────────────────────────────────────────
@@ -103,22 +121,22 @@ class EditProfileFragment : Fragment() {
         viewModel.uiState.observe(viewLifecycleOwner) { state ->
             when (state) {
                 is EditProfileViewModel.UiState.Loading -> {
-                    binding.pbUpload.visibility = View.VISIBLE
+                    binding.btnSave.text = "Saving…"
                     binding.btnSave.isEnabled   = false
                 }
                 is EditProfileViewModel.UiState.Success -> {
-                    binding.pbUpload.visibility = View.GONE
+                    binding.btnSave.text = "Save changes"
                     binding.btnSave.isEnabled   = true
-                    Snackbar.make(binding.root, "Profile updated!", Snackbar.LENGTH_SHORT).show()
+                    Snackbar.make(binding.root, "Profile updated", Snackbar.LENGTH_SHORT).show()
                     findNavController().popBackStack()
                 }
                 is EditProfileViewModel.UiState.Error -> {
-                    binding.pbUpload.visibility = View.GONE
+                    binding.btnSave.text = "Save changes"
                     binding.btnSave.isEnabled   = true
                     Snackbar.make(binding.root, state.message, Snackbar.LENGTH_LONG).show()
                 }
                 else -> {
-                    binding.pbUpload.visibility = View.GONE
+                    binding.btnSave.text = "Save changes"
                     binding.btnSave.isEnabled   = true
                 }
             }
@@ -140,12 +158,21 @@ class EditProfileFragment : Fragment() {
             )
         }
 
-        binding.rowChangePassword.setOnClickListener {
-            Snackbar.make(binding.root, "Password change coming soon", Snackbar.LENGTH_SHORT).show()
+        binding.rowChangePassword.apply {
+            // Google-only accounts have no password to change
+            root.isVisible = FirebaseAuth.getInstance().currentUser?.providerData?.any { it.providerId == "password" } == true
+            ivIcon.setImageResource(R.drawable.ic_lock)
+            tvTitle.text = "Change password"
+            tvSubtitle.text = "We'll email you a reset link"
+            root.setOnClickListener {
+                findNavController().navigate(NavDeepLinkRequest.Builder.fromUri("neonnoir://auth/forgot-password".toUri()).build())
+            }
         }
-
-        binding.rowTwoFactor.setOnClickListener {
-            Snackbar.make(binding.root, "Two-factor auth coming soon", Snackbar.LENGTH_SHORT).show()
+        binding.rowTwoFactor.apply {
+            ivIcon.setImageResource(R.drawable.ic_shield)
+            tvTitle.text = "Two-step verification"
+            tvSubtitle.text = "A code from an authenticator app at sign-in"
+            root.setOnClickListener { findNavController().navigate(R.id.nav_two_factor) }
         }
     }
 
@@ -171,9 +198,9 @@ class EditProfileFragment : Fragment() {
     }
 
     private fun showImageSourceDialog() {
-        AlertDialog.Builder(requireContext())
-            .setTitle("Change Photo")
-            .setItems(arrayOf("Take Photo", "Choose from Gallery")) { _, which ->
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Change photo")
+            .setItems(arrayOf("Take a photo", "Choose from gallery")) { _, which ->
                 when (which) {
                     0 -> launchCamera()
                     1 -> galleryLauncher.launch("image/*")
@@ -206,13 +233,14 @@ class EditProfileFragment : Fragment() {
     private fun handleImageUri(uri: Uri) {
         val bytes = viewModel.processImage(requireContext(), uri)
         if (bytes == null) {
-            Snackbar.make(binding.root, "Failed to process image", Snackbar.LENGTH_SHORT).show()
+            Snackbar.make(binding.root, "That picture couldn't be read. Try another one.", Snackbar.LENGTH_SHORT).show()
             return
         }
         pendingImageBytes = bytes
         // Show corrected preview from the compressed bytes
         val bmp = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-        binding.ivAvatar.setImageBitmap(bmp)
+        binding.ivAvatar.setImageDrawable(RoundedBitmapDrawableFactory.create(resources, bmp).apply { isCircular = true })
+        binding.ivAvatar.pop(0.9f)
     }
 
     // ──────────────────────────────────────────────

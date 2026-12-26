@@ -1,147 +1,82 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
-    app:cardBackgroundColor="@color/surface_container_high"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="0dp">
+    android:background="@drawable/bg_card"
+    android:gravity="top"
+    android:orientation="horizontal"
+    android:padding="12dp">
+
+    <com.google.android.material.card.MaterialCardView
+        style="@style/Widget.NeonNoir.PosterCard"
+        android:layout_width="56dp"
+        android:layout_height="84dp"
+        app:cardCornerRadius="10dp">
+
+        <ImageView
+            android:id="@+id/iv_movie_poster"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop" />
+    </com.google.android.material.card.MaterialCardView>
 
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:layout_marginStart="14dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
 
-        <!-- Top row: poster + movie info -->
-        <LinearLayout
+        <TextView
+            android:id="@+id/tv_movie_title"
+            style="@style/TextAppearance.NeonNoir.LabelMedium"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textSize="16sp" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <!-- Movie poster thumbnail -->
-            <androidx.cardview.widget.CardView
-                android:layout_width="56dp"
-                android:layout_height="80dp"
-                app:cardCornerRadius="8dp"
-                app:cardElevation="0dp"
-                app:cardBackgroundColor="@color/surface_container">
+            <com.neonnoir.presentation.common.views.StarsView
+                android:id="@+id/stars"
+                android:layout_width="wrap_content"
+                android:layout_height="13dp" />
 
-                <ImageView
-                    android:id="@+id/iv_movie_poster"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:scaleType="centerCrop"
-                    android:contentDescription="@null" />
-
-            </androidx.cardview.widget.CardView>
-
-            <!-- Movie title + stars + date -->
-            <LinearLayout
-                android:layout_width="0dp"
+            <TextView
+                android:id="@+id/tv_date"
+                style="@style/TextAppearance.NeonNoir.LabelSmall"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginStart="12dp"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/tv_movie_title"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:maxLines="2"
-                    android:ellipsize="end"
-                    android:textColor="@color/on_surface"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-
-                <!-- Star row -->
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:id="@+id/star1"
-                        android:layout_width="14dp"
-                        android:layout_height="14dp"
-                        android:src="@drawable/ic_star"
-                        app:tint="@color/primary"
-                        android:contentDescription="@null" />
-
-                    <ImageView
-                        android:id="@+id/star2"
-                        android:layout_width="14dp"
-                        android:layout_height="14dp"
-                        android:src="@drawable/ic_star"
-                        app:tint="@color/primary"
-                        android:contentDescription="@null" />
-
-                    <ImageView
-                        android:id="@+id/star3"
-                        android:layout_width="14dp"
-                        android:layout_height="14dp"
-                        android:src="@drawable/ic_star"
-                        app:tint="@color/primary"
-                        android:contentDescription="@null" />
-
-                    <ImageView
-                        android:id="@+id/star4"
-                        android:layout_width="14dp"
-                        android:layout_height="14dp"
-                        android:src="@drawable/ic_star"
-                        app:tint="@color/primary"
-                        android:contentDescription="@null" />
-
-                    <ImageView
-                        android:id="@+id/star5"
-                        android:layout_width="14dp"
-                        android:layout_height="14dp"
-                        android:src="@drawable/ic_star"
-                        app:tint="@color/primary"
-                        android:contentDescription="@null" />
-
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/tv_date"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:textColor="@color/on_surface_variant"
-                    android:textSize="12sp" />
-
-            </LinearLayout>
-
-            <!-- Delete button -->
-            <ImageButton
-                android:id="@+id/btn_delete"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:layout_gravity="top"
-                android:layout_marginStart="8dp"
-                android:background="@drawable/bg_icon_error"
-                android:src="@drawable/ic_delete"
-                app:tint="@color/error"
-                android:contentDescription="Delete review"
-                android:padding="8dp" />
-
+                android:layout_marginStart="10dp" />
         </LinearLayout>
 
-        <!-- Review text -->
         <TextView
             android:id="@+id/tv_review_text"
+            style="@style/TextAppearance.NeonNoir.BodySmall"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:maxLines="4"
+            android:layout_marginTop="7dp"
             android:ellipsize="end"
-            android:lineSpacingMultiplier="1.5"
-            android:textColor="@color/on_surface_variant"
-            android:textSize="13sp" />
-
+            android:maxLines="3"
+            android:textAlignment="viewStart"
+            android:textDirection="firstStrong" />
     </LinearLayout>
 
-</androidx.cardview.widget.CardView>
+    <ImageButton
+        android:id="@+id/btn_delete"
+        style="@style/Widget.NeonNoir.IconButton"
+        android:background="@drawable/bg_button_quiet"
+        android:contentDescription="Delete review"
+        android:src="@drawable/ic_trash"
+        app:tint="@color/on_surface_variant" />
+</LinearLayout>

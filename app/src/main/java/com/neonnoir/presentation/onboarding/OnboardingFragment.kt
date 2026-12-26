@@ -1,5 +1,7 @@
 package com.neonnoir.presentation.onboarding
 
+import com.neonnoir.presentation.common.motion.leaveForChild
+import com.neonnoir.presentation.common.motion.enterAsChild
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -16,7 +18,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.core.net.toUri
 import androidx.navigation.NavDeepLinkRequest
-import androidx.navigation.navOptions
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.snackbar.Snackbar
 import com.neonnoir.Data.auth.AccountRepository
@@ -38,6 +39,12 @@ class OnboardingFragment : Fragment() {
     private val backToPreviousPage = object : OnBackPressedCallback(false) {
         // Steps back one page instead of leaving the onboarding
         override fun handleOnBackPressed() = viewModel.onEvent(OnboardingEvent.Back)
+    }
+
+    // Slides in when replayed from Profile, and out to the sign-in screens
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enterAsChild()
     }
 
     // Hosts the Compose onboarding inside the main navigation graph
@@ -80,17 +87,8 @@ class OnboardingFragment : Fragment() {
 
     // Opens sign up or sign in, which live in the included auth graph, keeping the onboarding underneath for Back
     private fun openAuthScreen(uri: String) {
-        findNavController().navigate(
-            NavDeepLinkRequest.Builder.fromUri(uri.toUri()).build(),
-            navOptions {
-                anim {
-                    enter = R.anim.slide_in_right
-                    exit = R.anim.fade_out
-                    popEnter = R.anim.fade_in
-                    popExit = R.anim.slide_out_right
-                }
-            }
-        )
+        leaveForChild()
+        findNavController().navigate(NavDeepLinkRequest.Builder.fromUri(uri.toUri()).build())
     }
 
     private companion object {

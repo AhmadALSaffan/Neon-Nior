@@ -1,24 +1,24 @@
 <div align="center">
 
-<img src="https://ik.imagekit.io/qeitebnxx/icon(1).png" alt="Neon Noir Banner" width="10%" />
+<img src="app/src/main/ic_launcher-playstore.png" alt="Neon Noir app icon: a neon N" width="96" />
 
 # 🎬 Neon Noir
 ### A cinematic, dark-themed Android movie app
 
-[![Kotlin](https://img.shields.io/badge/Kotlin-1.9+-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.0+-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![Android](https://img.shields.io/badge/Android-API%2026+-3DDC84?style=flat-square&logo=android&logoColor=white)](https://developer.android.com/)
 [![MVVM](https://img.shields.io/badge/Architecture-MVVM-FF8B9B?style=flat-square)](#architecture)
 [![OMDB API](https://img.shields.io/badge/API-OMDB-81ECFF?style=flat-square)](https://www.omdbapi.com/)
 [![Firebase](https://img.shields.io/badge/Auth-Firebase-FFCA28?style=flat-square&logo=firebase&logoColor=black)](https://firebase.google.com/)
-[![Status](https://img.shields.io/badge/Status-In%20Development-orange?style=flat-square)](#)
+[![Release](https://img.shields.io/github/v/release/AhmadALSaffan/Neon-Nior?style=flat-square&color=FF6B3D)](https://github.com/AhmadALSaffan/Neon-Nior/releases/latest)
 [![RAG](https://img.shields.io/badge/RAG-Grounded%20itineraries-0F766E?style=flat-square&logo=databricks&logoColor=white)](#rag-grounded-itineraries)
 [![Languages](https://img.shields.io/badge/Mood%20search-English%20%C2%B7%20%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-1B1B1A?style=flat-square)](#rag-grounded-itineraries)
 
 </div>
 <div align="center">
-  <a href="docs/demo/neon-noir.mp4">
-    <img src="docs/demo/neon-noir.gif" alt="Neon Noir app demo: mood search, home, library and profile" width="100%" />
-  </a>
+  <img src="docs/demo/neon-noir-2.jpg" alt="Neon Noir on a phone beside a neon N sign, cinema tickets and popcorn" width="100%" />
+
+  **[Download the latest APK](https://github.com/AhmadALSaffan/Neon-Nior/releases/latest)** (Android 8.0 or newer)
 </div>
 
 
@@ -26,10 +26,20 @@
 
 ## Overview
 
-**Neon Noir** is a native Android movie discovery app built with Kotlin and a clean MVVM architecture. It lets users search millions of movies and series via the OMDB API, manage a personal watchlist, track viewing history, and sign in with email or Google — all wrapped in a deep dark aesthetic with neon pink, purple, and cyan accents.
+**Neon Noir** is a native Android movie discovery app built with Kotlin and a clean MVVM architecture. It lets users search millions of movies and series via the OMDB API, manage a personal watchlist, track viewing history, and sign in with email or Google — all in a dark, film-graded look: petrol-ink surfaces, one lit neon orange, and light borrowed from each film's poster.
 
-> Font: **Manrope** (display and body)  
-> Color palette: `#0E0E11` base · `#FF8B9B` pink · `#A98BFF` purple · `#81ECFF` cyan
+> Fonts: **Sofia Sans Extra Condensed** (titles) and **Sofia Sans** (everything else)  
+> Color palette: `#0A1013` ink base · `#FF6B3D` neon orange · every other colour comes from the posters
+
+---
+
+## What's new in 2.0
+
+- **A new look on every page:** new colours, typefaces, icons and a neon "N" logo with an animated splash.
+- **Light from the film:** Home, the film page and Reviews take their background colour from the poster on show.
+- **Motion throughout:** a tapped poster grows into its film page, the hero follows your finger, tabs fade, and numbers and bars fill in. It all goes still when animations are off in system settings.
+- **Forgot password works:** it now emails a real reset link.
+- **Release builds work:** the minified build could not load films or the mood catalog before.
 
 ---
 
@@ -63,8 +73,8 @@
 ## Features
 
 - 🎬 **Animated onboarding** *(new)* — Three pages where the app's own screens move: a mood request typing itself into Discover, the runtime limit moving long films aside, and a film saved to the watchlist. Live Compose UI, replayed when you swipe back, with the last frame shown when animations are off.
-- 🔐 **Authentication** — **Continue with Google** first (Credential Manager → Firebase), then email sign-up and sign-in; guests can still browse without an account
-- 🎬 **Curated Home Screen** — Hero feature, Trending, and Recently Added editorial rows
+- 🔐 **Authentication** — **Continue with Google** first (Credential Manager → Firebase), then email sign-up and sign-in, password reset by email, and optional two-step verification with an authenticator app; guests can still browse without an account
+- 🎬 **Curated Home Screen** — A swipeable hero that lights the page, a mood picker with its shelf, your watchlist, and recently viewed films
 - 🔍 **Search** — Real-time movie/series search with 400ms debounce and Paging 3
 - 🧭 **Discover by mood** *(new)* — Describe a mood in Arabic or English ("بدي فيلم غموض بأجواء شتوية وأقل من ساعتين") and get ranked movie cards from the curated catalog, each with its runtime and a short, spoiler-free reason built only from that movie's record. Runtime and year limits are strict filters. [More below](#rag-grounded-itineraries).
 - 🎞️ **Detail Screen** — Full plot, cast, runtime, IMDb rating, genre chips, and poster
@@ -141,7 +151,7 @@ Both reports are regenerated by the tests and fail the build if the checked-in c
 
 ## Videos
 
-Short animations of each feature, in the app's own design (made in [`motion/`](motion/README.md); click one for the full 60 fps MP4). The onboarding replays 01, 02 and 04 as live UI.
+Short animations of each feature, made in the design before 2.0 (made in [`motion/`](motion/README.md); click one for the full 60 fps MP4). The onboarding replays 01, 02 and 04 as live UI.
 
 | Discover by mood | Strict limits |
 |:---:|:---:|
@@ -161,7 +171,7 @@ Short animations of each feature, in the app's own design (made in [`motion/`](m
 
 | Layer | Technology | Version |
 |---|---|---|
-| Language | Kotlin | 1.9+ |
+| Language | Kotlin | 2.0+ |
 | UI | XML Layouts + ViewBinding | — |
 | Architecture | MVVM + Clean Architecture | — |
 | Navigation | Navigation Component (Single Activity) | 2.7+ |
@@ -175,10 +185,10 @@ Short animations of each feature, in the app's own design (made in [`motion/`](m
 | Auth | Firebase Auth (Google via Credential Manager, Email) | 22+ |
 | Onboarding | Jetpack Compose (in a `ComposeView`) | BOM 2024.12 |
 | Product videos | HTML motion scenes → Playwright → ffmpeg (`motion/`) | — |
-| Animations | MotionLayout + Lottie | — |
+| Animations | Material container transforms, AndroidX springs, shared motion helpers (`common/motion`) | — |
 | Blur | BlurView (Dimezis) | 2.0.3 |
 | Paging | Paging 3 | 3.2+ |
-| Font | Manrope (bundled TTF) | — |
+| Fonts | Sofia Sans and Sofia Sans Extra Condensed (bundled TTF) | — |
 | Mood discovery (RAG) | On-device retrieval over a bundled OMDb snapshot (bilingual concept lexicon, deterministic runtime/year filters), reasons built from each record and verified | — |
 
 ---
@@ -233,7 +243,9 @@ app/
 │   ├── library/          LibraryFragment + LibraryViewModel
 │   ├── profile/          ProfileFragment + ProfileViewModel
 │   └── common/
-│       └── adapters/     MovieCardAdapter, GenreTileAdapter, CastAdapter, DiscoveryResultAdapter
+│       ├── motion/       Motion.kt, Transitions.kt (curves, springs, page moves)
+│       ├── views/        NavDock, StarsView, Dials and other custom views
+│       └── adapters/     ShelfAdapter, HeroPagerAdapter, GenreTileAdapter, CastAdapter, DiscoveryResultAdapter
 │
 ├── di/                   NetworkModule, DatabaseModule,
 │                         RepositoryModule, UseCaseModule
@@ -294,6 +306,8 @@ OMDB_API_KEY=your_omdb_key_here
 GOOGLE_WEB_CLIENT_ID=1234567890-xxxx.apps.googleusercontent.com
 ```
 
+Two more optional keys, `OTP_EMAIL` and `OTP_EMAIL_PASSWORD` (a Gmail app password), let **debug** builds email a sign-up code. Release builds always leave them out, because anyone can unpack an APK, and skip the code page.
+
 ### 3 — Add Firebase config
 
 1. Go to your [Firebase Console](https://console.firebase.google.com/) → Project settings → Download **`google-services.json`**
@@ -349,17 +363,19 @@ The Home screen is powered by a hardcoded editorial list of IMDb IDs — no back
 
 | Token | Value |
 |---|---|
-| Base background `surface` | `#0E0E11` |
-| Card background `surface_container` | `#19191D` |
-| Primary accent (pink) | `#FF8B9B` |
-| Secondary accent (purple) | `#A98BFF` |
-| Tertiary accent (cyan) | `#81ECFF` |
-| Primary text | `#F0EDF1` |
-| Secondary text | `#ACAAAE` |
-| Card corner radius | `12dp` |
-| Screen horizontal padding | `16dp` |
-| Section gap | `32dp` |
-| Button height | `52dp` |
+| Base background `surface` | `#0A1013` |
+| Card background `surface_container` | `#141E23` |
+| Accent `primary` (neon orange) | `#FF6B3D` |
+| Text on the accent `on_primary` | `#1C0A03` |
+| Primary text `on_surface` | `#F2F4F1` |
+| Secondary text `on_surface_variant` | `#9DADB2` |
+| Screen horizontal padding | `20dp` |
+| Section gap | `36dp` |
+| Button height | `56dp` |
+
+**Light:** `PosterLight` reads one colour from a poster and `AmbientView` casts it on the page behind it.
+
+**Motion:** curves, durations and moves live in `Motion.kt` and `Transitions.kt`. Things arrive with a strong ease-out, gestures use springs, tabs fade through, deeper pages slide, and a tapped poster grows into its film page. Everything goes still when animations are turned off in system settings.
 
 All TextViews use `@style/TextAppearance.NeonNoir.*` — never inline `textSize` or `fontFamily`.
 

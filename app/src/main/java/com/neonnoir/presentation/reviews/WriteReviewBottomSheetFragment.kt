@@ -1,5 +1,11 @@
 package com.neonnoir.presentation.reviews
 
+import com.neonnoir.presentation.common.motion.shake
+import com.neonnoir.presentation.common.motion.pop
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import androidx.core.view.isVisible
+import android.view.HapticFeedbackConstants
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -8,8 +14,8 @@ import android.widget.ImageButton
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.google.android.material.snackbar.Snackbar
 import com.neonnoir.R
+import com.neonnoir.presentation.common.fitSheet
 import com.neonnoir.databinding.FragmentWriteReviewBinding
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -40,6 +46,11 @@ class WriteReviewBottomSheetFragment : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        dialog?.fitSheet(binding.root)
+        (dialog as? BottomSheetDialog)?.behavior?.apply {
+            state = BottomSheetBehavior.STATE_EXPANDED
+            skipCollapsed = true
+        }
         setupStarSelector()
         setupSubmitButton()
         observeSubmitState()
@@ -57,16 +68,21 @@ class WriteReviewBottomSheetFragment : BottomSheetDialogFragment() {
 
         starButtons.forEachIndexed { index, button ->
             button.setOnClickListener {
+                val before = selectedRating.toInt()
                 selectedRating = (index + 1).toFloat()
+                it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                 updateStarDisplay(starButtons, index + 1)
+                // Newly lit stars pop one after another
+                starButtons.forEachIndexed { i, star -> if (i in before..index) star.postDelayed({ star.pop(0.6f) }, (i - before) * 35L) }
+                binding.tvError.isVisible = false
             }
         }
     }
 
-    // Tints filled stars with primary color and unfilled stars with outline_variant
+    // Tints filled stars with primary color and the rest dim
     private fun updateStarDisplay(stars: List<ImageButton>, filledCount: Int) {
         val primaryColor = ContextCompat.getColor(requireContext(), R.color.primary)
-        val dimColor = ContextCompat.getColor(requireContext(), R.color.outline_variant)
+        val dimColor = ContextCompat.getColor(requireContext(), R.color.surface_bright)
         stars.forEachIndexed { index, button ->
             button.setColorFilter(if (index < filledCount) primaryColor else dimColor)
         }
@@ -77,15 +93,23 @@ class WriteReviewBottomSheetFragment : BottomSheetDialogFragment() {
         binding.btnSubmitReview.setOnClickListener {
             val text = binding.etReviewText.text.toString().trim()
             if (selectedRating == 0f) {
-                Snackbar.make(binding.root, "Please select a rating", Snackbar.LENGTH_SHORT).show()
+                fail("Choose how many stars it gets.")
+                binding.rowStars.shake()
                 return@setOnClickListener
             }
             if (text.isBlank()) {
-                Snackbar.make(binding.root, "Please write a review", Snackbar.LENGTH_SHORT).show()
+                fail("Write a line or two first.")
+                binding.etReviewText.shake()
                 return@setOnClickListener
             }
             viewModel.submitReview(selectedRating, text)
         }
+    }
+
+    // Explains what's missing or went wrong, inside the sheet
+    private fun fail(message: String) {
+        binding.tvError.text = message
+        binding.tvError.isVisible = true
     }
 
     // Observes submit state to close the sheet on success or show error
@@ -94,7 +118,7 @@ class WriteReviewBottomSheetFragment : BottomSheetDialogFragment() {
             when (state) {
                 is SubmitState.Loading -> {
                     binding.btnSubmitReview.isEnabled = false
-                    binding.btnSubmitReview.text = "Submitting..."
+                    binding.btnSubmitReview.text = "Posting…"
                 }
                 is SubmitState.Success -> {
                     viewModel.resetSubmitState()
@@ -102,13 +126,13 @@ class WriteReviewBottomSheetFragment : BottomSheetDialogFragment() {
                 }
                 is SubmitState.Error -> {
                     binding.btnSubmitReview.isEnabled = true
-                    binding.btnSubmitReview.text = "SUBMIT REVIEW"
-                    Snackbar.make(binding.root, state.message, Snackbar.LENGTH_LONG).show()
+                    binding.btnSubmitReview.text = "Post review"
+                    fail(state.message)
                     viewModel.resetSubmitState()
                 }
                 else -> {
                     binding.btnSubmitReview.isEnabled = true
-                    binding.btnSubmitReview.text = "SUBMIT REVIEW"
+                    binding.btnSubmitReview.text = "Post review"
                 }
             }
         }

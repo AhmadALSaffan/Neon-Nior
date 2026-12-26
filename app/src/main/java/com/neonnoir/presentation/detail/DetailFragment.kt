@@ -1,34 +1,47 @@
 package com.neonnoir.presentation.detail
 
 import android.content.Intent
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.transition.TransitionInflater
 import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.DecelerateInterpolator
-import android.view.animation.OvershootInterpolator
 import androidx.activity.OnBackPressedCallback
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updatePadding
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
+import androidx.core.view.ViewGroupCompat
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.chip.Chip
-import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.chip.ChipDrawable
 import com.neonnoir.R
 import com.neonnoir.databinding.FragmentDetailBinding
 import com.neonnoir.domain.model.Movie
 import com.neonnoir.presentation.common.adapters.CastAdapter
 import com.neonnoir.presentation.common.adapters.RelatedMoviesAdapter
-import com.neonnoir.util.hide
+import com.neonnoir.presentation.common.ambient.PosterLight
+import com.neonnoir.presentation.common.fitSystemBars
+import com.neonnoir.presentation.common.motion.Motion
+import com.neonnoir.presentation.common.motion.enterFromPoster
+import com.neonnoir.presentation.common.motion.leaveForChild
+import com.neonnoir.presentation.common.motion.openFilm
+import com.neonnoir.presentation.common.motion.pop
+import com.neonnoir.presentation.common.motion.prepareTransitions
+import com.neonnoir.presentation.common.motion.riseIn
+import com.neonnoir.presentation.common.motion.riseInChildren
+import com.neonnoir.presentation.common.views.follow
+import com.neonnoir.presentation.common.views.hide
+import com.neonnoir.presentation.common.views.setup
+import com.neonnoir.presentation.common.views.show
 import com.neonnoir.util.loadBackdrop
 import com.neonnoir.util.loadFullPoster
-import com.neonnoir.util.show
+import com.neonnoir.util.startShimmer
+import com.neonnoir.util.stopShimmer
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -43,24 +56,24 @@ class DetailFragment : Fragment(R.layout.fragment_detail) {
     private lateinit var castAdapter: CastAdapter
     private lateinit var relatedAdapter: RelatedMoviesAdapter
 
+    // True once the page has played its entrance, so coming back to it is instant
+    private var entered = false
+    private var justToggled = false
+    private var shownPoster: String? = null
+
     // Closes the full-screen poster viewer on system back when it's open
     private val posterBackCallback = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = hidePosterViewer()
     }
 
-    // Sets up the shared element enter transition (poster image morphs into backdrop)
+    // The tapped poster grows into this page
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        sharedElementEnterTransition = TransitionInflater.from(requireContext())
-            .inflateTransition(android.R.transition.move)
+        enterFromPoster()
     }
 
     // Inflates ViewBinding and returns root view
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentDetailBinding.inflate(inflater, container, false)
         return binding.root
     }
@@ -68,43 +81,54 @@ class DetailFragment : Fragment(R.layout.fragment_detail) {
     // Triggers data load, sets up adapters, observers, and click listeners
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
-        // Match the transitionName set on ivPoster in MovieCardAdapter
-        binding.ivBackdrop.transitionName = "poster_${args.imdbId}"
-
-        // Apply status bar inset to the toolbar so it clears the status bar icons
-        ViewCompat.setOnApplyWindowInsetsListener(binding.toolbar) { v, windowInsets ->
-            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.updatePadding(top = insets.top)
-            windowInsets
+        view.transitionName = "film_${args.imdbId}"
+        ViewGroupCompat.setTransitionGroup(binding.root, true)
+        binding.content.fitSystemBars(bottom = true)
+        binding.bar.setup("") { findNavController().popBackStack() }
+        binding.bar.follow(binding.nestedScroll, startDp = 340, endDp = 420) { y ->
+            binding.ivBackdrop.translationY = y * 0.4f
         }
-
+        shownPoster = null
+        paintLight(PosterLight.cached(args.poster) ?: ContextCompat.getColor(requireContext(), R.color.logo_shadow))
+        if (args.poster.isNotBlank()) showPoster(args.poster)
         setupRecyclerViews()
-        observeViewModel()
         setupClickListeners()
+        observeViewModel()
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, posterBackCallback)
-        viewModel.load(args.imdbId)
+        if (viewModel.uiState.value !is DetailUiState.Success) viewModel.load(args.imdbId)
+        prepareTransitions(view)
     }
 
-    // Configures the cast list and related movies grid with their adapters
+    // Loads the artwork and lights the page with its colour
+    private fun showPoster(url: String) {
+        if (url == shownPoster) return
+        shownPoster = url
+        binding.ivBackdrop.loadBackdrop(url)
+        PosterLight.find(requireContext(), url) { color -> if (_binding != null) paintLight(color) }
+    }
+
+    // Fades the poster into a dark tint of its own light, and that tint into the page
+    private fun paintLight(light: Int) {
+        val page = ContextCompat.getColor(requireContext(), R.color.surface)
+        val tint = ColorUtils.blendARGB(light, page, 0.66f)
+        binding.posterFade.background = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(ColorUtils.setAlphaComponent(tint, 0), ColorUtils.setAlphaComponent(tint, 0xC8), tint)
+        )
+        binding.pageTint.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(tint, page))
+    }
+
+    // Configures the cast and related rows
     private fun setupRecyclerViews() {
         castAdapter = CastAdapter()
-        binding.rvCast.apply {
-            adapter      = castAdapter
-            layoutManager = LinearLayoutManager(
-                requireContext(), LinearLayoutManager.HORIZONTAL, false
-            )
-            isNestedScrollingEnabled = false
-        }
+        binding.rvCast.adapter = castAdapter
+        binding.rvCast.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
 
-        relatedAdapter = RelatedMoviesAdapter { imdbId -> navigateToDetail(imdbId) }
-        binding.rvRelated.apply {
-            adapter      = relatedAdapter
-            layoutManager = LinearLayoutManager(
-                requireContext(), LinearLayoutManager.HORIZONTAL, false
-            )
-            isNestedScrollingEnabled = false
+        relatedAdapter = RelatedMoviesAdapter { item, poster ->
+            openFilm(DetailFragmentDirections.actionDetailSelf(item.imdbId, item.poster), item.imdbId, poster)
         }
+        binding.rvRelated.adapter = relatedAdapter
+        binding.rvRelated.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
     }
 
     // Observes uiState, watchlist state, and related movies from the ViewModel
@@ -113,177 +137,142 @@ class DetailFragment : Fragment(R.layout.fragment_detail) {
             when (state) {
                 is DetailUiState.Loading -> showLoading()
                 is DetailUiState.Success -> showContent(state.movie)
-                is DetailUiState.Error   -> showError(state.message)
+                is DetailUiState.Error -> showError(state.message)
             }
         }
-
-        viewModel.isInWatchlist.observe(viewLifecycleOwner) { inList ->
-            updateWatchlistButton(inList)
-        }
-
+        viewModel.isInWatchlist.observe(viewLifecycleOwner) { updateWatchlistButton(it) }
         viewModel.relatedMovies.observe(viewLifecycleOwner) { results ->
             relatedAdapter.submitList(results)
+            if (results.isNotEmpty() && !binding.sectionRelated.isVisible) binding.sectionRelated.riseIn()
         }
     }
 
-    // Attaches click listeners to back, share, play, watchlist, and reviews buttons
+    // Returns the film once it has loaded
+    private fun film(): Movie? = (viewModel.uiState.value as? DetailUiState.Success)?.movie
+
+    // Attaches share, watchlist, reviews and poster actions
     private fun setupClickListeners() {
-        binding.btnBack.setOnClickListener {
-            findNavController().popBackStack()
-        }
-        binding.btnShare.setOnClickListener {
-            val movie = (viewModel.uiState.value as? DetailUiState.Success)?.movie
-            movie?.let { shareMovie(it) }
-        }
-        binding.btnPlay.setOnClickListener {
-            Snackbar.make(binding.root, "Playback not available in demo", Snackbar.LENGTH_SHORT).show()
-        }
+        binding.btnShare.setOnClickListener { film()?.let(::shareMovie) }
         binding.btnWatchlist.setOnClickListener {
-            val movie = (viewModel.uiState.value as? DetailUiState.Success)?.movie
-            movie?.let { viewModel.toggleWatchlist(it) }
+            film()?.let { movie ->
+                justToggled = true
+                it.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+                viewModel.toggleWatchlist(movie)
+            }
         }
         binding.btnReviews.setOnClickListener {
-            val movie = (viewModel.uiState.value as? DetailUiState.Success)?.movie
-            val action = DetailFragmentDirections.actionDetailToReviews(
-                imdbId = args.imdbId,
-                title = movie?.title ?: "",
-                poster = movie?.poster ?: "",
-                director = movie?.director ?: "",
-                year = movie?.year ?: ""
+            val movie = film()
+            leaveForChild()
+            findNavController().navigate(
+                DetailFragmentDirections.actionDetailToReviews(
+                    imdbId = args.imdbId,
+                    title = movie?.title ?: "",
+                    poster = movie?.poster ?: "",
+                    director = movie?.director ?: "",
+                    year = movie?.year ?: ""
+                )
             )
-            findNavController().navigate(action)
         }
-
-        // Long-press the poster to view it full-screen
-        binding.ivBackdrop.setOnLongClickListener {
-            it.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-            showPosterViewer()
-            true
-        }
+        binding.ivBackdrop.setOnClickListener { showPosterViewer() }
         binding.posterViewer.setOnClickListener { hidePosterViewer() }
     }
 
-    // Reveals the full-resolution poster full-screen with a spring-scale + fade
+    // Opens the uncropped poster over the page
     private fun showPosterViewer() {
-        val movie = (viewModel.uiState.value as? DetailUiState.Success)?.movie ?: return
+        val movie = film() ?: return
         binding.ivPosterFull.loadFullPoster(movie.poster)
-        binding.posterViewer.apply {
-            alpha = 0f
-            show()
-            animate().alpha(1f).setDuration(220).start()
-        }
-        binding.ivPosterFull.apply {
-            scaleX = 0.82f
-            scaleY = 0.82f
-            animate().scaleX(1f).scaleY(1f)
-                .setDuration(320)
-                .setInterpolator(OvershootInterpolator(1.1f))
-                .start()
-        }
         posterBackCallback.isEnabled = true
+        binding.posterViewer.animate().cancel()
+        binding.posterViewer.alpha = 0f
+        binding.posterViewer.isVisible = true
+        binding.posterViewer.animate().alpha(1f).setDuration(Motion.STANDARD).setInterpolator(Motion.EaseOut).withEndAction(null).start()
+        binding.ivPosterFull.scaleX = 0.94f
+        binding.ivPosterFull.scaleY = 0.94f
+        binding.ivPosterFull.animate().scaleX(1f).scaleY(1f).setDuration(Motion.SCREEN).setInterpolator(Motion.EaseOut).start()
     }
 
-    // Dismisses the full-screen poster viewer with a fade + scale-down
+    // Closes the poster viewer
     private fun hidePosterViewer() {
         posterBackCallback.isEnabled = false
-        binding.ivPosterFull.animate()
-            .scaleX(0.88f).scaleY(0.88f)
-            .setDuration(180)
-            .setInterpolator(DecelerateInterpolator())
-            .start()
-        binding.posterViewer.animate()
-            .alpha(0f)
-            .setDuration(180)
-            .withEndAction { binding.posterViewer.hide() }
-            .start()
+        binding.ivPosterFull.animate().scaleX(0.96f).scaleY(0.96f).setDuration(Motion.QUICK).setInterpolator(Motion.EaseOut).start()
+        binding.posterViewer.animate().alpha(0f).setDuration(Motion.QUICK).setInterpolator(Motion.EaseOut)
+            .withEndAction { _binding?.posterViewer?.isVisible = false }.start()
     }
 
-    // Hides all content sections while the data is loading
+    // Shows placeholders under the poster while the film loads
     private fun showLoading() {
-        binding.nestedScroll.hide()
+        binding.layoutError.hide()
+        binding.sections.isVisible = false
+        binding.rowMeta.isVisible = false
+        binding.rowActions.isVisible = false
+        binding.btnWatchlist.isVisible = false
+        binding.pbDetail.isVisible = true
+        binding.pbDetail.startShimmer()
     }
 
-    // Populates every UI field with data from the loaded Movie domain model
+    // Fills the page, and lifts it in the first time
     private fun showContent(movie: Movie) {
-        binding.nestedScroll.show()
-
-        binding.ivBackdrop.loadBackdrop(movie.poster)
-        binding.tvTitle.text      = movie.title.uppercase()
-        binding.tvPlot.text       = movie.plot
-        binding.tvDirector.text   = movie.director
-        binding.tvStudio.text     = movie.rated.ifBlank { "—" }
-
-        binding.tvGenreTag.text   = movie.genres.firstOrNull()?.uppercase() ?: ""
-        binding.tvRuntimeTag.text = movie.runtime.uppercase()
-        binding.tvYearTag.text    = movie.year
-        binding.tvRated.text      = movie.rated.takeIf { it != "N/A" } ?: ""
-        binding.tvRated.visibility = if (movie.rated == "N/A") View.GONE else View.VISIBLE
-
-        binding.tvRating.text = if (movie.imdbRating > 0f)
-            String.format("%.1f", movie.imdbRating)
-        else
-            "—"
-
+        binding.pbDetail.stopShimmer()
+        binding.pbDetail.isVisible = false
+        binding.layoutError.hide()
+        showPoster(movie.poster)
+        binding.bar.tvBarTitle.text = movie.title
+        binding.tvTitle.text = movie.title
+        binding.tvFacts.text = listOf(movie.year, movie.runtime, movie.genres.firstOrNull().orEmpty())
+            .filter { it.isNotBlank() && it != "N/A" }.joinToString("  ·  ")
+        val rated = movie.rated.takeIf { it.isNotBlank() && it != "N/A" }
+        binding.tvRated.text = rated
+        binding.tvRated.isVisible = rated != null
+        binding.tvStudio.text = rated ?: "Not rated"
+        binding.tvPlot.text = movie.plot
+        binding.tvDirector.text = movie.director
+        binding.dialRating.setScore(movie.imdbRating)
+        binding.tvRatingNote.text = if (movie.imdbRating > 0f) "Out of 10" else "No score yet"
         castAdapter.submitActors(movie.actors.joinToString(", "))
+        binding.tvCastHeader.isVisible = castAdapter.itemCount > 0
+        binding.rvCast.isVisible = castAdapter.itemCount > 0
         buildGenreChips(movie.genres)
+
+        listOf(binding.rowMeta, binding.rowActions, binding.btnWatchlist, binding.sections).forEach { it.isVisible = true }
+        if (!entered) {
+            entered = true
+            binding.content.riseInChildren(startDelay = 90)
+        }
     }
 
-    // Dynamically inflates a Chip for each genre keyword
+    // Adds one quiet chip per genre
     private fun buildGenreChips(genres: List<String>) {
         binding.chipGroupGenres.removeAllViews()
         genres.forEach { genre ->
-            val chip = Chip(requireContext()).apply {
-                text              = genre
-                isCheckable       = false
-                chipBackgroundColor = resources.getColorStateList(
-                    R.color.surface_container_high, requireContext().theme
-                )
-                setTextColor(resources.getColor(R.color.on_surface, requireContext().theme))
-                chipStrokeWidth = 1f
-                chipStrokeColor = resources.getColorStateList(
-                    R.color.stroke_card, requireContext().theme
-                )
-            }
-            binding.chipGroupGenres.addView(chip)
+            binding.chipGroupGenres.addView(Chip(requireContext()).apply {
+                setChipDrawable(ChipDrawable.createFromAttributes(requireContext(), null, 0, R.style.Widget_NeonNoir_Chip_Choice))
+                setTextAppearance(R.style.TextAppearance_NeonNoir_LabelMedium)
+                text = genre
+                isCheckable = false
+                isClickable = false
+            })
         }
     }
 
-    // Updates the watchlist button and plays a spring animation when adding to watchlist
+    // Switches the main button between "add" (lit) and "saved" (quiet), with a small bounce on the bookmark
     private fun updateWatchlistButton(inList: Boolean) {
-        if (inList) {
-            binding.btnWatchlist.text = "Added"
-            binding.btnWatchlist.setTextColor(resources.getColor(R.color.primary, requireContext().theme))
-            binding.btnWatchlist.setCompoundDrawablesWithIntrinsicBounds(
-                0, R.drawable.ic_bookmark, 0, 0
-            )
-            binding.btnWatchlist.compoundDrawableTintList =
-                resources.getColorStateList(R.color.primary, requireContext().theme)
-            // Bounce animation when item is added to watchlist
-            binding.btnWatchlist.animate()
-                .scaleX(1.12f).scaleY(1.12f)
-                .setDuration(120)
-                .withEndAction {
-                    binding.btnWatchlist.animate()
-                        .scaleX(1f).scaleY(1f)
-                        .setDuration(100)
-                        .start()
-                }
-                .start()
-        } else {
-            binding.btnWatchlist.text = "My List"
-            binding.btnWatchlist.setTextColor(resources.getColor(R.color.on_surface_variant, requireContext().theme))
-            binding.btnWatchlist.setCompoundDrawablesWithIntrinsicBounds(
-                0, R.drawable.ic_bookmark_outline, 0, 0
-            )
-            binding.btnWatchlist.compoundDrawableTintList =
-                resources.getColorStateList(R.color.on_surface, requireContext().theme)
+        val color = ContextCompat.getColor(requireContext(), if (inList) R.color.on_surface else R.color.on_primary)
+        binding.btnWatchlist.setBackgroundResource(if (inList) R.drawable.bg_button_glass else R.drawable.bg_button_primary)
+        binding.tvWatchlist.text = if (inList) "In your watchlist" else "Add to watchlist"
+        binding.tvWatchlist.setTextColor(color)
+        binding.ivWatchlist.setImageResource(if (inList) R.drawable.ic_bookmark else R.drawable.ic_bookmark_outline)
+        binding.ivWatchlist.setColorFilter(if (inList) ContextCompat.getColor(requireContext(), R.color.primary) else color)
+        if (justToggled) {
+            justToggled = false
+            binding.ivWatchlist.pop(if (inList) 0.4f else 0.8f)
         }
     }
 
-    // Shows a Snackbar with the given error message
+    // Explains the failure in place, with a way to try again
     private fun showError(message: String) {
-        binding.nestedScroll.show()
-        Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
+        binding.pbDetail.stopShimmer()
+        binding.pbDetail.isVisible = false
+        binding.layoutError.show(R.drawable.ic_wifi_off, "Couldn't open this film", message, "Try again", { viewModel.load(args.imdbId) })
     }
 
     // Launches a system share sheet with the movie title
@@ -293,12 +282,6 @@ class DetailFragment : Fragment(R.layout.fragment_detail) {
             putExtra(Intent.EXTRA_TEXT, "Check out ${movie.title} on Neon Noir!")
         }
         startActivity(Intent.createChooser(intent, "Share via"))
-    }
-
-    // Navigates to another movie's detail screen, replacing the current back-stack entry
-    private fun navigateToDetail(imdbId: String) {
-        val action = DetailFragmentDirections.actionDetailSelf(imdbId)
-        findNavController().navigate(action)
     }
 
     // Nulls out the binding reference to prevent memory leaks after view destruction

@@ -17,6 +17,9 @@ object EmailOtpSender {
     private val senderEmail    = BuildConfig.OTP_EMAIL
     private val senderPassword = BuildConfig.OTP_EMAIL_PASSWORD
 
+    // False in release builds, which never carry the mailbox password
+    val isConfigured: Boolean get() = senderEmail.isNotBlank() && senderPassword.isNotBlank()
+
     // Sends a styled OTP email to the given address on the IO thread
     suspend fun sendOtp(toEmail: String, otpCode: String): Result<Unit> =
         withContext(Dispatchers.IO) {

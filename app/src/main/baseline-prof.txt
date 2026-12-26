@@ -1,0 +1,9 @@
+# Compiles the app's own code and the libraries behind scrolling and transitions ahead of time,
+# so the first frames after install are not spent warming up.
+HSPLcom/neonnoir/**->**(**)**
+Lcom/neonnoir/**;
+HSPLcom/google/android/material/transition/**->**(**)**
+HSPLandroidx/recyclerview/widget/**->**(**)**
+HSPLandroidx/core/widget/NestedScrollView;->**(**)**
+HSPLandroidx/dynamicanimation/**->**(**)**
+HSPLcom/bumptech/glide/**->**(**)**

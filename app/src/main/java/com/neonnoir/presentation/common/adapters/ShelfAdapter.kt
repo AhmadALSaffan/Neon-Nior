@@ -14,6 +14,7 @@ import com.neonnoir.util.loadPoster
 import java.util.Locale
 
 class ShelfAdapter(
+    private val scope: String,
     private val ranked: Boolean = false,
     private val onClick: (ShelfItem, View) -> Unit,
     private val onLongClick: (ShelfItem) -> Unit
@@ -49,13 +50,13 @@ class ShelfAdapter(
 
         // Shows poster, title, rating and runtime/genre meta
         fun bind(item: ShelfItem) {
-            binding.ivPoster.transitionName = "poster_${item.imdbId}"
+            binding.cardPoster.transitionName = "${scope}_${item.imdbId}"
             binding.ivPoster.loadPoster(item.poster)
             binding.tvTitle.text = item.title
             binding.tvMeta.text = item.meta
             binding.layoutRating.visibility = if (item.rating > 0f) View.VISIBLE else View.GONE
             binding.tvRating.text = String.format(Locale.US, "%.1f", item.rating)
-            binding.root.bindActions(item, binding.ivPoster)
+            binding.root.bindActions(item, binding.cardPoster)
         }
     }
 
@@ -63,22 +64,12 @@ class ShelfAdapter(
 
         // Shows the poster with its big hollow rank number behind it
         fun bind(item: ShelfItem) {
-            val rank = item.rank?.toString().orEmpty()
-            binding.tvRank.text = rank
-            val density = binding.root.resources.displayMetrics.density
-            binding.root.layoutParams = binding.root.layoutParams.apply {
-                width = ((if (rank.length > 1) TWO_DIGIT_WIDTH_DP else ONE_DIGIT_WIDTH_DP) * density).toInt()
-            }
-            binding.ivPoster.transitionName = "poster_${item.imdbId}"
+            binding.tvRank.text = item.rank?.toString().orEmpty()
+            binding.cardPoster.transitionName = "${scope}_${item.imdbId}"
             binding.ivPoster.loadPoster(item.poster)
             binding.root.contentDescription = "Number ${item.rank}, ${item.title}"
-            binding.root.bindActions(item, binding.ivPoster)
+            binding.root.bindActions(item, binding.cardPoster)
         }
-    }
-
-    private companion object {
-        const val ONE_DIGIT_WIDTH_DP = 164
-        const val TWO_DIGIT_WIDTH_DP = 224
     }
 
     class DiffCallback : DiffUtil.ItemCallback<ShelfItem>() {

@@ -5,7 +5,7 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import com.neonnoir.presentation.common.adapters.LibraryRowAdapter
 
-// Lets the user swipe a library row left to remove it; only the card slides, revealing the crimson strip behind
+// Lets the user swipe a library row left to remove it; only the card slides, revealing the lit strip behind
 fun RecyclerView.attachSwipeToRemove(onRemove: (position: Int) -> Unit) {
     val callback = object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
 

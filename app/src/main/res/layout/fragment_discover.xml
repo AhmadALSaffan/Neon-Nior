@@ -2,122 +2,103 @@
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root_discover"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/surface"
-    android:orientation="vertical"
-    tools:context=".presentation.discover.DiscoverFragment">
+    android:orientation="vertical">
 
-    <!-- ─────────── HEADER ─────────── -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="@dimen/toolbar_height"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="@dimen/screen_padding_horizontal"
-        android:paddingEnd="@dimen/screen_padding_horizontal"
-        android:paddingTop="@dimen/spacing_4"
-        android:paddingBottom="@dimen/spacing_3">
+        android:paddingEnd="20dp"
+        android:paddingStart="16dp">
 
         <ImageButton
             android:id="@+id/btn_back"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="@drawable/bg_icon_button"
+            style="@style/Widget.NeonNoir.IconButton"
             android:contentDescription="Back"
-            android:src="@drawable/ic_arrow_back"
-            app:tint="@color/primary" />
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginStart="@dimen/spacing_3"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Discover by mood"
-                android:textColor="@color/on_surface"
-                style="@style/TextAppearance.NeonNoir.HeadlineLarge" />
-
-            <TextView
-                android:id="@+id/tv_scope"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Arabic or English · curated catalog"
-                android:textColor="@color/on_surface_variant"
-                style="@style/TextAppearance.NeonNoir.LabelSmall" />
-
-        </LinearLayout>
-
+            android:src="@drawable/ic_arrow_back" />
     </LinearLayout>
 
-    <!-- ─────────── PROMPT BAR ─────────── -->
-    <LinearLayout
+    <TextView
+        style="@style/TextAppearance.NeonNoir.HeadlineLarge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="4dp"
+        android:text="Discover by mood" />
+
+    <TextView
+        android:id="@+id/tv_scope"
+        style="@style/TextAppearance.NeonNoir.BodySmall"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="2dp"
+        android:text="Describe a feeling, in Arabic or English" />
+
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="@dimen/screen_padding_horizontal"
-        android:paddingEnd="@dimen/screen_padding_horizontal"
-        android:paddingBottom="@dimen/spacing_4">
+        android:layout_marginEnd="20dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="16dp">
 
         <EditText
             android:id="@+id/et_prompt"
-            android:layout_width="0dp"
+            style="@style/Widget.NeonNoir.Field"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:minHeight="@dimen/input_height"
-            android:background="@drawable/bg_search_bar"
-            android:hint="A wintry mystery under two hours…"
-            android:importantForAutofill="no"
+            android:hint="A wintry mystery under two hours"
             android:imeOptions="actionSearch|flagNoExtractUi"
+            android:importantForAutofill="no"
             android:inputType="text"
-            android:maxLines="3"
-            android:paddingStart="18dp"
-            android:paddingEnd="18dp"
+            android:minHeight="64dp"
+            android:paddingBottom="12dp"
+            android:paddingEnd="72dp"
+            android:paddingTop="12dp"
             android:textAlignment="viewStart"
-            android:textDirection="firstStrong"
-            android:textColor="@color/on_surface"
-            android:textColorHint="@color/on_surface_variant"
-            style="@style/TextAppearance.NeonNoir.BodyMedium" />
+            android:textDirection="firstStrong" />
 
         <ImageButton
             android:id="@+id/btn_submit"
-            android:layout_width="@dimen/input_height"
-            android:layout_height="@dimen/input_height"
-            android:layout_marginStart="@dimen/spacing_3"
-            android:background="@drawable/bg_search_bar"
-            android:contentDescription="Find movies"
+            style="@style/Widget.NeonNoir.Pressable"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="end|center_vertical"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_button_primary"
+            android:contentDescription="Find films"
             android:src="@drawable/ic_search"
-            app:tint="@color/primary" />
+            app:tint="@color/on_primary" />
+    </FrameLayout>
 
-    </LinearLayout>
-
-    <!-- ─────────── CONTENT ─────────── -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:layout_marginTop="8dp"
         android:layout_weight="1">
 
         <androidx.core.widget.NestedScrollView
             android:id="@+id/scroll_content"
+            android:defaultFocusHighlightEnabled="false"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingBottom="@dimen/spacing_8">
+            android:overScrollMode="never">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingStart="@dimen/screen_padding_horizontal"
-                android:paddingEnd="@dimen/screen_padding_horizontal">
+                android:paddingBottom="24dp"
+                android:paddingEnd="20dp"
+                android:paddingStart="20dp"
+                android:paddingTop="16dp">
 
-                <!-- Idle: example requests -->
                 <LinearLayout
                     android:id="@+id/layout_idle"
                     android:layout_width="match_parent"
@@ -125,12 +106,11 @@
                     android:orientation="vertical">
 
                     <TextView
+                        style="@style/TextAppearance.NeonNoir.HeadlineMedium"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="@dimen/spacing_3"
-                        android:text="Try asking"
-                        android:textColor="@color/on_surface"
-                        style="@style/TextAppearance.NeonNoir.HeadlineMedium" />
+                        android:layout_marginBottom="12dp"
+                        android:text="Try asking" />
 
                     <LinearLayout
                         android:id="@+id/ll_examples"
@@ -139,16 +119,13 @@
                         android:orientation="vertical" />
 
                     <TextView
+                        style="@style/TextAppearance.NeonNoir.BodySmall"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/spacing_4"
-                        android:text="Mood words rank the results. Runtime and year limits are strict filters: “under two hours” means less than 120 minutes."
-                        android:textColor="@color/on_surface_variant"
-                        style="@style/TextAppearance.NeonNoir.BodySmall" />
-
+                        android:layout_marginTop="16dp"
+                        android:text="Mood words rank the results. Runtime and year limits are strict: “under two hours” means less than 120 minutes." />
                 </LinearLayout>
 
-                <!-- Results -->
                 <LinearLayout
                     android:id="@+id/layout_results"
                     android:layout_width="match_parent"
@@ -158,150 +135,43 @@
 
                     <TextView
                         android:id="@+id/tv_summary"
+                        style="@style/TextAppearance.NeonNoir.BodySmall"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="@dimen/spacing_3"
-                        android:textColor="@color/primary"
-                        style="@style/TextAppearance.NeonNoir.LabelMedium"
-                        tools:text="4 matches · runtime &lt; 120 min · ranked by mood" />
+                        android:layout_marginBottom="12dp" />
 
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/rv_results"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:nestedScrollingEnabled="false"
-                        tools:itemCount="3"
-                        tools:listitem="@layout/item_discovery_result" />
-
+                        android:overScrollMode="never" />
                 </LinearLayout>
 
-                <!-- Empty -->
-                <LinearLayout
-                    android:id="@+id/layout_empty"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_horizontal"
-                    android:orientation="vertical"
-                    android:paddingTop="@dimen/spacing_8"
-                    android:visibility="gone">
+                <include
+                    android:id="@+id/layout_state"
+                    layout="@layout/view_state"
+                    android:visibility="gone" />
 
-                    <ImageView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_film"
-                        app:tint="@color/on_surface_variant" />
-
-                    <TextView
-                        android:id="@+id/tv_empty_title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/spacing_3"
-                        android:text="No catalog match"
-                        android:textColor="@color/on_surface"
-                        style="@style/TextAppearance.NeonNoir.HeadlineMedium" />
-
-                    <TextView
-                        android:id="@+id/tv_empty_body"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/spacing_2"
-                        android:gravity="center"
-                        android:textColor="@color/on_surface_variant"
-                        style="@style/TextAppearance.NeonNoir.BodySmall"
-                        tools:text="Nothing in the curated catalog fits that mood. Try words like wintry, mystery, neo-noir or melancholic." />
-
-                </LinearLayout>
-
-                <!-- Left out by hard filters -->
-                <LinearLayout
+                <include
                     android:id="@+id/layout_excluded"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_4"
-                    android:background="@drawable/bg_card"
-                    android:orientation="vertical"
-                    android:padding="@dimen/spacing_4"
-                    android:visibility="gone">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="LEFT OUT BY YOUR LIMITS"
-                        android:textColor="@color/primary"
-                        style="@style/TextAppearance.NeonNoir.LabelCaps" />
-
-                    <TextView
-                        android:id="@+id/tv_excluded"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/spacing_2"
-                        android:textColor="@color/on_surface_variant"
-                        style="@style/TextAppearance.NeonNoir.BodySmall"
-                        tools:text="The Hateful Eight · 2h 48m (not under 2h)" />
-
-                </LinearLayout>
-
-                <!-- Error -->
-                <LinearLayout
-                    android:id="@+id/layout_error"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_horizontal"
-                    android:orientation="vertical"
-                    android:paddingTop="@dimen/spacing_8"
-                    android:visibility="gone">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Couldn’t search the catalog"
-                        android:textColor="@color/on_surface"
-                        style="@style/TextAppearance.NeonNoir.HeadlineMedium" />
-
-                    <TextView
-                        android:id="@+id/tv_error"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/spacing_2"
-                        android:gravity="center"
-                        android:textColor="@color/on_surface_variant"
-                        style="@style/TextAppearance.NeonNoir.BodySmall"
-                        tools:text="The catalog snapshot could not be read." />
-
-                    <Button
-                        android:id="@+id/btn_retry"
-                        android:layout_width="wrap_content"
-                        android:layout_height="@dimen/button_height_compact"
-                        android:layout_marginTop="@dimen/spacing_4"
-                        android:background="@drawable/bg_button_primary"
-                        android:paddingStart="@dimen/spacing_6"
-                        android:paddingEnd="@dimen/spacing_6"
-                        android:text="Try again"
-                        android:textAppearance="@style/TextAppearance.NeonNoir.Button"
-                        android:textColor="@color/on_primary"
-                        app:backgroundTint="@null" />
-
-                </LinearLayout>
-
+                    layout="@layout/view_excluded"
+                    android:visibility="gone" />
             </LinearLayout>
-
         </androidx.core.widget.NestedScrollView>
 
-        <!-- Loading skeleton -->
         <LinearLayout
             android:id="@+id/pb_loading"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:orientation="vertical"
             android:background="@color/surface"
-            android:paddingTop="@dimen/spacing_4"
+            android:orientation="vertical"
+            android:paddingEnd="20dp"
+            android:paddingStart="8dp"
+            android:paddingTop="16dp"
             android:visibility="gone">
 
-            <include layout="@layout/view_skeleton_poster_row" />
-
+            <include layout="@layout/view_skeleton_list" />
         </LinearLayout>
-
     </FrameLayout>
-
 </LinearLayout>

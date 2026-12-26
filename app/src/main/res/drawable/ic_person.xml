@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Lucide "user" (ISC) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
     <path
-        android:fillColor="@color/on_surface_variant"
-        android:pathData="M12,4c-4 0-8,3-8,8s4,8 8,8 8-4 8-8-4-8-8-8zm0,14c-3.31,0-6-2.69-6-6h2c0,2.21 1.79,4 4,4s4-1.79 4-4h2c0,3.31-2.69,6-6,6z" />
+        android:pathData="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="@color/on_surface" android:strokeWidth="1.75"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path
+        android:pathData="M8.0,7.0a4.0,4.0 0 1,0 8.0,0a4.0,4.0 0 1,0 -8.0,0"
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="@color/on_surface" android:strokeWidth="1.75"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
 </vector>

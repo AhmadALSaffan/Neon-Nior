@@ -1,14 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home (v6) — mood-first: billboard, mood chips driving a live shelf, the user's own rows,
-     strict "under 2 hours", a numbered Top 10 and genres. Pull to refresh; long-press any poster. -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/surface"
-    tools:context=".presentation.home.HomeFragment">
+    android:background="@color/surface">
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/swipe_refresh"
@@ -17,320 +13,380 @@
 
         <androidx.core.widget.NestedScrollView
             android:id="@+id/nested_scroll"
+            android:defaultFocusHighlightEnabled="false"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingBottom="@dimen/bottom_nav_height">
+            android:overScrollMode="never">
 
-            <!-- blocksDescendants: shelves loading data must not steal focus and scroll the page -->
-            <LinearLayout
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:descendantFocusability="blocksDescendants"
-                android:orientation="vertical">
+                android:layout_height="wrap_content">
 
-                <!-- ── BILLBOARD ── -->
-                <FrameLayout
+                <!-- The featured film's light falls on the top of the page -->
+                <com.neonnoir.presentation.common.ambient.AmbientView
+                    android:id="@+id/ambient"
                     android:layout_width="match_parent"
-                    android:layout_height="@dimen/hero_height">
-
-                    <View
-                        android:id="@+id/pb_hero"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:background="@drawable/bg_skeleton" />
-
-                    <androidx.recyclerview.widget.RecyclerView
-                        android:id="@+id/rv_hero"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:clipToPadding="false"
-                        android:nestedScrollingEnabled="false" />
-
-                </FrameLayout>
+                    android:layout_height="640dp" />
 
                 <LinearLayout
-                    android:id="@+id/hero_indicator"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="2dp"
-                    android:gravity="center"
-                    android:orientation="horizontal" />
-
-                <!-- ── OFFLINE / ERROR CARD ── -->
-                <LinearLayout
-                    android:id="@+id/layout_error"
+                    android:id="@+id/content"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/screen_padding_horizontal"
-                    android:layout_marginTop="@dimen/spacing_4"
-                    android:layout_marginEnd="@dimen/screen_padding_horizontal"
-                    android:background="@drawable/bg_auth_field"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:padding="@dimen/spacing_4"
-                    android:visibility="gone">
+                    android:descendantFocusability="blocksDescendants"
+                    android:orientation="vertical"
+                    android:paddingTop="@dimen/toolbar_height">
+
+                    <FrameLayout
+                        android:id="@+id/hero_frame"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/hero_shelf_height"
+                        android:layout_marginTop="4dp">
+
+                        <View
+                            android:id="@+id/pb_hero"
+                            android:layout_width="@dimen/hero_poster_width"
+                            android:layout_height="@dimen/hero_poster_height"
+                            android:layout_gravity="center"
+                            android:background="@drawable/bg_skeleton" />
+
+                        <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/rv_hero"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:clipToPadding="false"
+                            android:nestedScrollingEnabled="false"
+                            android:overScrollMode="never" />
+                    </FrameLayout>
 
                     <LinearLayout
-                        android:layout_width="0dp"
+                        android:id="@+id/hero_info"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_horizontal"
+                        android:minHeight="118dp"
+                        android:orientation="vertical"
+                        android:paddingEnd="20dp"
+                        android:paddingStart="20dp"
+                        android:paddingTop="14dp">
 
                         <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Can't reach the movie service"
-                            style="@style/TextAppearance.NeonNoir.HeadlineSmall" />
-
-                        <TextView
-                            android:id="@+id/tv_error"
+                            android:id="@+id/tv_hero_title"
+                            style="@style/TextAppearance.NeonNoir.DisplayMedium"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="Mood shelves still work offline."
-                            android:textColor="@color/on_surface_variant"
-                            style="@style/TextAppearance.NeonNoir.BodySmall" />
+                            android:ellipsize="end"
+                            android:gravity="center"
+                            android:includeFontPadding="false"
+                            android:maxLines="2" />
 
+                        <TextView
+                            android:id="@+id/tv_hero_meta"
+                            style="@style/TextAppearance.NeonNoir.LabelMedium"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:gravity="center"
+                            android:textColor="@color/on_surface_variant" />
                     </LinearLayout>
 
-                    <TextView
-                        android:id="@+id/btn_retry"
-                        android:layout_width="wrap_content"
-                        android:layout_height="40dp"
-                        android:layout_marginStart="@dimen/spacing_3"
-                        android:background="@drawable/bg_button_primary"
-                        android:gravity="center"
-                        android:paddingStart="18dp"
-                        android:paddingEnd="18dp"
-                        android:text="Try again"
-                        android:textColor="@color/on_primary"
-                        style="@style/TextAppearance.NeonNoir.LabelMedium" />
-
-                </LinearLayout>
-
-                <!-- ── WHAT'S YOUR MOOD TONIGHT? ── -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingStart="@dimen/screen_padding_horizontal"
-                    android:paddingTop="@dimen/section_gap"
-                    android:paddingEnd="@dimen/screen_padding_horizontal">
-
-                    <View
-                        android:layout_width="4dp"
-                        android:layout_height="22dp"
-                        android:layout_marginEnd="12dp"
-                        android:background="@drawable/bg_accent_bar" />
-
-                    <TextView
-                        android:layout_width="0dp"
+                    <LinearLayout
+                        android:id="@+id/hero_actions"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="What's your mood tonight?"
-                        style="@style/TextAppearance.NeonNoir.HeadlineMedium" />
+                        android:layout_marginTop="16dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingEnd="20dp"
+                        android:paddingStart="20dp">
 
-                    <TextView
-                        android:id="@+id/btn_surprise"
+                        <Button
+                            android:id="@+id/btn_hero_watch_now"
+                            style="@style/Widget.NeonNoir.Button"
+                            android:layout_width="0dp"
+                            android:layout_height="@dimen/button_height"
+                            android:layout_weight="1"
+                            android:text="View film" />
+
+                        <ImageButton
+                            android:id="@+id/btn_hero_watchlist"
+                            style="@style/Widget.NeonNoir.Pressable"
+                            android:layout_width="56dp"
+                            android:layout_height="56dp"
+                            android:layout_marginStart="12dp"
+                            android:background="@drawable/bg_button_glass"
+                            android:contentDescription="Add to watchlist"
+                            android:src="@drawable/ic_bookmark_outline"
+                            app:tint="@color/on_surface" />
+                    </LinearLayout>
+
+                    <com.neonnoir.presentation.common.views.PagerDots
+                        android:id="@+id/hero_indicator"
                         android:layout_width="wrap_content"
-                        android:layout_height="36dp"
-                        android:background="@drawable/bg_search_bar"
-                        android:gravity="center"
-                        android:paddingStart="14dp"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginTop="20dp"
+                        android:importantForAccessibility="no" />
+
+                    <LinearLayout
+                        android:id="@+id/layout_error"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_margin="20dp"
+                        android:background="@drawable/bg_card"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="16dp"
+                        android:visibility="gone">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/TextAppearance.NeonNoir.HeadlineSmall"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Can't reach the movie service" />
+
+                            <TextView
+                                android:id="@+id/tv_error"
+                                style="@style/TextAppearance.NeonNoir.BodySmall"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/btn_retry"
+                            style="@style/Widget.NeonNoir.Button.Glass"
+                            android:layout_width="wrap_content"
+                            android:layout_height="44dp"
+                            android:layout_marginStart="12dp"
+                            android:text="Try again"
+                            android:textSize="15sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingEnd="20dp"
+                        android:paddingStart="20dp"
+                        android:paddingTop="@dimen/section_gap">
+
+                        <TextView
+                            style="@style/TextAppearance.NeonNoir.HeadlineMedium"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="What's your mood tonight?" />
+
+                        <LinearLayout
+                            android:id="@+id/btn_surprise"
+                            style="@style/Widget.NeonNoir.Pressable"
+                            android:layout_width="wrap_content"
+                            android:layout_height="44dp"
+                            android:background="@drawable/bg_pill"
+                            android:contentDescription="Surprise me with a film"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingEnd="16dp"
+                            android:paddingStart="14dp">
+
+                            <ImageView
+                                android:id="@+id/iv_dice"
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_dice"
+                                app:tint="@color/on_surface" />
+
+                            <TextView
+                                style="@style/TextAppearance.NeonNoir.LabelMedium"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:text="Surprise me" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <HorizontalScrollView
+                        android:id="@+id/scroll_moods"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:clipToPadding="false"
+                        android:overScrollMode="never"
+                        android:paddingEnd="20dp"
+                        android:paddingStart="20dp"
+                        android:scrollbars="none">
+
+                        <com.google.android.material.chip.ChipGroup
+                            android:id="@+id/chip_moods"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            app:chipSpacingHorizontal="8dp"
+                            app:selectionRequired="true"
+                            app:singleLine="true"
+                            app:singleSelection="true" />
+                    </HorizontalScrollView>
+
+                    <include
+                        android:id="@+id/header_mood"
+                        layout="@layout/view_section_header" />
+
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp">
+
+                        <include
+                            android:id="@+id/pb_mood"
+                            layout="@layout/view_skeleton_poster_row" />
+                    </FrameLayout>
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rv_mood"
+                        style="@style/Widget.NeonNoir.Shelf"
+                        android:layout_marginTop="0dp" />
+
+                    <LinearLayout
+                        android:id="@+id/section_watchlist"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <include
+                            android:id="@+id/header_watchlist"
+                            layout="@layout/view_section_header" />
+
+                        <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/rv_watchlist"
+                            style="@style/Widget.NeonNoir.Shelf" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/section_history"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <include
+                            android:id="@+id/header_history"
+                            layout="@layout/view_section_header" />
+
+                        <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/rv_history"
+                            style="@style/Widget.NeonNoir.Shelf" />
+                    </LinearLayout>
+
+                    <include
+                        android:id="@+id/header_short"
+                        layout="@layout/view_section_header" />
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rv_short"
+                        style="@style/Widget.NeonNoir.Shelf" />
+
+                    <include
+                        android:id="@+id/header_top"
+                        layout="@layout/view_section_header" />
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rv_top"
+                        style="@style/Widget.NeonNoir.Shelf"
+                        android:paddingStart="14dp" />
+
+                    <include
+                        android:id="@+id/header_genres"
+                        layout="@layout/view_section_header" />
+
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp">
+
+                        <include
+                            android:id="@+id/pb_genres"
+                            layout="@layout/view_skeleton_genre_grid" />
+                    </FrameLayout>
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rv_genres"
+                        style="@style/Widget.NeonNoir.Shelf"
+                        android:layout_marginTop="0dp"
                         android:paddingEnd="14dp"
-                        android:text="Surprise me"
-                        android:textColor="@color/on_surface"
-                        style="@style/TextAppearance.NeonNoir.LabelMedium" />
+                        android:paddingStart="14dp" />
 
+                    <Space
+                        android:layout_width="match_parent"
+                        android:layout_height="24dp" />
                 </LinearLayout>
-
-                <HorizontalScrollView
-                    android:id="@+id/scroll_moods"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_3"
-                    android:clipToPadding="false"
-                    android:paddingStart="@dimen/screen_padding_horizontal"
-                    android:paddingEnd="@dimen/screen_padding_horizontal"
-                    android:scrollbars="none">
-
-                    <com.google.android.material.chip.ChipGroup
-                        android:id="@+id/chip_moods"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        app:chipSpacingHorizontal="8dp"
-                        app:selectionRequired="true"
-                        app:singleLine="true"
-                        app:singleSelection="true" />
-
-                </HorizontalScrollView>
-
-                <!-- ── SHELF FOR THE SELECTED MOOD ── -->
-                <include
-                    android:id="@+id/header_mood"
-                    layout="@layout/view_section_header" />
-
-                <LinearLayout
-                    android:id="@+id/pb_mood"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/row_gap"
-                    android:orientation="vertical">
-
-                    <include layout="@layout/view_skeleton_poster_row" />
-
-                </LinearLayout>
-
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/rv_mood"
-                    style="@style/Widget.NeonNoir.Shelf" />
-
-                <!-- ── YOUR WATCHLIST (hidden when empty) ── -->
-                <LinearLayout
-                    android:id="@+id/section_watchlist"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:visibility="gone">
-
-                    <include
-                        android:id="@+id/header_watchlist"
-                        layout="@layout/view_section_header" />
-
-                    <androidx.recyclerview.widget.RecyclerView
-                        android:id="@+id/rv_watchlist"
-                        style="@style/Widget.NeonNoir.Shelf" />
-
-                </LinearLayout>
-
-                <!-- ── RECENTLY VIEWED (hidden when empty) ── -->
-                <LinearLayout
-                    android:id="@+id/section_history"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:visibility="gone">
-
-                    <include
-                        android:id="@+id/header_history"
-                        layout="@layout/view_section_header" />
-
-                    <androidx.recyclerview.widget.RecyclerView
-                        android:id="@+id/rv_history"
-                        style="@style/Widget.NeonNoir.Shelf" />
-
-                </LinearLayout>
-
-                <!-- ── UNDER 2 HOURS TONIGHT ── -->
-                <include
-                    android:id="@+id/header_short"
-                    layout="@layout/view_section_header" />
-
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/rv_short"
-                    style="@style/Widget.NeonNoir.Shelf" />
-
-                <!-- ── TOP 10 ── -->
-                <include
-                    android:id="@+id/header_top"
-                    layout="@layout/view_section_header" />
-
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/rv_top"
-                    style="@style/Widget.NeonNoir.Shelf"
-                    android:paddingStart="8dp" />
-
-                <!-- ── BROWSE BY GENRE ── -->
-                <include
-                    android:id="@+id/header_genres"
-                    layout="@layout/view_section_header" />
-
-                <LinearLayout
-                    android:id="@+id/pb_genres"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/row_gap"
-                    android:orientation="vertical">
-
-                    <include layout="@layout/view_skeleton_genre_grid" />
-
-                </LinearLayout>
-
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/rv_genres"
-                    style="@style/Widget.NeonNoir.Shelf"
-                    android:paddingStart="@dimen/spacing_2"
-                    android:paddingEnd="@dimen/spacing_2"
-                    tools:listitem="@layout/item_genre_tile" />
-
-                <Space
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/section_gap" />
-
-            </LinearLayout>
-
+            </FrameLayout>
         </androidx.core.widget.NestedScrollView>
-
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
-    <!-- ═══ FLOATING TOOLBAR — overlays the billboard; a solid backdrop fades in on scroll ═══ -->
-    <View
-        android:id="@+id/toolbar_backdrop"
+    <FrameLayout
+        android:id="@+id/toolbar"
+        android:background="@color/toolbar_backing"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:layout_gravity="top"
-        android:alpha="0"
-        android:background="@color/surface" />
+        android:layout_height="wrap_content"
+        android:layout_gravity="top">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:layout_gravity="top"
-        android:background="@drawable/bg_topbar_scrim"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/toolbar_height"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingEnd="12dp"
+            android:paddingStart="20dp">
 
-        <ImageView
-            android:layout_width="22dp"
-            android:layout_height="22dp"
-            android:contentDescription="@null"
-            android:src="@drawable/ic_app_logo" />
+            <ImageView
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_app_logo" />
 
-        <TextView
-            android:id="@+id/tv_brand"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="Neon Noir"
-            android:textColor="@color/on_surface"
-            style="@style/TextAppearance.NeonNoir.HeadlineSmall" />
+            <TextView
+                android:id="@+id/tv_brand"
+                style="@style/TextAppearance.NeonNoir.HeadlineSmall"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1" />
 
-        <ImageButton
-            android:id="@+id/btn_toolbar_search"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Search"
-            android:src="@drawable/ic_search"
-            app:tint="@color/on_surface" />
+            <ImageButton
+                android:id="@+id/btn_toolbar_search"
+                style="@style/Widget.NeonNoir.IconButton"
+                android:background="@drawable/bg_button_quiet"
+                android:contentDescription="Search"
+                android:src="@drawable/ic_search" />
 
-        <ImageView
-            android:id="@+id/iv_avatar"
-            android:layout_width="@dimen/avatar_sm"
-            android:layout_height="@dimen/avatar_sm"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/shape_circle"
-            android:contentDescription="Profile"
-            android:scaleType="centerCrop" />
+            <FrameLayout
+                android:id="@+id/btn_avatar"
+                style="@style/Widget.NeonNoir.Pressable"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:contentDescription="Profile">
 
-    </LinearLayout>
-
+                <ImageView
+                    android:id="@+id/iv_avatar"
+                    android:layout_width="@dimen/avatar_sm"
+                    android:layout_height="@dimen/avatar_sm"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:scaleType="centerCrop" />
+            </FrameLayout>
+        </LinearLayout>
+    </FrameLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

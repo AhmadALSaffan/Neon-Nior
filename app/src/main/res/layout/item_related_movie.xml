@@ -1,62 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Related movie card (v6) — clean 2:3 poster, title below. 2-column grid in fragment_detail. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="@dimen/poster_card_width"
     android:layout_height="wrap_content"
+    android:layout_marginEnd="@dimen/card_gap"
+    android:clickable="true"
+    android:focusable="true"
     android:orientation="vertical"
-    android:clipChildren="false"
-    android:clipToPadding="false"
-    android:layout_marginEnd="@dimen/card_gap">
+    android:stateListAnimator="@animator/press">
 
     <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card_poster"
         style="@style/Widget.NeonNoir.PosterCard"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="@dimen/poster_card_height">
 
-        <androidx.constraintlayout.widget.ConstraintLayout
+        <ImageView
+            android:id="@+id/iv_poster"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-            <ImageView
-                android:id="@+id/iv_poster"
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:contentDescription="@null"
-                android:scaleType="centerCrop"
-                app:layout_constraintDimensionRatio="2:3"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                tools:src="@tools:sample/backgrounds/scenic" />
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop" />
     </com.google.android.material.card.MaterialCardView>
 
     <TextView
         android:id="@+id/tv_title"
+        style="@style/TextAppearance.NeonNoir.LabelMedium"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
-        android:maxLines="1"
         android:ellipsize="end"
-        style="@style/TextAppearance.NeonNoir.HeadlineSmall"
-        android:textSize="14sp"
-        android:textColor="@color/on_surface"
-        tools:text="Digital Pulse" />
+        android:maxLines="1" />
 
     <TextView
         android:id="@+id/tv_meta"
+        style="@style/TextAppearance.NeonNoir.LabelSmall"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="3dp"
-        android:maxLines="1"
+        android:layout_marginTop="2dp"
         android:ellipsize="end"
-        style="@style/TextAppearance.NeonNoir.LabelSmall"
-        android:textColor="@color/on_surface_variant"
-        tools:text="Sci-Fi • 2023" />
-
+        android:maxLines="1" />
 </LinearLayout>

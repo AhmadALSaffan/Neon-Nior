@@ -1,5 +1,11 @@
 package com.neonnoir.presentation.auth.otp
 
+import com.neonnoir.presentation.common.motion.pop
+import com.neonnoir.presentation.common.motion.shake
+import com.neonnoir.presentation.common.motion.riseIn
+import com.neonnoir.presentation.common.motion.prepareTransitions
+import com.neonnoir.presentation.common.motion.enterAsChild
+import com.neonnoir.presentation.common.fitSystemBars
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -15,7 +21,6 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
-import com.google.android.material.snackbar.Snackbar
 import com.neonnoir.R
 import com.neonnoir.databinding.FragmentOtpBinding
 import dagger.hilt.android.AndroidEntryPoint
@@ -28,6 +33,12 @@ class OtpFragment : Fragment(R.layout.fragment_otp) {
     private val binding get() = _binding!!
     private val viewModel: OtpViewModel by viewModels()
     private val args: OtpFragmentArgs by navArgs()
+
+    // Slides in over the screen it was opened from
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enterAsChild()
+    }
 
     // Inflates ViewBinding and returns the root view
     override fun onCreateView(
@@ -42,6 +53,8 @@ class OtpFragment : Fragment(R.layout.fragment_otp) {
     // Sets up UI and starts all observers
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        binding.rootAuth.fitSystemBars(top = true, bottom = true)
+        prepareTransitions(view)
         setupDescription()
         setupOtpBoxes()
         setupClickListeners()
@@ -53,9 +66,9 @@ class OtpFragment : Fragment(R.layout.fragment_otp) {
     // Builds the description text with the email shown in bold
     private fun setupDescription() {
         binding.tvDescription.text = buildSpannedString {
-            append("We've sent a 6-digit premiere code to ")
+            append("We sent a 6-digit code to ")
             bold { append(args.email) }
-            append(". Enter it below to unlock your screen.")
+            append(".")
         }
     }
 
@@ -68,6 +81,7 @@ class OtpFragment : Fragment(R.layout.fragment_otp) {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
                 override fun afterTextChanged(s: Editable?) {
+                    if (s?.length == 1) editText.pop(0.9f)
                     if (s?.length == 1 && index < boxes.lastIndex) {
                         // Auto-advance to next box
                         boxes[index + 1].requestFocus()
@@ -100,7 +114,7 @@ class OtpFragment : Fragment(R.layout.fragment_otp) {
         boxes[0].requestFocus()
     }
 
-    // Wires BACK, CONFIRM IDENTITY, RESEND NOW, CHANGE EMAIL
+    // Wires back, verify, resend and change email
     private fun setupClickListeners() {
         binding.btnBack.setOnClickListener {
             findNavController().popBackStack()
@@ -126,38 +140,36 @@ class OtpFragment : Fragment(R.layout.fragment_otp) {
 
                     // Email is being sent via SMTP
                     is OtpUiState.Sending -> {
-                        binding.progressBar.visibility = View.VISIBLE
                         binding.btnConfirm.isEnabled = false
-                        binding.btnConfirm.text = "Sending code..."
+                        binding.btnConfirm.text = "Sending code…"
                     }
 
                     // Email sent, waiting for user to enter digits
                     is OtpUiState.Idle -> {
-                        binding.progressBar.visibility = View.GONE
                         binding.btnConfirm.isEnabled = true
-                        binding.btnConfirm.text = "CONFIRM IDENTITY"
+                        binding.btnConfirm.text = "Verify"
                     }
 
                     // OTP digits submitted, verifying
                     is OtpUiState.Loading -> {
-                        binding.progressBar.visibility = View.VISIBLE
                         binding.btnConfirm.isEnabled = false
-                        binding.btnConfirm.text = "Verifying..."
+                        binding.btnConfirm.text = "Checking…"
+                        binding.tvError.visibility = View.GONE
                     }
 
                     // OTP correct — navigate to main app
                     is OtpUiState.Success -> {
-                        binding.progressBar.visibility = View.GONE
                         switchToMainGraph()
                     }
 
                     // Any error (wrong code, send failure) — show snackbar and reset
                     is OtpUiState.Error -> {
-                        binding.progressBar.visibility = View.GONE
                         binding.btnConfirm.isEnabled = true
-                        binding.btnConfirm.text = "CONFIRM IDENTITY"
+                        binding.btnConfirm.text = "Verify"
                         clearOtpBoxes()
-                        Snackbar.make(binding.root, state.message, Snackbar.LENGTH_LONG).show()
+                        binding.tvError.text = state.message
+                        binding.tvError.riseIn(distanceDp = 6)
+                        binding.cardOtp.shake()
                     }
                 }
             }
@@ -173,7 +185,7 @@ class OtpFragment : Fragment(R.layout.fragment_otp) {
         }
     }
 
-    // Enables or fades RESEND NOW based on countdown completion
+    // Enables or fades the resend action based on countdown completion
     private fun observeResendAvailability() {
         viewLifecycleOwner.lifecycleScope.launchWhenStarted {
             viewModel.canResend.collectLatest { canResend ->

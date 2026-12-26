@@ -1,5 +1,12 @@
 package com.neonnoir.presentation.profile
 
+import com.neonnoir.presentation.common.motion.shake
+import com.neonnoir.presentation.common.motion.pop
+import com.neonnoir.presentation.common.motion.riseIn
+import com.neonnoir.presentation.common.motion.prepareTransitions
+import com.neonnoir.presentation.common.motion.enterAsChild
+import com.neonnoir.presentation.common.fitSystemBars
+import androidx.core.view.isVisible
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -36,6 +43,13 @@ class TwoFactorFragment : Fragment(R.layout.fragment_two_factor) {
     private val binding get() = _binding!!
 
     private val viewModel: TwoFactorViewModel by viewModels()
+    private var wasOn = false
+
+    // Slides in over the screen it was opened from
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enterAsChild()
+    }
 
     // Inflates ViewBinding and returns the root view
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -46,6 +60,8 @@ class TwoFactorFragment : Fragment(R.layout.fragment_two_factor) {
     // Wires the buttons and renders each state
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        binding.rootTwoFactor.fitSystemBars(top = true, bottom = true)
+        prepareTransitions(view)
         binding.btnBack.setOnClickListener { findNavController().popBackStack() }
         binding.btnCancelSetup.setOnClickListener { viewModel.cancelSetup() }
         viewModel.ui.observe(viewLifecycleOwner) { render(it) }
@@ -56,6 +72,7 @@ class TwoFactorFragment : Fragment(R.layout.fragment_two_factor) {
         viewModel.error.observe(viewLifecycleOwner) { message ->
             binding.tvError.text = message
             binding.tvError.visibility = if (message == null) View.GONE else View.VISIBLE
+            if (message != null) binding.btnPrimary.shake()
         }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -70,10 +87,13 @@ class TwoFactorFragment : Fragment(R.layout.fragment_two_factor) {
 
     // Shows the status card and the right action for the current state
     private fun render(state: TwoFactorUi) {
-        binding.layoutSetup.visibility = if (state is TwoFactorUi.SettingUp) View.VISIBLE else View.GONE
-        binding.btnSecondary.visibility = View.GONE
+        val settingUp = state is TwoFactorUi.SettingUp
+        if (settingUp && !binding.layoutSetup.isVisible) binding.layoutSetup.riseIn() else binding.layoutSetup.isVisible = settingUp
+        binding.btnCancelSetup.isVisible = settingUp
         binding.btnPrimary.visibility = View.VISIBLE
         val on = state is TwoFactorUi.On
+        if (on && !wasOn) binding.ivStatus.pop(0.6f)
+        wasOn = on
         binding.ivStatus.setColorFilter(ContextCompat.getColor(requireContext(), if (on) R.color.success else R.color.on_surface_variant))
         when (state) {
             TwoFactorUi.Loading -> {

@@ -1,5 +1,6 @@
 package com.neonnoir.presentation.onboarding
 
+import androidx.compose.runtime.getValue
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -18,7 +19,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -60,9 +60,9 @@ private data class SceneMovie(
 )
 
 private val MOOD_RESULTS = listOf(
-    SceneMovie(R.drawable.onb_poster_thing, "The Thing", "1982 · 1h 49m · tt0084787", 109, "يطابق طلبك: غموض + شتوي. وسومه: غموض، شتوي، عزلة."),
-    SceneMovie(R.drawable.onb_poster_windriver, "Wind River", "2017 · 1h 47m · tt5362988", 107, "يطابق طلبك: غموض + شتوي. وسومه: غموض، شتوي، تحقيق."),
-    SceneMovie(R.drawable.onb_poster_orient, "Murder on the Orient Express", "2017 · 1h 54m · tt3402236", 114, "يطابق طلبك: غموض + شتوي. وسومه: غموض، شتوي، تحقيق.")
+    SceneMovie(R.drawable.onb_poster_thing, "The Thing", "1982 · 1h 49m", 109, "يطابق طلبك: غموض + شتوي. وسومه: غموض، شتوي، عزلة."),
+    SceneMovie(R.drawable.onb_poster_windriver, "Wind River", "2017 · 1h 47m", 107, "يطابق طلبك: غموض + شتوي. وسومه: غموض، شتوي، تحقيق."),
+    SceneMovie(R.drawable.onb_poster_orient, "Murder on the Orient Express", "2017 · 1h 54m", 114, "يطابق طلبك: غموض + شتوي. وسومه: غموض، شتوي، تحقيق.")
 )
 
 private val LIMIT_ROWS = listOf(
@@ -88,7 +88,7 @@ private fun Poster(@DrawableRes res: Int, width: Dp, height: Dp, corner: Dp = 10
     )
 }
 
-// Writes scene text in the app's Manrope face
+// Writes scene text in the app's reading face
 @Composable
 private fun SceneText(
     text: String,
@@ -96,32 +96,31 @@ private fun SceneText(
     weight: FontWeight = FontWeight.Medium,
     color: Color = Noir.OnSurface,
     modifier: Modifier = Modifier,
-    letterSpacing: Float = 0f,
-    maxLines: Int = 1
+    maxLines: Int = 1,
+    display: Boolean = false
 ) {
     Text(
         text = text,
         modifier = modifier,
         color = color,
-        fontFamily = Noir.Manrope,
+        fontFamily = if (display) Noir.Display else Noir.Sans,
         fontWeight = weight,
         fontSize = size.sp,
-        lineHeight = (size * 1.4f).sp,
-        letterSpacing = letterSpacing.sp,
+        lineHeight = (size * if (display) 0.95f else 1.35f).sp,
         maxLines = maxLines,
         overflow = TextOverflow.Ellipsis
     )
 }
 
-// Draws a card the way the app does: dark container, hairline edge, 12dp corners
+// Draws a card the way the app does: frosted glass with a hairline edge
 @Composable
 private fun AppCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Box(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(Noir.Container)
-            .border(1.dp, Noir.Stroke, RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(20.dp))
+            .background(Noir.Glass)
+            .border(1.dp, Noir.Stroke, RoundedCornerShape(20.dp))
     ) { content() }
 }
 
@@ -129,8 +128,8 @@ private fun AppCard(modifier: Modifier = Modifier, content: @Composable () -> Un
 @Composable
 private fun ScreenHeader(title: String, subtitle: String) {
     Column {
-        SceneText(title, 26, FontWeight.ExtraBold)
-        SceneText(subtitle, 13, FontWeight.Medium, Noir.OnSurfaceVariant)
+        SceneText(title, 34, FontWeight.ExtraBold, display = true)
+        SceneText(subtitle, 14, FontWeight.Normal, Noir.OnSurfaceVariant)
     }
 }
 
@@ -140,21 +139,23 @@ internal fun MoodScene(active: Boolean) {
     val t = rememberTimeline(active, durationMs = 6400)
     val typeStart = 350f
     val perChar = 52f
-    val typed = typedCount(MOOD_QUERY, t, typeStart, perChar)
-    val typingDone = t >= typeStart + MOOD_QUERY.length * perChar
-    val pressed = t >= 2900f
+    val typed = t.value { typedCount(MOOD_QUERY, it, typeStart, perChar) }
+    val typingDone = t.past(typeStart + MOOD_QUERY.length * perChar)
+    val caret = t.value { caretOn(it) }
+    val pressed = t.past(2900f)
+    val press = pop(pressed)
 
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader(stringResource(R.string.onboarding_scene_label), "Arabic or English · curated catalog")
+        ScreenHeader(stringResource(R.string.onboarding_scene_label), "Describe a feeling, in Arabic or English")
         Spacer(Modifier.height(14.dp))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(56.dp)
-                .clip(RoundedCornerShape(999.dp))
+                .height(60.dp)
+                .clip(RoundedCornerShape(16.dp))
                 .background(Noir.Container)
-                .border(1.dp, Noir.Stroke, RoundedCornerShape(999.dp))
-                .padding(start = 18.dp, end = 6.dp),
+                .border(1.5.dp, if (typingDone) Noir.Stroke else Noir.Primary, RoundedCornerShape(16.dp))
+                .padding(start = 18.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -164,39 +165,40 @@ internal fun MoodScene(active: Boolean) {
                         .padding(start = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SceneText(MOOD_QUERY.take(typed), 15, FontWeight.SemiBold, modifier = Modifier.weight(1f, fill = false))
+                    SceneText(MOOD_QUERY.take(typed), 16, FontWeight.Medium, modifier = Modifier.weight(1f, fill = false))
                     Box(
                         Modifier
                             .padding(horizontal = 2.dp)
                             .size(2.dp, 20.dp)
-                            .background(if (!typingDone || caretOn(t)) Noir.Primary else Color.Transparent)
+                            .background(if (!typingDone || caret) Noir.Primary else Color.Transparent)
                     )
                 }
             }
             Box(
                 modifier = Modifier
                     .size(44.dp)
-                    .clip(CircleShape)
+                    .graphicsLayer { val s = 1f + 0.12f * (press.value - 1f) + if (pressed) 0f else 0.12f; scaleX = s; scaleY = s }
+                    .clip(RoundedCornerShape(12.dp))
                     .background(if (pressed) Noir.Primary else Noir.ContainerHighest),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_search),
                     contentDescription = null,
-                    tint = if (pressed) Color.White else Noir.Primary,
+                    tint = if (pressed) Noir.OnPrimary else Noir.OnSurface,
                     modifier = Modifier.size(20.dp)
                 )
             }
         }
         Spacer(Modifier.height(14.dp))
         SceneText(
-            "6 of 49 curated titles · " + stringResource(R.string.onboarding_scene_summary), 13, FontWeight.SemiBold, Noir.Primary,
-            Modifier.rise(appear(t >= 3050f))
+            "6 of 49 curated titles · " + stringResource(R.string.onboarding_scene_summary), 14, FontWeight.Normal, Noir.OnSurfaceVariant,
+            Modifier.rise(appear(t.past(3050f)))
         )
         Spacer(Modifier.height(10.dp))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             MOOD_RESULTS.forEachIndexed { i, movie ->
-                ResultCard(rank = i + 1, movie = movie, modifier = Modifier.rise(appear(t >= 3150f + i * 260f)))
+                ResultCard(rank = i + 1, movie = movie, modifier = Modifier.rise(appear(t.past(3150f + i * 260f))))
             }
         }
     }
@@ -207,25 +209,25 @@ internal fun MoodScene(active: Boolean) {
 private fun ResultCard(rank: Int, movie: SceneMovie, modifier: Modifier) {
     AppCard(modifier) {
         Row(Modifier.padding(12.dp)) {
-            Poster(movie.poster, 62.dp, 93.dp, 8.dp)
+            Poster(movie.poster, 66.dp, 99.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    SceneText("#$rank", 12, FontWeight.ExtraBold, Noir.Primary)
+                    SceneText("$rank", 24, FontWeight.Bold, Noir.OnSurfaceVariant, display = true)
                     Spacer(Modifier.width(8.dp))
                     Box(
                         Modifier
                             .clip(RoundedCornerShape(6.dp))
-                            .background(Noir.ContainerHighest)
-                            .padding(horizontal = 8.dp, vertical = 2.dp)
-                    ) { SceneText("تطابق قوي", 11, FontWeight.Bold) }
+                            .background(Noir.PrimarySoft)
+                            .padding(horizontal = 9.dp, vertical = 2.dp)
+                    ) { SceneText("تطابق قوي", 12, FontWeight.Medium, Noir.Primary) }
                 }
                 Spacer(Modifier.height(4.dp))
-                SceneText(movie.title, 17, FontWeight.ExtraBold)
-                SceneText(movie.meta, 12, FontWeight.Medium, Noir.OnSurfaceVariant)
+                SceneText(movie.title, 17, FontWeight.SemiBold)
+                SceneText(movie.meta, 13, FontWeight.Medium, Noir.OnSurfaceVariant)
                 Spacer(Modifier.height(4.dp))
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    SceneText(movie.reason, 12, FontWeight.Medium, Noir.OnSurface, Modifier.fillMaxWidth())
+                    SceneText(movie.reason, 13, FontWeight.Normal, Noir.OnSurface, Modifier.fillMaxWidth())
                 }
             }
         }
@@ -236,26 +238,26 @@ private fun ResultCard(rank: Int, movie: SceneMovie, modifier: Modifier) {
 @Composable
 internal fun LimitsScene(active: Boolean) {
     val t = rememberTimeline(active, durationMs = 5400)
-    val chipOn = appear(t >= 900f)
-    val reorder = appear(t >= 2300f)
+    val chipOn by appear(t.past(900f))
+    val reorder by appear(t.past(2300f))
     val rowHeight = 84.dp
     val labelGap = 44.dp
     val kept = LIMIT_ROWS.indices.filter { LIMIT_ROWS[it].minutes < LIMIT_MINUTES }
     val cut = LIMIT_ROWS.indices.filter { LIMIT_ROWS[it].minutes >= LIMIT_MINUTES }
 
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader("Strong matches", "for the user story above")
+        ScreenHeader("Strong matches", "Wintry mysteries from the catalog")
         Spacer(Modifier.height(14.dp))
         Row(
             Modifier
                 .clip(RoundedCornerShape(999.dp))
-                .background(lerpColor(Noir.ContainerHighest, Noir.Primary, chipOn))
+                .background(lerpColor(Noir.ContainerHighest, Noir.OnSurface, chipOn))
                 .padding(horizontal = 16.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(painterResource(R.drawable.ic_tune), contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+            Icon(painterResource(R.drawable.ic_clock), contentDescription = null, tint = lerpColor(Noir.OnSurface, Noir.Surface, chipOn), modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(8.dp))
-            SceneText("runtime < 120 min", 14, FontWeight.Bold, Color.White)
+            SceneText("Under 2h", 15, FontWeight.SemiBold, lerpColor(Noir.OnSurface, Noir.Surface, chipOn))
         }
         Spacer(Modifier.height(16.dp))
         Box(
@@ -264,15 +266,14 @@ internal fun LimitsScene(active: Boolean) {
                 .height(rowHeight * LIMIT_ROWS.size + labelGap)
         ) {
             SceneText(
-                stringResource(R.string.onboarding_scene_left_out), 12, FontWeight.ExtraBold, Noir.Primary,
+                stringResource(R.string.onboarding_scene_left_out), 15, FontWeight.SemiBold, Noir.OnSurface,
                 Modifier
                     .offset(y = rowHeight * kept.size + 12.dp)
-                    .graphicsLayer { alpha = reorder.coerceIn(0f, 1f) },
-                letterSpacing = 1.6f
+                    .graphicsLayer { alpha = reorder.coerceIn(0f, 1f) }
             )
             LIMIT_ROWS.forEachIndexed { i, movie ->
                 val over = movie.minutes >= LIMIT_MINUTES
-                val dim = appear(t >= 1300f + i * 90f && over)
+                val dim by appear(t.past(1300f + i * 90f) && over)
                 val finalY = if (over) rowHeight * (kept.size + cut.indexOf(i)) + labelGap else rowHeight * kept.indexOf(i)
                 LimitRow(
                     movie = movie,
@@ -303,8 +304,8 @@ private fun LimitRow(movie: SceneMovie, barColor: Color, showLimit: Float, modif
         Poster(movie.poster, 48.dp, 72.dp, 8.dp)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.width(132.dp)) {
-            SceneText(movie.title, 15, FontWeight.ExtraBold)
-            SceneText(movie.meta, 12, FontWeight.Medium, Noir.OnSurfaceVariant)
+            SceneText(movie.title, 15, FontWeight.SemiBold)
+            SceneText(movie.meta, 13, FontWeight.Medium, Noir.OnSurfaceVariant)
         }
         BoxWithConstraints(
             Modifier
@@ -315,15 +316,15 @@ private fun LimitRow(movie: SceneMovie, barColor: Color, showLimit: Float, modif
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(10.dp)
-                    .clip(RoundedCornerShape(5.dp))
+                    .height(8.dp)
+                    .clip(RoundedCornerShape(4.dp))
                     .background(Noir.ContainerHighest)
             )
             Box(
                 Modifier
                     .width(maxWidth * (movie.minutes / SCALE_MINUTES))
-                    .height(10.dp)
-                    .clip(RoundedCornerShape(5.dp))
+                    .height(8.dp)
+                    .clip(RoundedCornerShape(4.dp))
                     .background(barColor)
             )
             Box(
@@ -338,125 +339,102 @@ private fun LimitRow(movie: SceneMovie, barColor: Color, showLimit: Float, modif
     }
 }
 
-// Page 3: the detail screen saves the film, then the library shows it in the watchlist
+// Page 3: the film page saves the film, then the library shows it in the watchlist
 @Composable
 internal fun LibraryScene(active: Boolean) {
     val t = rememberTimeline(active, durationMs = 5600)
-    val added = t >= 1500f
+    val added = t.past(1500f)
     val bounce = pop(added)
-    val toast = appear(t >= 1750f)
-    val toLibrary = appear(t >= 3100f)
-    val row = appear(t >= 3450f)
+    val toLibrary = appear(t.past(3100f))
+    val row = appear(t.past(3350f))
 
     Box(Modifier.fillMaxSize()) {
         Column(
             Modifier
                 .fillMaxSize()
-                .graphicsLayer { alpha = 1f - toLibrary.coerceIn(0f, 1f); translationX = -60f * toLibrary },
-            horizontalAlignment = Alignment.CenterHorizontally
+                .graphicsLayer { alpha = 1f - toLibrary.value.coerceIn(0f, 1f); translationX = -72f * toLibrary.value }
         ) {
-            Poster(R.drawable.onb_poster_windriver, 124.dp, 186.dp, 14.dp)
-            Spacer(Modifier.height(12.dp))
-            Row {
-                SceneText("CRIME", 12, FontWeight.ExtraBold, Noir.Primary, letterSpacing = 1.6f)
-                SceneText("  •  1H 47M  •  2017  •  R", 12, FontWeight.Bold, Noir.OnSurfaceVariant, letterSpacing = 1.6f)
-            }
+            Poster(R.drawable.onb_poster_windriver, 148.dp, 222.dp, 14.dp)
+            Spacer(Modifier.height(16.dp))
+            SceneText("Wind River", 46, FontWeight.ExtraBold, display = true)
             Spacer(Modifier.height(4.dp))
-            SceneText("WIND RIVER", 26, FontWeight.ExtraBold)
-            RatingText("7.7 /10 · IMDb", 14)
-            Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .height(46.dp)
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(Noir.Primary),
-                    contentAlignment = Alignment.Center
-                ) { SceneText("PLAY", 14, FontWeight.ExtraBold, Color.White, letterSpacing = 1.2f) }
-                Row(
-                    Modifier
-                        .weight(1f)
-                        .height(46.dp)
-                        .graphicsLayer { val s = 1f + 0.1f * (bounce - 1f).coerceAtLeast(0f) * 6f; scaleX = s; scaleY = s }
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(Noir.ContainerHigh),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        painter = painterResource(if (added) R.drawable.ic_bookmark else R.drawable.ic_bookmark_outline),
-                        contentDescription = null,
-                        tint = if (added) Noir.Primary else Noir.OnSurfaceVariant,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    SceneText(if (added) "ADDED" else "MY LIST", 13, FontWeight.ExtraBold, if (added) Noir.Primary else Noir.OnSurfaceVariant, letterSpacing = 1.2f)
-                }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                SceneText("2017  ·  1h 47m  ·  Crime", 15, FontWeight.SemiBold)
+                Spacer(Modifier.width(14.dp))
+                RatingText("7.7", 15)
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(16.dp))
             Row(
                 Modifier
-                    .rise(toast)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Noir.ContainerHighest)
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                    .fillMaxWidth()
+                    .height(54.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(if (added) Noir.GlassStrong else Noir.Primary),
+                horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = Noir.Success, modifier = Modifier.size(16.dp))
+                Icon(
+                    painter = painterResource(if (added) R.drawable.ic_bookmark else R.drawable.ic_bookmark_outline),
+                    contentDescription = null,
+                    tint = if (added) Noir.Primary else Noir.OnPrimary,
+                    modifier = Modifier
+                        .size(22.dp)
+                        .graphicsLayer { val s = if (added) 0.5f + 0.5f * bounce.value else 1f; scaleX = s; scaleY = s }
+                )
                 Spacer(Modifier.width(10.dp))
-                SceneText(stringResource(R.string.onboarding_scene_added), 14, FontWeight.SemiBold)
+                SceneText(if (added) "In your watchlist" else "Add to watchlist", 17, FontWeight.Bold, if (added) Noir.OnSurface else Noir.OnPrimary)
             }
         }
 
         Column(
             Modifier
                 .fillMaxSize()
-                .graphicsLayer { alpha = toLibrary.coerceIn(0f, 1f); translationX = 60f * (1f - toLibrary) }
+                .graphicsLayer { alpha = toLibrary.value.coerceIn(0f, 1f); translationX = 72f * (1f - toLibrary.value) }
         ) {
-            ScreenHeader("My Library", "Saved on this phone")
+            SceneText("Library", 34, FontWeight.ExtraBold, display = true)
             Spacer(Modifier.height(14.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("All" to false, "Watchlist" to true, "Downloads" to false).forEach { (label, on) ->
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Noir.Container)
+                    .padding(4.dp)
+            ) {
+                listOf("Watchlist · 1" to true, "Recently viewed" to false).forEach { (label, on) ->
                     Box(
                         Modifier
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(if (on) Noir.Primary else Noir.ContainerHighest)
-                            .padding(horizontal = 16.dp, vertical = 8.dp)
-                    ) { SceneText(label, 13, FontWeight.Bold, if (on) Color.White else Noir.OnSurfaceVariant) }
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(if (on) Noir.OnSurface else Color.Transparent),
+                        contentAlignment = Alignment.Center
+                    ) { SceneText(label, 15, FontWeight.SemiBold, if (on) Noir.Surface else Noir.OnSurfaceVariant) }
                 }
             }
-            Spacer(Modifier.height(18.dp))
-            SceneText(stringResource(R.string.onboarding_scene_watchlist), 12, FontWeight.ExtraBold, Noir.Primary, letterSpacing = 1.6f)
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(20.dp))
             AppCard(Modifier.rise(row)) {
                 Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Poster(R.drawable.onb_poster_windriver, 62.dp, 93.dp, 8.dp)
-                    Spacer(Modifier.width(12.dp))
+                    Poster(R.drawable.onb_poster_windriver, 64.dp, 96.dp)
+                    Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f)) {
-                        SceneText("Wind River", 17, FontWeight.ExtraBold)
-                        SceneText("2017 · Crime, Drama, Mystery", 12, FontWeight.Medium, Noir.OnSurfaceVariant)
-                        RatingText("7.7", 12)
+                        SceneText("Wind River", 17, FontWeight.SemiBold)
+                        SceneText("2017 · Crime · 1h 47m", 14, FontWeight.Normal, Noir.OnSurfaceVariant)
                     }
-                    Icon(
-                        painter = painterResource(R.drawable.ic_bookmark),
-                        contentDescription = null,
-                        tint = Noir.Primary,
-                        modifier = Modifier.size(22.dp)
-                    )
+                    RatingText("7.7", 15)
                 }
             }
         }
     }
 }
 
-// Shows a crimson star icon followed by a rating, instead of a text star glyph
+// Shows a star icon followed by a rating, instead of a text star glyph
 @Composable
 private fun RatingText(text: String, size: Int) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(painterResource(R.drawable.ic_star_small), contentDescription = null, tint = Noir.Primary, modifier = Modifier.size((size + 2).dp))
         Spacer(Modifier.width(4.dp))
-        SceneText(text, size, FontWeight.Bold, Noir.OnSurfaceVariant)
+        SceneText(text, size, FontWeight.SemiBold)
     }
 }
 

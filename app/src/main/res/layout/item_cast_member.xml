@@ -1,59 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Cast member (v6) — compact vertical card for a horizontal cast row -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="84dp"
     android:layout_height="wrap_content"
-    android:layout_marginEnd="@dimen/card_gap"
+    android:layout_marginEnd="8dp"
     android:gravity="center_horizontal"
     android:orientation="vertical">
 
-    <!-- Initials avatar with neon gradient ring -->
-    <FrameLayout
-        android:layout_width="64dp"
-        android:layout_height="64dp">
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@drawable/shape_avatar_ring" />
-
-        <TextView
-            android:id="@+id/tv_initials"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
-            android:layout_gravity="center"
-            android:background="@drawable/shape_circle_secondary"
-            android:gravity="center"
-            style="@style/TextAppearance.NeonNoir.HeadlineSmall"
-            android:textSize="18sp"
-            android:textColor="@color/on_surface"
-            tools:text="KR" />
-
-    </FrameLayout>
+    <TextView
+        android:id="@+id/tv_initials"
+        style="@style/TextAppearance.NeonNoir.HeadlineMedium"
+        android:layout_width="68dp"
+        android:layout_height="68dp"
+        android:background="@drawable/shape_circle"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:textSize="24sp" />
 
     <TextView
         android:id="@+id/tv_actor_name"
+        style="@style/TextAppearance.NeonNoir.LabelSmall"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
+        android:ellipsize="end"
         android:gravity="center"
         android:maxLines="2"
-        android:ellipsize="end"
-        style="@style/TextAppearance.NeonNoir.LabelMedium"
-        android:textColor="@color/on_surface"
-        tools:text="Keanu Reeves" />
-
-    <TextView
-        android:id="@+id/tv_character"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:maxLines="1"
-        android:ellipsize="end"
-        style="@style/TextAppearance.NeonNoir.LabelSmall"
-        android:textColor="@color/on_surface_variant"
-        tools:text="Kaelian" />
-
+        android:textColor="@color/on_surface" />
 </LinearLayout>

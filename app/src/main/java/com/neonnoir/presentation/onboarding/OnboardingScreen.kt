@@ -1,5 +1,18 @@
 package com.neonnoir.presentation.onboarding
 
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
@@ -35,7 +48,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
@@ -64,6 +76,8 @@ internal fun OnboardingScreen(
         modifier
             .fillMaxSize()
             .background(Noir.Surface)
+            .pageLight(pagerState)
+            .safeDrawingPadding()
     ) {
         TopBar(showSkip = !isLastPage, onSkip = { onEvent(OnboardingEvent.Skip) })
         HorizontalPager(
@@ -86,7 +100,7 @@ internal fun OnboardingScreen(
         ) { last ->
             if (last && uiState.replay) {
                 Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)) {
-                    PrimaryPill(stringResource(R.string.onboarding_done), { onEvent(OnboardingEvent.Done) }, Modifier.fillMaxWidth())
+                    PrimaryButton(stringResource(R.string.onboarding_done), { onEvent(OnboardingEvent.Done) }, Modifier.fillMaxWidth())
                 }
             } else if (last) {
                 StartActions(
@@ -102,6 +116,21 @@ internal fun OnboardingScreen(
         }
     }
 }
+
+// Lights the top of the page, blending from one page's colour to the next as the finger moves
+private fun Modifier.pageLight(pagerState: PagerState): Modifier = drawBehind {
+    val position = (pagerState.currentPage + pagerState.currentPageOffsetFraction).coerceIn(0f, PAGE_LIGHTS.lastIndex.toFloat())
+    val from = position.toInt()
+    val light = lerp(PAGE_LIGHTS[from], PAGE_LIGHTS[(from + 1).coerceAtMost(PAGE_LIGHTS.lastIndex)], position - from)
+    val center = Offset(size.width * 0.5f, size.height * 0.16f)
+    val radius = size.width * 1.15f
+    drawCircle(
+        Brush.radialGradient(0f to light.copy(alpha = 0.62f), 0.5f to light.copy(alpha = 0.24f), 1f to Color.Transparent, center = center, radius = radius),
+        radius, center
+    )
+}
+
+private val PAGE_LIGHTS = listOf(Color(0xFF2F6E86), Color(0xFFA8492A), Color(0xFF2C7A70))
 
 // Keeps the pager and the ViewModel's page in step in both directions
 @Composable
@@ -127,38 +156,37 @@ private fun OnboardingPage(titleRes: Int, bodyRes: Int, scene: @Composable () ->
             Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .clipToBounds()
+                .fadeBottom()
                 .padding(top = 8.dp)
         ) {
             scene()
-            Box(
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .height(48.dp)
-                    .background(Brush.verticalGradient(listOf(Color.Transparent, Noir.Surface)))
-            )
         }
         Spacer(Modifier.height(12.dp))
         Text(
             text = stringResource(titleRes),
             color = Noir.OnSurface,
-            fontFamily = Noir.Manrope,
+            fontFamily = Noir.Display,
             fontWeight = FontWeight.ExtraBold,
-            fontSize = 26.sp,
-            lineHeight = 32.sp
+            fontSize = 46.sp,
+            lineHeight = 42.sp
         )
         Spacer(Modifier.height(8.dp))
         Text(
             text = stringResource(bodyRes),
             color = Noir.OnSurfaceVariant,
-            fontFamily = Noir.Manrope,
-            fontWeight = FontWeight.Medium,
-            fontSize = 15.sp,
-            lineHeight = 22.sp
+            fontFamily = Noir.Sans,
+            fontSize = 17.sp,
+            lineHeight = 24.sp
         )
     }
 }
+
+// Fades the scene's lower edge into the page, whatever light is behind it
+private fun Modifier.fadeBottom(): Modifier = graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        drawRect(Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = size.height - 72.dp.toPx(), endY = size.height), blendMode = BlendMode.DstIn)
+    }
 
 // Shows the Neon Noir wordmark and, before the last page, a Skip button
 @Composable
@@ -172,21 +200,21 @@ private fun TopBar(showSkip: Boolean, onSkip: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Image(painterResource(R.drawable.ic_app_logo), contentDescription = null, modifier = Modifier.size(22.dp))
+            Image(painterResource(R.drawable.ic_app_logo), contentDescription = null, modifier = Modifier.size(30.dp))
             Spacer(Modifier.width(8.dp))
-            Text("Neon Noir", color = Noir.OnSurface, fontFamily = Noir.Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
+            Text("Neon Noir", color = Noir.OnSurface, fontFamily = Noir.Sans, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
         }
         AnimatedVisibility(visible = showSkip, enter = fadeIn(), exit = fadeOut()) {
             Text(
                 text = stringResource(R.string.onboarding_skip),
                 color = Noir.OnSurfaceVariant,
-                fontFamily = Noir.Manrope,
+                fontFamily = Noir.Sans,
                 fontWeight = FontWeight.Bold,
                 fontSize = 15.sp,
                 modifier = Modifier
                     .clip(RoundedCornerShape(999.dp))
                     .clickable(role = Role.Button, onClick = onSkip)
-                    .padding(horizontal = 14.dp, vertical = 10.dp)
+                    .padding(horizontal = 14.dp, vertical = 13.dp)
             )
         }
     }
@@ -203,21 +231,21 @@ private fun PagerActions(pageCount: Int, currentPage: Int, onNext: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         PageDots(pageCount, currentPage)
-        PrimaryPill(text = stringResource(R.string.onboarding_next) + "  →", onClick = onNext)
+        PrimaryButton(text = stringResource(R.string.onboarding_next) , onClick = onNext)
     }
 }
 
-// Draws one dot per page, the current one stretched into a crimson pill
+// Draws one dot per page, the current one stretched
 @Composable
 private fun PageDots(pageCount: Int, currentPage: Int) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         repeat(pageCount) { i ->
-            val width by animateDpAsState(if (i == currentPage) 24.dp else 8.dp, label = "dot")
+            val width by animateDpAsState(if (i == currentPage) 20.dp else 6.dp, label = "dot")
             Box(
                 Modifier
-                    .size(width, 8.dp)
+                    .size(width, 6.dp)
                     .clip(RoundedCornerShape(4.dp))
-                    .background(if (i == currentPage) Noir.Primary else Noir.ContainerHighest)
+                    .background(if (i == currentPage) Noir.OnSurface else Noir.GlassStrong)
             )
         }
     }
@@ -235,7 +263,7 @@ private fun StartActions(
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 4.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         GoogleButton(googleInFlight, onGoogle)
@@ -245,16 +273,15 @@ private fun StartActions(
     }
 }
 
-// Draws the main "Continue with Google" button: white pill, Google mark, spinner while signing in
+// Draws the main "Continue with Google" button: white button, Google mark, spinner while signing in
 @Composable
 private fun GoogleButton(inFlight: Boolean, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .height(54.dp)
-            .clip(RoundedCornerShape(999.dp))
-            .background(Color(0xFFF0EDF1))
-            .clickable(enabled = !inFlight, role = Role.Button, onClick = onClick),
+            .height(56.dp)
+            .pressable(enabled = !inFlight, onClick = onClick)
+            .background(Noir.OnSurface, RoundedCornerShape(16.dp)),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -266,50 +293,59 @@ private fun GoogleButton(inFlight: Boolean, onClick: () -> Unit) {
             Text(
                 stringResource(R.string.onboarding_continue_google),
                 color = Noir.Surface,
-                fontFamily = Noir.Manrope,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 16.sp
+                fontFamily = Noir.Sans,
+                fontWeight = FontWeight.Bold,
+                fontSize = 17.sp
             )
         }
     }
 }
 
-// Draws a full-width text action, quieter than the primary pill
+// Draws a full-width text action, quieter than the main button
 @Composable
 private fun QuietAction(text: String, color: Color, onClick: () -> Unit) {
     Text(
         text = text,
         color = color,
-        fontFamily = Noir.Manrope,
-        fontWeight = FontWeight.Bold,
-        fontSize = 15.sp,
+        fontFamily = Noir.Sans,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 16.sp,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(999.dp))
+            .clip(RoundedCornerShape(16.dp))
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(vertical = 9.dp),
+            .padding(vertical = 13.dp),
         textAlign = TextAlign.Center
     )
 }
 
-// Draws the crimson pill used for the main call to action
+// Draws the lit button used for the main call to action
 @Composable
-private fun PrimaryPill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier
-            .height(52.dp)
-            .clip(RoundedCornerShape(999.dp))
-            .background(Noir.Primary)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 26.dp),
+            .height(56.dp)
+            .pressable(onClick = onClick)
+            .background(Noir.Primary, RoundedCornerShape(16.dp))
+            .padding(horizontal = 32.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(text, color = Color.White, fontFamily = Noir.Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, letterSpacing = 0.6.sp)
+        Text(text, color = Noir.OnPrimary, fontFamily = Noir.Sans, fontWeight = FontWeight.Bold, fontSize = 17.sp)
     }
 }
 
+// Shrinks a touch under the finger, like every button in the app
+@Composable
+private fun Modifier.pressable(enabled: Boolean = true, onClick: () -> Unit): Modifier {
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val scale = animateFloatAsState(if (pressed) 0.965f else 1f, spring(dampingRatio = 0.8f, stiffness = 900f), label = "press")
+    return graphicsLayer { scaleX = scale.value; scaleY = scale.value }
+        .clickable(interactionSource = source, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
+}
+
 // Previews the first page with its animation at the end state
-@Preview(showBackground = true, backgroundColor = 0xFF0A0A0A, widthDp = 390, heightDp = 820)
+@Preview(showBackground = true, backgroundColor = 0xFF0A1013, widthDp = 390, heightDp = 820)
 @Composable
 private fun OnboardingPreview() {
     NoirTheme { OnboardingScreen(OnboardingUiState(currentPage = 0), onEvent = {}) }

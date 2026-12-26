@@ -124,6 +124,12 @@ class AccountRepository @Inject constructor(
         auth.currentUser!!.reauthenticate(GoogleAuthProvider.getCredential(idToken, null)).await()
     }
 
+    // Emails a link for choosing a new password
+    suspend fun sendPasswordReset(email: String): Result<Unit> = runAuth {
+        auth.sendPasswordResetEmail(email).await()
+        Unit
+    }
+
     // Deletes the user's reviews, 2FA secret and profile record, then the Firebase account itself (needs a recent sign-in)
     suspend fun deleteAccount(): Result<Unit> = runAuth {
         val user = auth.currentUser!!

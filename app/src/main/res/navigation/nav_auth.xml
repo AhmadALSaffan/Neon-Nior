@@ -49,6 +49,9 @@
         android:id="@+id/forgot_password_fragment"
         android:name="com.neonnoir.presentation.auth.forgot.ForgotPasswordFragment"
         android:label="Forgot Password">
+
+        <deepLink app:uri="neonnoir://auth/forgot-password" />
+
         <action
             android:id="@+id/action_forgot_to_signIn"
             app:destination="@id/sign_in_fragment"

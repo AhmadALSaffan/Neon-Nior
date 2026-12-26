@@ -1,187 +1,181 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Profile (v2) — your taste profile: who you are, what you saved and viewed, the moods and genres
-     you lean toward, your reviews, and settings (account, 2FA, replay intro, clear data, about, delete). -->
 <androidx.core.widget.NestedScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/nested_scroll"
+    android:defaultFocusHighlightEnabled="false"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/surface"
-    android:clipToPadding="false"
-    android:paddingBottom="@dimen/spacing_16"
-    tools:context=".presentation.profile.ProfileFragment">
+    android:clipToPadding="true"
+    android:overScrollMode="never">
 
     <LinearLayout
+        android:id="@+id/content"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:descendantFocusability="blocksDescendants"
         android:orientation="vertical"
-        android:paddingStart="@dimen/screen_padding_horizontal"
-        android:paddingEnd="@dimen/screen_padding_horizontal">
+        android:paddingTop="14dp">
 
         <TextView
-            android:layout_width="match_parent"
+            style="@style/TextAppearance.NeonNoir.HeadlineLarge"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:paddingTop="@dimen/spacing_4"
-            android:paddingBottom="@dimen/spacing_3"
-            android:text="Profile"
-            style="@style/TextAppearance.NeonNoir.DisplayMedium" />
+            android:layout_marginStart="20dp"
+            android:text="Profile" />
 
-        <!-- ─── Signed in ─── -->
         <LinearLayout
             android:id="@+id/layout_user"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:paddingTop="8dp">
+            android:layout_marginTop="20dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingEnd="12dp"
+            android:paddingStart="20dp"
+            android:visibility="gone">
 
             <ImageView
                 android:id="@+id/iv_avatar"
-                android:layout_width="96dp"
-                android:layout_height="96dp"
-                android:background="@drawable/shape_circle"
-                android:contentDescription="Your photo"
+                android:layout_width="76dp"
+                android:layout_height="76dp"
+                android:importantForAccessibility="no"
                 android:scaleType="centerCrop"
-                android:src="@drawable/ic_person" />
+                android:src="@drawable/avatar_empty" />
 
-            <TextView
-                android:id="@+id/tv_display_name"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                style="@style/TextAppearance.NeonNoir.HeadlineLarge"
-                tools:text="Ahmad" />
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/tv_email"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:textColor="@color/on_surface_variant"
-                style="@style/TextAppearance.NeonNoir.BodyMedium"
-                tools:text="ahmad@example.com" />
+                <TextView
+                    android:id="@+id/tv_display_name"
+                    style="@style/TextAppearance.NeonNoir.HeadlineMedium"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:maxLines="2" />
 
-            <TextView
-                android:id="@+id/tv_member_since"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:textColor="@color/secondary_fixed_dim"
-                style="@style/TextAppearance.NeonNoir.LabelSmall"
-                tools:text="Member since March 2026" />
+                <TextView
+                    android:id="@+id/tv_email"
+                    style="@style/TextAppearance.NeonNoir.BodySmall"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:ellipsize="end"
+                    android:maxLines="1" />
 
-            <TextView
+                <TextView
+                    android:id="@+id/tv_member_since"
+                    style="@style/TextAppearance.NeonNoir.LabelSmall"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <ImageButton
                 android:id="@+id/btn_edit_profile"
-                android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:layout_marginTop="14dp"
-                android:background="@drawable/bg_search_bar"
-                android:gravity="center"
-                android:paddingStart="20dp"
-                android:paddingEnd="20dp"
-                android:text="Edit profile"
-                style="@style/TextAppearance.NeonNoir.LabelMedium" />
-
+                style="@style/Widget.NeonNoir.IconButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_pill"
+                android:contentDescription="Edit profile"
+                android:src="@drawable/ic_edit" />
         </LinearLayout>
 
-        <!-- ─── Guest ─── -->
         <LinearLayout
             android:id="@+id/layout_guest"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_stat_card"
+            android:layout_marginEnd="20dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_card"
             android:orientation="vertical"
             android:padding="20dp"
             android:visibility="gone">
 
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Sign in to Neon Noir"
-                style="@style/TextAppearance.NeonNoir.HeadlineMedium" />
-
-            <TextView
+                style="@style/TextAppearance.NeonNoir.HeadlineMedium"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="Write reviews and keep your account safe with two-step verification. Your watchlist on this phone stays as it is."
-                android:textColor="@color/on_surface_variant"
-                style="@style/TextAppearance.NeonNoir.BodyMedium" />
+                android:text="Keep your films with you" />
+
+            <TextView
+                style="@style/TextAppearance.NeonNoir.BodyMedium"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Sign in to write reviews and protect your account." />
 
             <LinearLayout
                 android:id="@+id/btn_guest_google"
+                style="@style/Widget.NeonNoir.Pressable"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="18dp"
+                android:layout_height="@dimen/button_height"
+                android:layout_marginTop="20dp"
                 android:background="@drawable/bg_google_pill"
-                android:clickable="true"
-                android:focusable="true"
                 android:gravity="center"
                 android:orientation="horizontal">
 
                 <ImageView
                     android:layout_width="20dp"
                     android:layout_height="20dp"
-                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
                     android:src="@drawable/ic_google" />
 
                 <TextView
                     android:id="@+id/tv_guest_google"
+                    style="@style/TextAppearance.NeonNoir.Button"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
                     android:text="Continue with Google"
-                    android:textColor="@color/surface"
-                    style="@style/TextAppearance.NeonNoir.HeadlineSmall" />
-
+                    android:textColor="@color/surface" />
             </LinearLayout>
 
             <TextView
                 android:id="@+id/btn_guest_email"
+                style="@style/Widget.NeonNoir.Button.Quiet"
                 android:layout_width="match_parent"
-                android:layout_height="44dp"
+                android:layout_height="48dp"
                 android:layout_marginTop="6dp"
-                android:gravity="center"
-                android:text="Sign in with email"
-                style="@style/TextAppearance.NeonNoir.LabelMedium" />
-
+                android:text="Use email instead" />
         </LinearLayout>
 
-        <!-- ─── Stats ─── -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_5"
-            android:background="@drawable/bg_stat_card"
+            android:layout_marginTop="28dp"
+            android:baselineAligned="false"
+            android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingTop="14dp"
-            android:paddingBottom="14dp">
+            android:paddingEnd="20dp"
+            android:paddingStart="20dp">
 
             <LinearLayout
                 android:id="@+id/stat_saved"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:gravity="center"
                 android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/tv_saved_count"
+                    style="@style/TextAppearance.NeonNoir.DisplayMedium"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="0"
-                    style="@style/TextAppearance.NeonNoir.HeadlineMedium" />
+                    android:includeFontPadding="false"
+                    android:text="0" />
 
                 <TextView
+                    style="@style/TextAppearance.NeonNoir.LabelSmall"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="saved"
-                    android:textColor="@color/on_surface_variant"
-                    style="@style/TextAppearance.NeonNoir.LabelSmall" />
-
+                    android:layout_marginTop="2dp"
+                    android:text="saved" />
             </LinearLayout>
 
             <LinearLayout
@@ -189,23 +183,44 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:gravity="center"
                 android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/tv_viewed_count"
+                    style="@style/TextAppearance.NeonNoir.DisplayMedium"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="0"
-                    style="@style/TextAppearance.NeonNoir.HeadlineMedium" />
+                    android:includeFontPadding="false"
+                    android:text="0" />
 
                 <TextView
+                    style="@style/TextAppearance.NeonNoir.LabelSmall"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="viewed"
-                    android:textColor="@color/on_surface_variant"
-                    style="@style/TextAppearance.NeonNoir.LabelSmall" />
+                    android:layout_marginTop="2dp"
+                    android:text="viewed" />
+            </LinearLayout>
 
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tv_hours"
+                    style="@style/TextAppearance.NeonNoir.DisplayMedium"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:text="0" />
+
+                <TextView
+                    style="@style/TextAppearance.NeonNoir.LabelSmall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="to watch" />
             </LinearLayout>
 
             <LinearLayout
@@ -213,203 +228,194 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:gravity="center"
                 android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/tv_reviews_count"
+                    style="@style/TextAppearance.NeonNoir.DisplayMedium"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="0"
-                    style="@style/TextAppearance.NeonNoir.HeadlineMedium" />
+                    android:includeFontPadding="false"
+                    android:text="0" />
 
                 <TextView
+                    style="@style/TextAppearance.NeonNoir.LabelSmall"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="reviews"
-                    android:textColor="@color/on_surface_variant"
-                    style="@style/TextAppearance.NeonNoir.LabelSmall" />
-
+                    android:layout_marginTop="2dp"
+                    android:text="reviews" />
             </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/tv_hours"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="—"
-                    style="@style/TextAppearance.NeonNoir.HeadlineMedium" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="to watch"
-                    android:textColor="@color/on_surface_variant"
-                    style="@style/TextAppearance.NeonNoir.LabelSmall" />
-
-            </LinearLayout>
-
         </LinearLayout>
 
-        <!-- ─── Your taste ─── -->
         <TextView
+            style="@style/TextAppearance.NeonNoir.HeadlineMedium"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
             android:layout_marginTop="@dimen/section_gap"
-            android:text="Your taste"
-            style="@style/TextAppearance.NeonNoir.HeadlineMedium" />
+            android:text="Your taste" />
 
         <TextView
             android:id="@+id/tv_taste_sub"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:textColor="@color/on_surface_variant"
             style="@style/TextAppearance.NeonNoir.BodySmall"
-            tools:text="From 9 films you saved or opened" />
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="20dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="2dp" />
 
         <LinearLayout
             android:id="@+id/layout_taste"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_3"
-            android:background="@drawable/bg_stat_card"
+            android:layout_marginTop="10dp"
             android:orientation="vertical"
-            android:padding="16dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="MOODS YOU LEAN TOWARD"
-                style="@style/TextAppearance.NeonNoir.LabelCaps" />
+            android:paddingEnd="20dp"
+            android:paddingStart="20dp"
+            android:visibility="gone">
 
             <LinearLayout
                 android:id="@+id/ll_moods"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
                 android:orientation="vertical" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="FAVOURITE GENRES"
-                style="@style/TextAppearance.NeonNoir.LabelCaps" />
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/chip_genres"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                app:chipSpacingHorizontal="8dp" />
-
+                android:layout_marginTop="10dp"
+                app:chipSpacingHorizontal="8dp"
+                app:chipSpacingVertical="0dp" />
         </LinearLayout>
 
         <TextView
             android:id="@+id/tv_taste_empty"
+            style="@style/TextAppearance.NeonNoir.BodyMedium"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_3"
-            android:background="@drawable/bg_stat_card"
-            android:padding="16dp"
-            android:text="Save or open a few films and your taste shows up here: the moods and genres you keep coming back to."
-            android:textColor="@color/on_surface_variant"
-            android:visibility="gone"
-            style="@style/TextAppearance.NeonNoir.BodyMedium" />
+            android:layout_marginEnd="20dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card"
+            android:padding="18dp"
+            android:text="Save or open a few films and your moods will show up here." />
 
-        <!-- ─── My reviews ─── -->
         <LinearLayout
             android:id="@+id/section_reviews"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingEnd="20dp"
+            android:paddingStart="20dp"
+            android:visibility="gone">
 
             <TextView
                 android:id="@+id/tv_reviews_header"
+                style="@style/TextAppearance.NeonNoir.HeadlineMedium"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/section_gap"
-                android:text="My reviews"
-                style="@style/TextAppearance.NeonNoir.HeadlineMedium" />
+                android:text="My reviews" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rv_user_reviews"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_3"
-                android:nestedScrollingEnabled="false" />
+                android:layout_marginTop="14dp"
+                android:nestedScrollingEnabled="false"
+                android:overScrollMode="never" />
 
             <TextView
                 android:id="@+id/tv_empty_reviews"
+                style="@style/TextAppearance.NeonNoir.BodyMedium"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_3"
-                android:background="@drawable/bg_stat_card"
-                android:padding="16dp"
-                android:text="No reviews yet. Open any film and tap Reviews to write one."
-                android:textColor="@color/on_surface_variant"
-                android:visibility="gone"
-                style="@style/TextAppearance.NeonNoir.BodyMedium" />
-
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_card"
+                android:padding="18dp"
+                android:text="No reviews yet. Open a film and tell people what you thought." />
         </LinearLayout>
 
-        <!-- ─── Settings ─── -->
         <TextView
+            style="@style/TextAppearance.NeonNoir.HeadlineMedium"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
             android:layout_marginTop="@dimen/section_gap"
-            android:text="Settings"
-            style="@style/TextAppearance.NeonNoir.HeadlineMedium" />
+            android:text="Settings" />
 
-        <LinearLayout
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_3"
-            android:background="@drawable/bg_stat_card"
-            android:orientation="vertical"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp">
+            android:layout_marginEnd="20dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="14dp"
+            app:cardBackgroundColor="@color/surface_container_low"
+            app:cardCornerRadius="@dimen/radius_xl"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/stroke_card"
+            app:strokeWidth="1dp">
 
-            <include android:id="@+id/row_account" layout="@layout/item_settings_row" />
-            <include android:id="@+id/row_two_factor" layout="@layout/item_settings_row" />
-            <include android:id="@+id/row_onboarding" layout="@layout/item_settings_row" />
-            <include android:id="@+id/row_clear" layout="@layout/item_settings_row" />
-            <include android:id="@+id/row_about" layout="@layout/item_settings_row" />
-            <include android:id="@+id/row_sign_out" layout="@layout/item_settings_row" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="4dp"
+                android:paddingTop="4dp">
 
-        </LinearLayout>
+                <include
+                    android:id="@+id/row_account"
+                    layout="@layout/item_settings_row" />
 
-        <LinearLayout
+                <include
+                    android:id="@+id/row_two_factor"
+                    layout="@layout/item_settings_row" />
+
+                <include
+                    android:id="@+id/row_onboarding"
+                    layout="@layout/item_settings_row" />
+
+                <include
+                    android:id="@+id/row_clear"
+                    layout="@layout/item_settings_row" />
+
+                <include
+                    android:id="@+id/row_about"
+                    layout="@layout/item_settings_row" />
+
+                <include
+                    android:id="@+id/row_sign_out"
+                    layout="@layout/item_settings_row" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
             android:id="@+id/layout_danger"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_3"
-            android:background="@drawable/bg_stat_card"
-            android:orientation="vertical"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp">
+            android:layout_marginEnd="20dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="12dp"
+            android:visibility="gone"
+            app:cardBackgroundColor="@color/surface_container_low"
+            app:cardCornerRadius="@dimen/radius_xl"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/stroke_card"
+            app:strokeWidth="1dp">
 
-            <include android:id="@+id/row_delete" layout="@layout/item_settings_row" />
-
-        </LinearLayout>
+            <include
+                android:id="@+id/row_delete"
+                layout="@layout/item_settings_row" />
+        </com.google.android.material.card.MaterialCardView>
 
         <TextView
             android:id="@+id/tv_version"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_5"
-            android:gravity="center"
-            android:textColor="@color/secondary_fixed_dim"
             style="@style/TextAppearance.NeonNoir.LabelSmall"
-            tools:text="Neon Noir 1.0" />
-
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="12dp"
+            android:layout_marginTop="24dp" />
     </LinearLayout>
-
 </androidx.core.widget.NestedScrollView>

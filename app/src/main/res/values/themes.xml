@@ -1,64 +1,148 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.NeonNoir" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <!-- Background -->
+    <!-- Always dark: posters are the light source -->
+    <style name="Theme.NeonNoir" parent="Theme.MaterialComponents.NoActionBar">
         <item name="android:windowBackground">@color/surface</item>
-
-        <!-- Brand colors -->
         <item name="colorPrimary">@color/primary</item>
         <item name="colorPrimaryVariant">@color/primary_container</item>
-        <item name="colorSecondary">@color/secondary</item>
-
-        <!-- Text -->
+        <item name="colorOnPrimary">@color/on_primary</item>
+        <item name="colorSecondary">@color/primary</item>
+        <item name="colorOnSecondary">@color/on_primary</item>
+        <item name="colorSurface">@color/surface_container</item>
+        <item name="colorOnSurface">@color/on_surface</item>
+        <item name="android:colorBackground">@color/surface</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="android:colorControlHighlight">@color/ripple</item>
+        <item name="android:textColorHighlight">@color/ghost_border_focus</item>
         <item name="android:textColorPrimary">@color/on_surface</item>
         <item name="android:textColorSecondary">@color/on_surface_variant</item>
+        <item name="fontFamily">@font/sofia_regular</item>
+        <item name="android:fontFamily">@font/sofia_regular</item>
 
-        <!-- Status bar -->
         <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
 
-        <!-- Navigation bar -->
-        <item name="android:navigationBarColor">@color/surface_container_low</item>
-
-        <!-- No window title -->
-        <item name="windowNoTitle">true</item>
-
-        <!-- Edge to edge -->
-        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="bottomSheetDialogTheme">@style/Theme.NeonNoir.BottomSheet</item>
+        <item name="materialAlertDialogTheme">@style/NeonNoir.Dialog</item>
+        <item name="snackbarStyle">@style/NeonNoir.Snackbar</item>
+        <item name="snackbarTextViewStyle">@style/NeonNoir.Snackbar.Text</item>
+        <item name="snackbarButtonStyle">@style/NeonNoir.Snackbar.Action</item>
     </style>
 
-    <!-- Bottom sheet dialog theme with smooth slide-up entry and scale-dismiss exit.
-         Explicit parent= on every dotted name breaks AAPT2's implicit parent-chain lookup. -->
+    <!-- The sign switches on once while the app starts; nothing waits for it -->
+    <style name="Theme.NeonNoir.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/surface</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_sign</item>
+        <item name="windowSplashScreenAnimationDuration">620</item>
+        <item name="postSplashScreenTheme">@style/Theme.NeonNoir</item>
+    </style>
+
+    <!-- SHEETS -->
     <style name="Theme.NeonNoir.BottomSheet" parent="Theme.MaterialComponents.BottomSheetDialog">
         <item name="android:windowAnimationStyle">@style/NeonNoir.BottomSheetAnimation</item>
         <item name="bottomSheetStyle">@style/NeonNoir.BottomSheetWidget</item>
+        <item name="android:backgroundDimAmount">0.62</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="enableEdgeToEdge">true</item>
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorOnSurface">@color/on_surface</item>
+        <item name="android:textColorHighlight">@color/ghost_border_focus</item>
+        <item name="snackbarStyle">@style/NeonNoir.Snackbar</item>
+        <item name="snackbarTextViewStyle">@style/NeonNoir.Snackbar.Text</item>
+        <item name="snackbarButtonStyle">@style/NeonNoir.Snackbar.Action</item>
     </style>
 
-    <!-- Explicit parent="" prevents AAPT2 from searching for a non-existent ancestor -->
     <style name="NeonNoir.BottomSheetAnimation" parent="">
-        <item name="android:windowEnterAnimation">@anim/slide_in_up</item>
-        <item name="android:windowExitAnimation">@anim/slide_out_down</item>
+        <item name="android:windowEnterAnimation">@anim/sheet_in</item>
+        <item name="android:windowExitAnimation">@anim/sheet_out</item>
     </style>
 
-    <style name="NeonNoir.BottomSheetWidget" parent="Widget.MaterialComponents.BottomSheet">
-        <item name="android:background">@color/surface_container</item>
+    <style name="NeonNoir.BottomSheetWidget" parent="Widget.MaterialComponents.BottomSheet.Modal">
+        <item name="backgroundTint">@color/surface_container_low</item>
         <item name="shapeAppearanceOverlay">@style/NeonNoir.BottomSheetShape</item>
+        <item name="paddingBottomSystemWindowInsets">false</item>
+        <item name="shouldRemoveExpandedCorners">false</item>
     </style>
 
     <style name="NeonNoir.BottomSheetShape" parent="">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSizeTopLeft">24dp</item>
-        <item name="cornerSizeTopRight">24dp</item>
+        <item name="cornerSizeTopLeft">@dimen/radius_sheet</item>
+        <item name="cornerSizeTopRight">@dimen/radius_sheet</item>
         <item name="cornerSizeBottomLeft">0dp</item>
         <item name="cornerSizeBottomRight">0dp</item>
     </style>
 
-    <!-- Splash screen theme -->
-    <style name="Theme.NeonNoir.Splash" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/surface</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_app_logo</item>
-        <item name="postSplashScreenTheme">@style/Theme.NeonNoir</item>
+    <!-- DIALOGS -->
+    <style name="NeonNoir.Dialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="colorSurface">@color/surface_container</item>
+        <item name="colorOnSurface">@color/on_surface</item>
+        <item name="colorPrimary">@color/primary</item>
+        <item name="shapeAppearanceMediumComponent">@style/NeonNoir.DialogShape</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/NeonNoir.Dialog.Title</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/NeonNoir.Dialog.Body</item>
+        <item name="buttonBarPositiveButtonStyle">@style/NeonNoir.Dialog.Button</item>
+        <item name="buttonBarNegativeButtonStyle">@style/NeonNoir.Dialog.Button.Cancel</item>
+        <item name="android:windowAnimationStyle">@style/NeonNoir.DialogAnimation</item>
+    </style>
+    <style name="NeonNoir.DialogShape" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">24dp</item>
+    </style>
+    <style name="NeonNoir.Dialog.Title" parent="MaterialAlertDialog.MaterialComponents.Title.Text">
+        <item name="android:fontFamily">@font/sofia_cond_bold</item>
+        <item name="fontFamily">@font/sofia_cond_bold</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textAppearance">@style/TextAppearance.NeonNoir.HeadlineMedium</item>
+        <item name="android:textColor">@color/on_surface</item>
+    </style>
+    <style name="NeonNoir.Dialog.Body" parent="MaterialAlertDialog.MaterialComponents.Body.Text">
+        <item name="android:fontFamily">@font/sofia_regular</item>
+        <item name="fontFamily">@font/sofia_regular</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textAppearance">@style/TextAppearance.NeonNoir.BodyMedium</item>
+        <item name="android:textColor">@color/on_surface_variant</item>
+    </style>
+    <style name="NeonNoir.Dialog.Button" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:fontFamily">@font/sofia_bold</item>
+        <item name="fontFamily">@font/sofia_bold</item>
+        <item name="android:textAppearance">@style/TextAppearance.NeonNoir.Button</item>
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="NeonNoir.Dialog.Button.Cancel">
+        <item name="android:textColor">@color/on_surface_variant</item>
+    </style>
+    <style name="NeonNoir.DialogAnimation" parent="">
+        <item name="android:windowEnterAnimation">@anim/dialog_in</item>
+        <item name="android:windowExitAnimation">@anim/dialog_out</item>
     </style>
 
+    <!-- MESSAGES -->
+    <style name="NeonNoir.Snackbar" parent="Widget.MaterialComponents.Snackbar">
+        <item name="backgroundTint">@color/surface_container_highest</item>
+        <item name="backgroundOverlayColorAlpha">0</item>
+        <item name="shapeAppearanceOverlay">@style/NeonNoir.SnackbarShape</item>
+        <item name="android:layout_margin">16dp</item>
+        <item name="elevation">0dp</item>
+    </style>
+    <style name="NeonNoir.SnackbarShape" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/radius_lg</item>
+    </style>
+    <style name="NeonNoir.Snackbar.Text" parent="Widget.MaterialComponents.Snackbar.TextView">
+        <item name="android:textAppearance">@style/TextAppearance.NeonNoir.LabelMedium</item>
+        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:alpha">1</item>
+    </style>
+    <style name="NeonNoir.Snackbar.Action" parent="Widget.MaterialComponents.Button.TextButton.Snackbar">
+        <item name="android:textAppearance">@style/TextAppearance.NeonNoir.Button</item>
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
 </resources>

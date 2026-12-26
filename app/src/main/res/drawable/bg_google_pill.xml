@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "Continue with Google": the light pill used as the main sign-in action -->
-<ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#22000000">
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/ripple_on_primary">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#F0EDF1" />
-            <corners android:radius="999dp" />
+            <solid android:color="#F2F4F1" />
+            <corners android:radius="@dimen/radius_lg" />
         </shape>
     </item>
 </ripple>

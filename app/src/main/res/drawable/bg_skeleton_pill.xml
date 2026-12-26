@@ -1,12 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Pill-shaped skeleton block for text lines -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <gradient
-        android:angle="0"
-        android:startColor="@color/skeleton_base"
-        android:centerColor="@color/skeleton_highlight"
-        android:endColor="@color/skeleton_base"
-        android:type="linear" />
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/skeleton_highlight" />
     <corners android:radius="@dimen/radius_full" />
 </shape>

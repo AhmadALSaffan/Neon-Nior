@@ -20,7 +20,7 @@
     <string name="onboarding_scene_label">Discover by mood</string>
     <string name="onboarding_scene_summary">runtime &lt; 120 min · ranked by mood</string>
     <string name="onboarding_scene_strong">Strong matches</string>
-    <string name="onboarding_scene_left_out">LEFT OUT BY YOUR LIMITS</string>
+    <string name="onboarding_scene_left_out">Left out by your limits</string>
     <string name="onboarding_scene_added">Added to your watchlist</string>
-    <string name="onboarding_scene_watchlist">YOUR WATCHLIST</string>
+    <string name="onboarding_scene_watchlist">Your watchlist</string>
 </resources>

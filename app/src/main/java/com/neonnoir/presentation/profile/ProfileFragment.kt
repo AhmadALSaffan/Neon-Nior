@@ -1,16 +1,18 @@
 package com.neonnoir.presentation.profile
 
-import android.graphics.Color
+import com.neonnoir.presentation.common.motion.countTo
+import com.neonnoir.presentation.common.motion.prepareTransitions
+import com.neonnoir.presentation.common.motion.leaveForChild
+import com.neonnoir.presentation.common.motion.enterAsTab
+import com.neonnoir.presentation.common.fitSheet
+import com.neonnoir.presentation.common.fitSystemBars
+import com.neonnoir.databinding.ItemMoodBarBinding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.DecelerateInterpolator
-import android.widget.LinearLayout
-import android.widget.ProgressBar
-import android.widget.TextView
 import androidx.annotation.DrawableRes
-import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.core.os.bundleOf
@@ -22,7 +24,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavDeepLinkRequest
 import androidx.navigation.fragment.findNavController
-import androidx.navigation.navOptions
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.neonnoir.BuildConfig
@@ -62,6 +63,13 @@ class ProfileFragment : Fragment() {
     @Inject lateinit var googleSignIn: GoogleSignIn
 
     private lateinit var reviewAdapter: UserReviewAdapter
+    private var shownTaste: TasteProfile? = null
+
+    // Profile is a tab, so it fades through to its neighbours
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enterAsTab()
+    }
 
     // Inflates ViewBinding and returns the root view
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -69,17 +77,19 @@ class ProfileFragment : Fragment() {
         return binding.root
     }
 
-    // Sets up rows, lists and observers, then fades the page in
+    // Sets up rows, lists and observers
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        binding.nestedScroll.fitSystemBars(top = true)
+        binding.content.fitSystemBars(dock = true)
+        shownTaste = null
         setupRows()
         setupReviews()
         setupGuestCard()
         observe()
         binding.tvVersion.text = "Neon Noir ${BuildConfig.VERSION_NAME}"
         binding.nestedScroll.bindBottomNavScroll(requireActivity() as MainActivity)
-        binding.root.alpha = 0f
-        binding.root.animate().alpha(1f).setDuration(280).setInterpolator(DecelerateInterpolator()).start()
+        prepareTransitions(view)
     }
 
     // Reloads the user each time the page shows, so edits, sign-ins and 2FA changes appear
@@ -92,13 +102,13 @@ class ProfileFragment : Fragment() {
     // Fills every settings row with its icon, text and action
     private fun setupRows() {
         row(binding.rowAccount, R.drawable.ic_person, "Account", "Name, photo and password") {
-            findNavController().navigate(R.id.action_profile_to_edit)
+            open(R.id.action_profile_to_edit)
         }
         row(binding.rowTwoFactor, R.drawable.ic_shield, "Two-step verification", "A code from an authenticator app at sign-in") {
-            findNavController().navigate(R.id.action_profile_to_two_factor)
+            open(R.id.action_profile_to_two_factor)
         }
         row(binding.rowOnboarding, R.drawable.ic_replay, "Replay the tour", "See the intro pages again") {
-            findNavController().navigate(R.id.action_profile_to_onboarding, bundleOf("replay" to true))
+            open(R.id.action_profile_to_onboarding, bundleOf("replay" to true))
         }
         row(binding.rowClear, R.drawable.ic_history, "Clear history & searches", "Recently viewed films and recent searches") {
             confirm("Clear history?", "Recently viewed films and recent searches are removed from this phone. Your watchlist stays.", "Clear") {
@@ -112,6 +122,12 @@ class ProfileFragment : Fragment() {
         row(binding.rowDelete, R.drawable.ic_trash, "Delete account", "Removes your account, reviews and profile for good", danger = true) {
             confirmDeleteAccount()
         }
+    }
+
+    // Opens a deeper screen, sliding forward
+    private fun open(destination: Int, args: Bundle? = null) {
+        leaveForChild()
+        findNavController().navigate(destination, args)
     }
 
     // Binds one settings row
@@ -154,17 +170,8 @@ class ProfileFragment : Fragment() {
             }
         }
         binding.btnGuestEmail.setOnClickListener {
-            findNavController().navigate(
-                NavDeepLinkRequest.Builder.fromUri("neonnoir://auth/sign-in".toUri()).build(),
-                navOptions {
-                    anim {
-                        enter = R.anim.slide_in_right
-                        exit = R.anim.fade_out
-                        popEnter = R.anim.fade_in
-                        popExit = R.anim.slide_out_right
-                    }
-                }
-            )
+            leaveForChild()
+            findNavController().navigate(NavDeepLinkRequest.Builder.fromUri("neonnoir://auth/sign-in".toUri()).build())
         }
     }
 
@@ -176,11 +183,11 @@ class ProfileFragment : Fragment() {
             binding.tvGuestGoogle.text = if (busy) "Signing in…" else "Continue with Google"
         }
         viewModel.stats.observe(viewLifecycleOwner) { stats ->
-            binding.tvSavedCount.text = stats.saved.toString()
-            binding.tvViewedCount.text = stats.viewed.toString()
+            binding.tvSavedCount.countTo(stats.saved.toFloat()) { it.toInt().toString() }
+            binding.tvViewedCount.countTo(stats.viewed.toFloat()) { it.toInt().toString() }
             binding.tvHours.text = hours(stats.toWatchMinutes)
         }
-        viewModel.reviewCount.observe(viewLifecycleOwner) { binding.tvReviewsCount.text = it.toString() }
+        viewModel.reviewCount.observe(viewLifecycleOwner) { count -> binding.tvReviewsCount.countTo(count.toFloat()) { it.toInt().toString() } }
         viewModel.taste.observe(viewLifecycleOwner) { renderTaste(it) }
         viewModel.userReviews.observe(viewLifecycleOwner) { reviews ->
             reviewAdapter.submitList(reviews)
@@ -218,10 +225,10 @@ class ProfileFragment : Fragment() {
         binding.tvMemberSince.text = user.createdAt?.let {
             "Member since " + SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(Date(it))
         }.orEmpty()
-        binding.btnEditProfile.setOnClickListener { findNavController().navigate(R.id.action_profile_to_edit) }
+        binding.btnEditProfile.setOnClickListener { open(R.id.action_profile_to_edit) }
         binding.ivAvatar.loadCurrentUserAvatar()
         binding.rowTwoFactor.tvStatus.isVisible = true
-        binding.rowTwoFactor.tvStatus.text = if (user.twoFactorOn) "ON" else "OFF"
+        binding.rowTwoFactor.tvStatus.text = if (user.twoFactorOn) "On" else "Off"
         binding.rowTwoFactor.tvStatus.setTextColor(
             ContextCompat.getColor(requireContext(), if (user.twoFactorOn) R.color.success else R.color.on_surface_variant)
         )
@@ -229,12 +236,14 @@ class ProfileFragment : Fragment() {
 
     // Draws the mood bars and favourite-genre chips, or the empty hint
     private fun renderTaste(taste: TasteProfile) {
+        if (taste == shownTaste) return
+        shownTaste = taste
         binding.layoutTaste.isVisible = !taste.isEmpty && taste.moods.isNotEmpty()
         binding.tvTasteEmpty.isVisible = !binding.layoutTaste.isVisible
         binding.tvTasteSub.text = if (taste.isEmpty) "Builds from the films you save and open"
         else "From ${taste.basedOn} film${if (taste.basedOn == 1) "" else "s"} you saved or opened"
         binding.llMoods.removeAllViews()
-        taste.moods.forEach { mood -> binding.llMoods.addView(moodBar(mood.conceptId, mood.label, mood.fraction)) }
+        taste.moods.forEachIndexed { i, mood -> addMoodBar(i, mood.conceptId, mood.label, mood.fraction) }
         binding.chipGenres.removeAllViews()
         taste.genres.forEach { genre ->
             binding.chipGenres.addView(requireContext().noirChip(genre, null, checked = false) {}.apply { isClickable = false })
@@ -242,51 +251,22 @@ class ProfileFragment : Fragment() {
         binding.chipGenres.isVisible = taste.genres.isNotEmpty()
     }
 
-    // One mood row: icon, label, share and a thin progress bar
-    private fun moodBar(conceptId: String, label: String, fraction: Float): View {
-        val ctx = requireContext()
-        val dp = resources.displayMetrics.density
-        val row = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(0, (6 * dp).toInt(), 0, (6 * dp).toInt())
-        }
-        val name = TextView(ctx).apply {
-            text = label.replaceFirstChar { it.uppercase() }
-            setTextAppearance(R.style.TextAppearance_NeonNoir_BodyMedium)
-            setTextColor(ContextCompat.getColor(ctx, R.color.on_surface))
-            val icon = ContextCompat.getDrawable(ctx, MoodIcons.forMood(conceptId))?.mutate()?.apply {
-                setTint(ContextCompat.getColor(ctx, R.color.primary))
-                setBounds(0, 0, (16 * dp).toInt(), (16 * dp).toInt())
-            }
-            setCompoundDrawablesRelative(icon, null, null, null)
-            compoundDrawablePadding = (8 * dp).toInt()
-        }
-        val share = TextView(ctx).apply {
-            text = "${(fraction * 100).toInt()}%"
-            setTextAppearance(R.style.TextAppearance_NeonNoir_LabelSmall)
-            setTextColor(ContextCompat.getColor(ctx, R.color.on_surface_variant))
-        }
-        val header = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL
-            addView(name, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            addView(share)
-        }
-        val bar = ProgressBar(ctx, null, android.R.attr.progressBarStyleHorizontal).apply {
-            max = 100
-            progress = (fraction * 100).toInt().coerceAtLeast(4)
-            progressTintList = ContextCompat.getColorStateList(ctx, R.color.primary)
-            progressBackgroundTintList = ContextCompat.getColorStateList(ctx, R.color.surface_container_highest)
-        }
-        row.addView(header)
-        row.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (4 * dp).toInt()).apply {
-            topMargin = (6 * dp).toInt()
-        })
-        return row
+    // Adds one mood row: icon, label and a bar in that mood's light
+    private fun addMoodBar(index: Int, conceptId: String, label: String, fraction: Float) {
+        val row = ItemMoodBarBinding.inflate(layoutInflater, binding.llMoods, true)
+        val known = MoodIcons.colorOf(conceptId)
+        val light = ContextCompat.getColor(requireContext(), if (known == R.color.primary) MOOD_LIGHTS[index % MOOD_LIGHTS.size] else known)
+        row.ivMood.setImageResource(MoodIcons.forMood(conceptId))
+        row.ivMood.setColorFilter(light)
+        row.tvMood.text = label.replaceFirstChar { it.uppercase() }
+        row.meter.barColor = light
+        row.meter.contentDescription = "${(fraction * 100).toInt()}%"
+        row.meter.setFraction(fraction.coerceAtLeast(0.04f), delay = 120 + index * 70L)
     }
 
     // Formats watchlist runtime as "12h" or "45m"
     private fun hours(minutes: Int): String = when {
-        minutes <= 0 -> "—"
+        minutes <= 0 -> "–"
         minutes < 60 -> "${minutes}m"
         else -> "${(minutes + 30) / 60}h"
     }
@@ -297,7 +277,7 @@ class ProfileFragment : Fragment() {
         val sheet = SheetAboutBinding.inflate(layoutInflater)
         sheet.tvVersion.text = "Version ${BuildConfig.VERSION_NAME}"
         dialog.setContentView(sheet.root)
-        (sheet.root.parent as? View)?.setBackgroundColor(Color.TRANSPARENT)
+        dialog.fitSheet(sheet.root)
         dialog.show()
     }
 
@@ -319,7 +299,7 @@ class ProfileFragment : Fragment() {
 
     // Shows a simple two-button confirmation dialog
     private fun confirm(title: String, message: String, action: String, onConfirm: () -> Unit) {
-        AlertDialog.Builder(requireContext())
+        MaterialAlertDialogBuilder(requireContext())
             .setTitle(title)
             .setMessage(message)
             .setPositiveButton(action) { _, _ -> onConfirm() }
@@ -331,5 +311,9 @@ class ProfileFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    private companion object {
+        val MOOD_LIGHTS = listOf(R.color.mood_wintry, R.color.mood_slowburn, R.color.mood_neon, R.color.mood_dread, R.color.mood_mind)
     }
 }

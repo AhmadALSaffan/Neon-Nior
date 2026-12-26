@@ -1,102 +1,74 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Teal-and-orange, the grade films are finished in: petrol-ink surfaces, one lit neon orange.
+     Everything else on screen takes its colour from the poster being shown. -->
 <resources>
 
-    <!-- ═════════════════════════════════════════ -->
-    <!-- MONOCHROME NOIR (v4)                       -->
-    <!-- True blacks · paper-white type ·           -->
-    <!-- a single crimson punch. Color is used      -->
-    <!-- only to draw the eye, never to decorate.   -->
-    <!-- ═════════════════════════════════════════ -->
+    <!-- Surfaces: petrol ink, from the page up to the highest sheet -->
+    <color name="surface">#0A1013</color>
+    <color name="surface_container_lowest">#070C0E</color>
+    <color name="surface_container_low">#0F171B</color>
+    <color name="surface_container">#141E23</color>
+    <color name="surface_container_high">#1B272D</color>
+    <color name="surface_container_highest">#243239</color>
+    <color name="surface_bright">#30414A</color>
 
-    <!-- ═════════════════════════════════════════ -->
-    <!-- SURFACES (layered charcoal over true black) -->
-    <!-- ═════════════════════════════════════════ -->
-    <color name="surface">#0A0A0A</color>
-    <color name="surface_container_lowest">#0C0C0D</color>
-    <color name="surface_container_low">#121214</color>
-    <color name="surface_container">#18181A</color>
-    <color name="surface_container_high">#1F1F22</color>
-    <color name="surface_container_highest">#26262A</color>
-    <color name="surface_bright">#2F2F34</color>
+    <!-- Accent: lit neon. Used for the one main action, ratings and the current selection -->
+    <color name="primary">#FF6B3D</color>
+    <color name="primary_container">#D94E22</color>
+    <color name="on_primary">#1C0A03</color>
+    <color name="primary_soft">#24FF6B3D</color>
 
-    <!-- ═════════════════════════════════════════ -->
-    <!-- ACCENT — crimson is the only hue.           -->
-    <!-- secondary = bright neutral, tertiary = grey -->
-    <!-- so multi-accent layouts stay monochrome.    -->
-    <!-- ═════════════════════════════════════════ -->
-    <color name="primary">#D6263A</color>
-    <color name="primary_container">#B01528</color>
-    <color name="secondary">#ECECEF</color>
-    <color name="secondary_fixed">#F5F5F7</color>
-    <color name="secondary_fixed_dim">#6E6E73</color>
-    <color name="tertiary">#B6B6BC</color>
+    <!-- Quiet companions -->
+    <color name="secondary">#E9EFEF</color>
+    <color name="secondary_fixed">#F2F4F1</color>
+    <color name="secondary_fixed_dim">#7B8E94</color>
+    <color name="tertiary">#8CC7C4</color>
 
-    <!-- ═════════════════════════════════════════ -->
-    <!-- TEXT (paper white, never pure #FFFFFF body) -->
-    <!-- ═════════════════════════════════════════ -->
-    <color name="on_surface">#FAFAFA</color>
-    <color name="on_surface_variant">#9A9A9F</color>
-    <!-- Text/icons that sit on the crimson accent -->
-    <color name="on_primary">#FFFFFF</color>
+    <!-- Text -->
+    <color name="on_surface">#F2F4F1</color>
+    <color name="on_surface_variant">#9DADB2</color>
 
-    <!-- ═════════════════════════════════════════ -->
-    <!-- BORDERS (hairline only — no heavy dividers) -->
-    <!-- ═════════════════════════════════════════ -->
-    <color name="outline">#7C7C80</color>
-    <color name="outline_variant">#3A3A3E</color>
-    <!-- outline_variant @ ~15% -->
-    <color name="ghost_border">#263A3A3E</color>
-    <!-- crimson focus @ ~20% -->
-    <color name="ghost_border_focus">#33D6263A</color>
+    <!-- Lines -->
+    <color name="outline">#5D6F76</color>
+    <color name="outline_variant">#2C3B42</color>
+    <color name="ghost_border">#1FFFFFFF</color>
+    <color name="ghost_border_focus">#66FF6B3D</color>
+    <color name="stroke_card">#14FFFFFF</color>
 
-    <!-- ═════════════════════════════════════════ -->
-    <!-- SEMANTIC                                    -->
-    <!-- ═════════════════════════════════════════ -->
-    <color name="error">#FF6B6B</color>
-    <color name="warning">#E8C879</color>
-    <color name="success">#8FD9A0</color>
+    <!-- Glass: translucent white, so cards pick up the poster's light behind them -->
+    <color name="glass">#0FFFFFFF</color>
+    <color name="glass_strong">#1FFFFFFF</color>
+    <color name="glass_dark">#8C0A1013</color>
+    <color name="glass_nav_bg">#FF141E23</color>
+    <!-- Behind a page's top bar once content scrolls under it -->
+    <color name="toolbar_backing">#FF0A1013</color>
 
-    <!-- ════════════════════════════════════════ -->
-    <!-- BADGE BACKGROUNDS (tinted)               -->
-    <!-- ════════════════════════════════════════ -->
-    <!-- primary (crimson) @ 20% -->
-    <color name="badge_premiere_bg">#33D6263A</color>
-    <!-- neutral light @ 18% -->
-    <color name="badge_new_bg">#2EECECEF</color>
-    <!-- grey @ 20% -->
-    <color name="badge_accent_bg">#33B6B6BC</color>
-
-    <!-- ════════════════════════════════════════ -->
-    <!-- GLASS / OVERLAY                          -->
-    <!-- ════════════════════════════════════════ -->
-    <!-- Bottom nav glass (surface_container_low @ ~70%) -->
-    <color name="glass_nav_bg">#B3121214</color>
-    <color name="overlay_start">#00000000</color>
-    <color name="overlay_end">#EB0A0A0A</color>
+    <!-- Meaning -->
+    <color name="error">#FF8A80</color>
+    <color name="warning">#F0C46A</color>
+    <color name="success">#86D6A4</color>
 
     <color name="white">#FFFFFF</color>
+    <color name="transparent">#00000000</color>
+    <color name="overlay_start">#00000000</color>
+    <color name="overlay_end">#EB0A1013</color>
+    <color name="ripple">#1FFFFFFF</color>
+    <color name="ripple_on_primary">#26000000</color>
 
-    <!-- ═════════════════════════════════════════ -->
-    <!-- GLOW / LIGHTING — restrained crimson lift   -->
-    <!-- ═════════════════════════════════════════ -->
-    <color name="glow_primary">#4DD6263A</color>
-    <color name="glow_secondary">#33FFFFFF</color>
-    <color name="glow_tertiary">#33B6B6BC</color>
-    <!-- Hairline stroke for elevated cards (on_surface @ ~8%) -->
-    <color name="stroke_card">#14FAFAFA</color>
-    <!-- Crimson spotlight poured behind the hero -->
-    <color name="hero_spot">#1FD6263A</color>
+    <!-- Loading blocks -->
+    <color name="skeleton_base">#121B20</color>
+    <color name="skeleton_highlight">#1E2B31</color>
 
-    <!-- ═════════════════════════════════════════ -->
-    <!-- SKELETON / SHIMMER                          -->
-    <!-- ═════════════════════════════════════════ -->
-    <color name="skeleton_base">#161618</color>
-    <color name="skeleton_highlight">#242428</color>
+    <!-- The unlit "N" behind the lit one in the logo -->
+    <color name="logo_shadow">#29474D</color>
 
-    <!-- ═════════════════════════════════════════ -->
-    <!-- PREMIERE BADGE (crimson)                    -->
-    <!-- ═════════════════════════════════════════ -->
-    <color name="badge_premiere_start">#E23142</color>
-    <color name="badge_premiere_end">#B01528</color>
-
+    <!-- One light per mood -->
+    <color name="mood_wintry">#8FC7EA</color>
+    <color name="mood_neon">#F266AC</color>
+    <color name="mood_bittersweet">#F29391</color>
+    <color name="mood_mind">#AE98F2</color>
+    <color name="mood_slowburn">#F0B45A</color>
+    <color name="mood_dark">#A5CF84</color>
+    <color name="mood_dread">#72BFAA</color>
+    <color name="mood_epic">#E8CF72</color>
 </resources>

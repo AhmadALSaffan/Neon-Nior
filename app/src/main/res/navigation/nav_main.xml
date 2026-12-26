@@ -24,8 +24,6 @@
         <action
             android:id="@+id/action_onboarding_to_home"
             app:destination="@id/nav_home"
-            app:enterAnim="@anim/fade_in"
-            app:exitAnim="@anim/fade_out"
             app:popUpTo="@id/nav_onboarding"
             app:popUpToInclusive="true" />
 
@@ -42,25 +40,15 @@
 
         <action
             android:id="@+id/action_home_to_detail"
-            app:destination="@id/nav_detail"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/fade_out"
-            app:popEnterAnim="@anim/fade_in"
-            app:popExitAnim="@anim/slide_out_right" />
+            app:destination="@id/nav_detail" />
 
         <action
             android:id="@+id/action_home_to_discover"
-            app:destination="@id/nav_discover"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/fade_out"
-            app:popEnterAnim="@anim/fade_in"
-            app:popExitAnim="@anim/slide_out_right" />
+            app:destination="@id/nav_discover" />
 
         <action
             android:id="@+id/action_home_to_search"
-            app:destination="@id/nav_search"
-            app:enterAnim="@anim/fade_in"
-            app:exitAnim="@anim/fade_out" />
+            app:destination="@id/nav_search" />
 
     </fragment>
 
@@ -75,19 +63,11 @@
 
         <action
             android:id="@+id/action_search_to_detail"
-            app:destination="@id/nav_detail"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/fade_out"
-            app:popEnterAnim="@anim/fade_in"
-            app:popExitAnim="@anim/slide_out_right" />
+            app:destination="@id/nav_detail" />
 
         <action
             android:id="@+id/action_search_to_discover"
-            app:destination="@id/nav_discover"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/fade_out"
-            app:popEnterAnim="@anim/fade_in"
-            app:popExitAnim="@anim/slide_out_right" />
+            app:destination="@id/nav_discover" />
 
         <argument
             android:name="keyword"
@@ -118,11 +98,7 @@
 
         <action
             android:id="@+id/action_discover_to_detail"
-            app:destination="@id/nav_detail"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/fade_out"
-            app:popEnterAnim="@anim/fade_in"
-            app:popExitAnim="@anim/slide_out_right" />
+            app:destination="@id/nav_detail" />
 
     </fragment>
 
@@ -140,6 +116,12 @@
             android:name="imdbId"
             app:argType="string" />
 
+        <!-- Poster URL when known, so the card can open straight into its artwork -->
+        <argument
+            android:name="poster"
+            app:argType="string"
+            android:defaultValue="" />
+
         <!--
             Self-referencing action so clicking a related movie replaces
             the current detail screen instead of stacking infinitely.
@@ -148,21 +130,13 @@
         <action
             android:id="@+id/action_detail_self"
             app:destination="@id/nav_detail"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/fade_out"
-            app:popEnterAnim="@anim/fade_in"
-            app:popExitAnim="@anim/slide_out_right"
             app:popUpTo="@id/nav_detail"
             app:popUpToInclusive="true" />
 
         <!-- Navigate to Reviews screen (slides up like a modal) -->
         <action
             android:id="@+id/action_detail_to_reviews"
-            app:destination="@id/nav_reviews"
-            app:enterAnim="@anim/slide_in_up"
-            app:exitAnim="@anim/fade_out"
-            app:popEnterAnim="@anim/fade_in"
-            app:popExitAnim="@anim/slide_out_down" />
+            app:destination="@id/nav_reviews" />
 
     </fragment>
 
@@ -212,11 +186,7 @@
 
         <action
             android:id="@+id/action_library_to_detail"
-            app:destination="@id/nav_detail"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/fade_out"
-            app:popEnterAnim="@anim/fade_in"
-            app:popExitAnim="@anim/slide_out_right" />
+            app:destination="@id/nav_detail" />
 
     </fragment>
 
@@ -231,35 +201,19 @@
 
         <action
             android:id="@+id/action_profile_to_detail"
-            app:destination="@id/nav_detail"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/fade_out"
-            app:popEnterAnim="@anim/fade_in"
-            app:popExitAnim="@anim/slide_out_right" />
+            app:destination="@id/nav_detail" />
 
         <action
             android:id="@+id/action_profile_to_edit"
-            app:destination="@id/nav_edit_profile"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/fade_out"
-            app:popEnterAnim="@anim/fade_in"
-            app:popExitAnim="@anim/slide_out_right" />
+            app:destination="@id/nav_edit_profile" />
 
         <action
             android:id="@+id/action_profile_to_two_factor"
-            app:destination="@id/nav_two_factor"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/fade_out"
-            app:popEnterAnim="@anim/fade_in"
-            app:popExitAnim="@anim/slide_out_right" />
+            app:destination="@id/nav_two_factor" />
 
         <action
             android:id="@+id/action_profile_to_onboarding"
-            app:destination="@id/nav_onboarding"
-            app:enterAnim="@anim/fade_in"
-            app:exitAnim="@anim/fade_out"
-            app:popEnterAnim="@anim/fade_in"
-            app:popExitAnim="@anim/fade_out" />
+            app:destination="@id/nav_onboarding" />
 
     </fragment>
 

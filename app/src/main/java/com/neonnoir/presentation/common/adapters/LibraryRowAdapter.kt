@@ -38,13 +38,13 @@ class LibraryRowAdapter(
         fun bind(item: LibraryRow) {
             binding.row.translationX = 0f
             binding.swipeBg.alpha = 0f
-            binding.ivPoster.transitionName = "poster_${item.imdbId}"
+            binding.cardPoster.transitionName = "row_${item.imdbId}"
             binding.ivPoster.loadPoster(item.poster)
             binding.tvTitle.text = item.title
             binding.tvMeta.text = item.meta
             binding.layoutRating.visibility = if (item.rating > 0f) View.VISIBLE else View.GONE
             binding.tvRating.text = String.format(Locale.US, "%.1f", item.rating)
-            binding.row.setOnClickListener { onClick(item, binding.ivPoster) }
+            binding.row.setOnClickListener { onClick(item, binding.cardPoster) }
         }
     }
 

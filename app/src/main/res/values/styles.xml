@@ -1,149 +1,213 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- ════════════════════════════════════════════ -->
-    <!-- MANROPE — Display / Headlines (Epilogue TTFs were empty) -->
-    <!-- ════════════════════════════════════════════ -->
-
+    <!-- TYPE
+         Sofia Sans Extra Condensed sets titles, like the credit block on a poster.
+         Sofia Sans sets everything you read or tap. -->
     <style name="TextAppearance.NeonNoir" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/on_surface</item>
     </style>
 
-    <!-- Reserved for full-bleed hero moments -->
     <style name="TextAppearance.NeonNoir.DisplayXL">
-        <item name="fontFamily">@font/manrope_extrabold</item>
-        <item name="android:textSize">56sp</item>
-        <item name="android:lineSpacingMultiplier">0.96</item>
-        <item name="android:letterSpacing">-0.035</item>
-        <item name="android:textColor">@color/on_surface</item>
+        <item name="fontFamily">@font/sofia_cond_extrabold</item>
+        <item name="android:fontFamily">@font/sofia_cond_extrabold</item>
+        <item name="android:textSize">64sp</item>
+        <item name="android:lineSpacingMultiplier">0.86</item>
+        <item name="android:letterSpacing">-0.01</item>
     </style>
 
     <style name="TextAppearance.NeonNoir.DisplayLarge">
-        <item name="fontFamily">@font/manrope_extrabold</item>
-        <item name="android:textSize">46sp</item>
-        <item name="android:lineSpacingMultiplier">0.98</item>
-        <item name="android:letterSpacing">-0.03</item>
-        <item name="android:textColor">@color/on_surface</item>
+        <item name="fontFamily">@font/sofia_cond_extrabold</item>
+        <item name="android:fontFamily">@font/sofia_cond_extrabold</item>
+        <item name="android:textSize">52sp</item>
+        <item name="android:lineSpacingMultiplier">0.88</item>
+        <item name="android:letterSpacing">-0.005</item>
     </style>
 
     <style name="TextAppearance.NeonNoir.DisplayMedium">
-        <item name="fontFamily">@font/manrope_extrabold</item>
-        <item name="android:textSize">36sp</item>
-        <item name="android:letterSpacing">-0.02</item>
-        <item name="android:textColor">@color/on_surface</item>
+        <item name="fontFamily">@font/sofia_cond_extrabold</item>
+        <item name="android:fontFamily">@font/sofia_cond_extrabold</item>
+        <item name="android:textSize">44sp</item>
+        <item name="android:lineSpacingMultiplier">0.9</item>
     </style>
 
     <style name="TextAppearance.NeonNoir.HeadlineLarge">
-        <item name="fontFamily">@font/manrope_extrabold</item>
-        <item name="android:textSize">28sp</item>
-        <item name="android:letterSpacing">-0.01</item>
-        <item name="android:textColor">@color/on_surface</item>
+        <item name="fontFamily">@font/sofia_cond_extrabold</item>
+        <item name="android:fontFamily">@font/sofia_cond_extrabold</item>
+        <item name="android:textSize">34sp</item>
+        <item name="android:lineSpacingMultiplier">0.92</item>
     </style>
 
     <style name="TextAppearance.NeonNoir.HeadlineMedium">
-        <item name="fontFamily">@font/manrope_bold</item>
-        <item name="android:textSize">22sp</item>
-        <item name="android:letterSpacing">-0.01</item>
-        <item name="android:textColor">@color/on_surface</item>
+        <item name="fontFamily">@font/sofia_cond_bold</item>
+        <item name="android:fontFamily">@font/sofia_cond_bold</item>
+        <item name="android:textSize">28sp</item>
+        <item name="android:letterSpacing">0.002</item>
     </style>
 
     <style name="TextAppearance.NeonNoir.HeadlineSmall">
-        <item name="fontFamily">@font/manrope_bold</item>
-        <item name="android:textSize">18sp</item>
-        <item name="android:textColor">@color/on_surface</item>
+        <item name="fontFamily">@font/sofia_semibold</item>
+        <item name="android:fontFamily">@font/sofia_semibold</item>
+        <item name="android:textSize">17sp</item>
     </style>
 
-    <!-- ════════════════════════════════════════════ -->
-    <!-- MANROPE — Body / Labels                      -->
-    <!-- ════════════════════════════════════════════ -->
-
     <style name="TextAppearance.NeonNoir.BodyLarge">
-        <item name="fontFamily">@font/manrope_regular</item>
-        <item name="android:textSize">16sp</item>
-        <item name="android:lineSpacingExtra">8dp</item>
+        <item name="fontFamily">@font/sofia_regular</item>
+        <item name="android:fontFamily">@font/sofia_regular</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:lineSpacingMultiplier">1.22</item>
         <item name="android:textColor">@color/on_surface_variant</item>
     </style>
 
     <style name="TextAppearance.NeonNoir.BodyMedium">
-        <item name="fontFamily">@font/manrope_regular</item>
-        <item name="android:textSize">14sp</item>
-        <item name="android:lineSpacingExtra">6dp</item>
+        <item name="fontFamily">@font/sofia_regular</item>
+        <item name="android:fontFamily">@font/sofia_regular</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:lineSpacingMultiplier">1.18</item>
         <item name="android:textColor">@color/on_surface_variant</item>
     </style>
 
     <style name="TextAppearance.NeonNoir.BodySmall">
-        <item name="fontFamily">@font/manrope_regular</item>
-        <item name="android:textSize">12sp</item>
+        <item name="fontFamily">@font/sofia_regular</item>
+        <item name="android:fontFamily">@font/sofia_regular</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:lineSpacingMultiplier">1.14</item>
         <item name="android:textColor">@color/on_surface_variant</item>
     </style>
 
+    <!-- Small heading above a field or a group -->
     <style name="TextAppearance.NeonNoir.LabelCaps">
-        <item name="fontFamily">@font/manrope_semibold</item>
-        <item name="android:textSize">11sp</item>
-        <item name="android:letterSpacing">0.12</item>
-        <item name="android:textAllCaps">true</item>
+        <item name="fontFamily">@font/sofia_semibold</item>
+        <item name="android:fontFamily">@font/sofia_semibold</item>
+        <item name="android:textSize">14sp</item>
         <item name="android:textColor">@color/on_surface_variant</item>
     </style>
 
     <style name="TextAppearance.NeonNoir.LabelMedium">
-        <item name="fontFamily">@font/manrope_medium</item>
+        <item name="fontFamily">@font/sofia_semibold</item>
+        <item name="android:fontFamily">@font/sofia_semibold</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="TextAppearance.NeonNoir.LabelSmall">
+        <item name="fontFamily">@font/sofia_medium</item>
+        <item name="android:fontFamily">@font/sofia_medium</item>
         <item name="android:textSize">13sp</item>
         <item name="android:textColor">@color/on_surface_variant</item>
     </style>
 
-    <style name="TextAppearance.NeonNoir.LabelSmall">
-        <item name="fontFamily">@font/manrope_medium</item>
-        <item name="android:textSize">11sp</item>
-        <item name="android:textColor">@color/on_surface_variant</item>
-    </style>
-
-    <!-- Button label style -->
     <style name="TextAppearance.NeonNoir.Button">
-        <item name="fontFamily">@font/manrope_semibold</item>
-        <item name="android:textSize">14sp</item>
-        <item name="android:letterSpacing">0.06</item>
-        <item name="android:textAllCaps">true</item>
+        <item name="fontFamily">@font/sofia_bold</item>
+        <item name="android:fontFamily">@font/sofia_bold</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textAllCaps">false</item>
         <item name="android:textColor">@color/on_primary</item>
     </style>
 
-    <!-- ════════════════════════════════════════════ -->
-    <!-- WIDGET BASE — required parent for OtpBox     -->
-    <!-- ════════════════════════════════════════════ -->
-
-    <!-- ✅ THIS LINE WAS MISSING — must exist before Widget.NeonNoir.OtpBox -->
+    <!-- BUTTONS: a shared press (shrinks a touch, springs back) -->
     <style name="Widget.NeonNoir" parent="android:Widget" />
 
+    <style name="Widget.NeonNoir.Button" parent="TextAppearance.NeonNoir.Button">
+        <item name="android:letterSpacing">0</item>
+        <item name="android:background">@drawable/bg_button_primary</item>
+        <item name="backgroundTint">@null</item>
+        <item name="android:backgroundTint">@null</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:paddingEnd">24dp</item>
+        <item name="android:paddingTop">0dp</item>
+        <item name="android:paddingBottom">0dp</item>
+        <item name="android:stateListAnimator">@animator/press</item>
+    </style>
+
+    <style name="Widget.NeonNoir.Button.Glass">
+        <item name="android:background">@drawable/bg_button_glass</item>
+        <item name="android:textColor">@color/on_surface</item>
+    </style>
+
+    <style name="Widget.NeonNoir.Button.Quiet">
+        <item name="android:background">@drawable/bg_button_quiet</item>
+        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+    </style>
+
+    <!-- Tappable containers that hold an icon and a label -->
+    <style name="Widget.NeonNoir.Pressable" parent="Widget.NeonNoir">
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:stateListAnimator">@animator/press</item>
+    </style>
+
+    <style name="Widget.NeonNoir.IconButton" parent="Widget.NeonNoir.Pressable">
+        <item name="android:layout_width">44dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:background">@drawable/bg_icon_button</item>
+        <item name="android:scaleType">center</item>
+        <item name="android:padding">0dp</item>
+        <item name="tint">@color/on_surface</item>
+    </style>
+
+    <!-- FIELDS -->
+    <style name="Widget.NeonNoir.Field" parent="TextAppearance.NeonNoir.BodyLarge">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/input_height</item>
+        <item name="android:background">@drawable/bg_auth_field</item>
+        <item name="android:drawablePadding">14dp</item>
+        <item name="android:drawableTint">@color/on_surface_variant</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:lineSpacingMultiplier">1</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">18dp</item>
+        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:textColorHint">@color/secondary_fixed_dim</item>
+        <item name="android:textCursorDrawable">@drawable/cursor</item>
+    </style>
+
+    <style name="Widget.NeonNoir.FieldLabel" parent="TextAppearance.NeonNoir.LabelCaps">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">20dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+    </style>
+
     <style name="Widget.NeonNoir.OtpBox" parent="Widget.NeonNoir">
-        <item name="android:layout_width">46dp</item>
-        <item name="android:layout_height">60dp</item>
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">64dp</item>
         <item name="android:background">@drawable/bg_otp_box</item>
         <item name="android:gravity">center</item>
         <item name="android:inputType">number</item>
         <item name="android:maxLength">1</item>
-        <item name="android:textSize">26sp</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:textColor">@color/primary</item>
+        <item name="android:textSize">34sp</item>
+        <item name="android:fontFamily">@font/sofia_cond_bold</item>
+        <item name="fontFamily">@font/sofia_cond_bold</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textColor">@color/on_surface</item>
         <item name="android:cursorVisible">false</item>
-        <item name="android:textColorHint">@color/on_surface_variant</item>
-        <item name="android:hint">0</item>
     </style>
 
-    <!-- ════════════════════════════════════════════ -->
-    <!-- COMPONENT WIDGETS (v2)                       -->
-    <!-- ════════════════════════════════════════════ -->
-
-    <!-- Cinematic poster card: hairline neon-tinted edge, rounded,
-         soft coloured spot shadow + ripple for the "card lift" feel. -->
+    <!-- CARDS -->
     <style name="Widget.NeonNoir.PosterCard" parent="Widget.MaterialComponents.CardView">
         <item name="cardBackgroundColor">@color/surface_container</item>
         <item name="cardCornerRadius">@dimen/radius_md</item>
-        <item name="cardElevation">6dp</item>
-        <item name="cardPreventCornerOverlap">true</item>
-        <item name="strokeWidth">0dp</item>
-        <item name="rippleColor">@color/glow_secondary</item>
-        <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="cardElevation">0dp</item>
+        <item name="cardPreventCornerOverlap">false</item>
+        <item name="cardUseCompatPadding">false</item>
+        <item name="strokeColor">@color/stroke_card</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="rippleColor">@color/transparent</item>
+        <item name="android:clickable">false</item>
+        <item name="android:focusable">false</item>
     </style>
 
-    <!-- Horizontal poster shelf on Home -->
     <style name="Widget.NeonNoir.Shelf">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -151,33 +215,22 @@
         <item name="android:clipChildren">false</item>
         <item name="android:clipToPadding">false</item>
         <item name="android:paddingStart">@dimen/screen_padding_horizontal</item>
-        <item name="android:paddingEnd">@dimen/screen_padding_horizontal</item>
+        <item name="android:paddingEnd">@dimen/spacing_2</item>
         <item name="android:nestedScrollingEnabled">false</item>
         <item name="android:overScrollMode">never</item>
     </style>
 
-    <!-- Selectable filter chip — crimson fill when checked -->
+    <!-- CHIPS -->
     <style name="Widget.NeonNoir.Chip.Choice" parent="Widget.MaterialComponents.Chip.Choice">
         <item name="chipBackgroundColor">@color/chip_choice_bg</item>
         <item name="android:textColor">@color/chip_choice_text</item>
-        <item name="chipStrokeColor">@color/stroke_card</item>
-        <item name="chipStrokeWidth">1dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.NeonNoir.LabelMedium</item>
+        <item name="chipStrokeWidth">0dp</item>
         <item name="chipCornerRadius">@dimen/radius_full</item>
         <item name="checkedIconVisible">false</item>
-        <item name="chipMinHeight">38dp</item>
-        <item name="rippleColor">@color/glow_secondary</item>
+        <item name="chipMinHeight">40dp</item>
+        <item name="chipStartPadding">8dp</item>
+        <item name="chipEndPadding">8dp</item>
+        <item name="rippleColor">@color/ripple</item>
     </style>
-
-    <!-- Genre / keyword chip — glassy, pill, neon edge -->
-    <style name="Widget.NeonNoir.Chip.Genre" parent="Widget.MaterialComponents.Chip.Action">
-        <item name="chipBackgroundColor">@color/surface_container_high</item>
-        <item name="chipStrokeColor">@color/stroke_card</item>
-        <item name="chipStrokeWidth">1dp</item>
-        <item name="chipCornerRadius">@dimen/radius_full</item>
-        <item name="android:textColor">@color/on_surface</item>
-        <item name="android:textAppearance">@style/TextAppearance.NeonNoir.LabelMedium</item>
-        <item name="rippleColor">@color/glow_secondary</item>
-        <item name="chipMinHeight">36dp</item>
-    </style>
-
 </resources>

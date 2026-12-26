@@ -19,3 +19,16 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+# Retrofit 2.9 reads generic types at runtime; R8 full mode strips them without these rules
+-keepattributes Signature, InnerClasses, EnclosingMethod, RuntimeVisibleAnnotations, RuntimeVisibleParameterAnnotations, AnnotationDefault
+-keep,allowobfuscation,allowshrinking interface retrofit2.Call
+-keep,allowobfuscation,allowshrinking class retrofit2.Response
+-keep,allowobfuscation,allowshrinking class kotlin.coroutines.Continuation
+-if interface * { @retrofit2.http.* <methods>; }
+-keep,allowobfuscation interface <1>
+
+# Filled in by Gson and Firebase through reflection
+-keep class com.neonnoir.Data.remote.dto.** { *; }
+-keep class com.neonnoir.Data.discovery.Catalog*Dto { *; }
+-keepclassmembers class com.neonnoir.** { @com.google.gson.annotations.SerializedName <fields>; }
+-keep class com.neonnoir.Data.model.** { *; }

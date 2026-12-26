@@ -29,13 +29,13 @@ class RankRowAdapter(
         // Shows the hollow rank number, poster, title, meta and rating
         fun bind(item: ShelfItem) {
             binding.tvRank.text = item.rank?.toString().orEmpty()
-            binding.ivPoster.transitionName = "poster_${item.imdbId}"
+            binding.cardPoster.transitionName = "row_${item.imdbId}"
             binding.ivPoster.loadPoster(item.poster)
             binding.tvTitle.text = item.title
             binding.tvMeta.text = item.meta
             binding.tvRating.text = String.format(Locale.US, "%.1f", item.rating)
             binding.root.contentDescription = "Number ${item.rank}, ${item.title}"
-            binding.root.setOnClickListener { onClick(item, binding.ivPoster) }
+            binding.root.setOnClickListener { onClick(item, binding.cardPoster) }
             binding.root.setOnLongClickListener {
                 it.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                 onLongClick(item)

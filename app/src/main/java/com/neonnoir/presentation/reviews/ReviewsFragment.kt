@@ -1,10 +1,23 @@
 package com.neonnoir.presentation.reviews
 
+import com.neonnoir.presentation.common.motion.countTo
+import com.neonnoir.presentation.common.motion.stagger
+import com.neonnoir.presentation.common.motion.prepareTransitions
+import com.neonnoir.presentation.common.motion.enterAsChild
+import com.neonnoir.presentation.common.views.follow
+import com.neonnoir.presentation.common.views.setup
+import com.neonnoir.presentation.common.views.hide
+import com.neonnoir.presentation.common.views.show
+import com.neonnoir.presentation.common.ambient.PosterLight
+import com.neonnoir.presentation.common.fitSystemBars
+import com.neonnoir.util.stopShimmer
+import com.neonnoir.util.startShimmer
+import androidx.core.view.isVisible
+import java.util.Locale
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.AnimationUtils
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
@@ -13,9 +26,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.neonnoir.R
 import com.neonnoir.databinding.FragmentReviewsBinding
 import com.neonnoir.presentation.common.adapters.ReviewAdapter
-import com.neonnoir.util.hide
 import com.neonnoir.util.loadPoster
-import com.neonnoir.util.show
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -29,6 +40,12 @@ class ReviewsFragment : Fragment() {
 
     private lateinit var reviewAdapter: ReviewAdapter
 
+    // Slides in over the film it belongs to
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enterAsChild()
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -40,22 +57,16 @@ class ReviewsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        animatePageEntrance()
+        binding.nestedScroll.fitSystemBars(bottom = true)
+        binding.content.fitSystemBars(top = true)
+        binding.bar.setup(args.title) { findNavController().popBackStack() }
+        binding.bar.follow(binding.nestedScroll, startDp = 60, endDp = 130)
         setupRecyclerView()
         setupClickListeners()
         populateMovieHeader()
         observeViewModel()
         viewModel.load(args.imdbId, buildMovieStub())
-    }
-
-    // Staggered fade+scale entrance for the top sections
-    private fun animatePageEntrance() {
-        val fadeScale = AnimationUtils.loadAnimation(requireContext(), R.anim.fade_scale_in)
-        val slideUp   = AnimationUtils.loadAnimation(requireContext(), R.anim.item_slide_in_up)
-        slideUp.startOffset = 80
-
-        binding.nestedScroll.alpha = 0f
-        binding.nestedScroll.animate().alpha(1f).setDuration(260).setStartDelay(60).start()
+        prepareTransitions(view)
     }
 
     private fun setupRecyclerView() {
@@ -70,15 +81,19 @@ class ReviewsFragment : Fragment() {
     }
 
     private fun setupClickListeners() {
-        binding.btnBack.setOnClickListener { findNavController().popBackStack() }
-        binding.btnWriteReview.setOnClickListener {
-            WriteReviewBottomSheetFragment()
-                .show(childFragmentManager, WriteReviewBottomSheetFragment.TAG)
-        }
+        binding.btnWriteReview.setOnClickListener { writeReview() }
+    }
+
+    // Opens the writing sheet
+    private fun writeReview() {
+        if (childFragmentManager.findFragmentByTag(WriteReviewBottomSheetFragment.TAG) != null) return
+        WriteReviewBottomSheetFragment().show(childFragmentManager, WriteReviewBottomSheetFragment.TAG)
     }
 
     private fun populateMovieHeader() {
-        if (args.poster.isNotBlank()) binding.ivMoviePoster.loadPoster(args.poster)
+        binding.ivMoviePoster.loadPoster(args.poster)
+        PosterLight.cached(args.poster)?.let { binding.ambient.light = it }
+        PosterLight.find(requireContext(), args.poster) { color -> _binding?.ambient?.lightTo(color) }
         binding.tvMovieTitle.text = args.title
         binding.tvMovieSubtitle.text = buildString {
             if (args.director.isNotBlank()) append(args.director)
@@ -104,7 +119,10 @@ class ReviewsFragment : Fragment() {
 
     private fun observeViewModel() {
         viewModel.isLoading.observe(viewLifecycleOwner) { loading ->
-            if (loading) binding.progressBar.show() else binding.progressBar.hide()
+            val waiting = loading && viewModel.reviews.value.isNullOrEmpty()
+            binding.pbReviews.isVisible = waiting
+            if (waiting) binding.pbReviews.startShimmer() else binding.pbReviews.stopShimmer()
+            showEmptyState()
         }
 
         // Push updated helpedIds into the adapter whenever they change
@@ -113,47 +131,33 @@ class ReviewsFragment : Fragment() {
         }
 
         viewModel.reviews.observe(viewLifecycleOwner) { reviews ->
+            val first = reviewAdapter.itemCount == 0 && reviews.isNotEmpty()
             reviewAdapter.submitList(reviews)
+            if (first) binding.rvReviews.stagger()
 
-            val isEmpty = reviews.isEmpty() && viewModel.isLoading.value == false
-            if (isEmpty) {
-                binding.tvEmpty.show()
-                binding.rvReviews.hide()
-            } else {
-                binding.tvEmpty.hide()
-                binding.rvReviews.show()
-            }
+            showEmptyState()
 
             val avg = viewModel.averageRating
-            binding.tvAvgRating.text = if (avg > 0f) String.format("%.1f", avg) else "—"
+            if (avg > 0f) binding.tvAvgRating.countTo(avg) { String.format(Locale.US, "%.1f", it) }
+            else binding.tvAvgRating.text = "–"
+            binding.starsAvg.rating = avg
             binding.tvReviewCount.text = "${reviews.size} review${if (reviews.size == 1) "" else "s"}"
-            updateAvgStars(avg)
 
             val dist = viewModel.ratingDistribution
-            binding.bar5.progress = dist[5] ?: 0
-            binding.pct5.text     = "${dist[5] ?: 0}%"
-            binding.bar4.progress = dist[4] ?: 0
-            binding.pct4.text     = "${dist[4] ?: 0}%"
-            binding.bar3.progress = dist[3] ?: 0
-            binding.pct3.text     = "${dist[3] ?: 0}%"
-            binding.bar2.progress = dist[2] ?: 0
-            binding.pct2.text     = "${dist[2] ?: 0}%"
-            binding.bar1.progress = dist[1] ?: 0
-            binding.pct1.text     = "${dist[1] ?: 0}%"
+            listOf(binding.bar5, binding.bar4, binding.bar3, binding.bar2, binding.bar1).forEachIndexed { i, row ->
+                val share = dist[5 - i] ?: 0
+                row.tvStar.text = (5 - i).toString()
+                row.meter.setFraction(share / 100f, delay = i * 60L)
+                row.tvShare.text = "$share%"
+            }
         }
     }
 
-    private fun updateAvgStars(avg: Float) {
-        listOf(binding.avgStar1, binding.avgStar2, binding.avgStar3,
-               binding.avgStar4, binding.avgStar5)
-            .forEachIndexed { index, iv ->
-                val n = index + 1
-                iv.alpha = when {
-                    avg >= n        -> 1f
-                    avg >= n - 0.5f -> 0.6f
-                    else            -> 0.2f
-                }
-            }
+    // Invites a first review once loading has finished and there are none
+    private fun showEmptyState() {
+        val empty = viewModel.isLoading.value == false && viewModel.reviews.value.isNullOrEmpty()
+        if (empty) binding.layoutState.show(R.drawable.ic_notes, "No reviews yet", "Be the first to say what you thought.")
+        else binding.layoutState.hide()
     }
 
     override fun onDestroyView() {

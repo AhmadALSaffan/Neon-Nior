@@ -1,6 +1,7 @@
 package com.neonnoir.presentation.common.adapters
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -10,7 +11,7 @@ import com.neonnoir.domain.model.SearchResult
 import com.neonnoir.util.loadPoster
 
 class RelatedMoviesAdapter(
-    private val onMovieClick: (String) -> Unit
+    private val onMovieClick: (SearchResult, View) -> Unit
 ) : ListAdapter<SearchResult, RelatedMoviesAdapter.ViewHolder>(DiffCallback()) {
 
     // Creates and inflates a new ViewHolder from item_related_movie.xml
@@ -32,16 +33,17 @@ class RelatedMoviesAdapter(
 
         // Loads poster, sets title and meta, attaches click listener
         fun bind(item: SearchResult) {
+            binding.cardPoster.transitionName = "related_${item.imdbId}"
             binding.ivPoster.loadPoster(item.poster)
             binding.tvTitle.text = item.title
             binding.tvMeta.text  = buildMeta(item)
-            binding.root.setOnClickListener { onMovieClick(item.imdbId) }
+            binding.root.setOnClickListener { onMovieClick(item, binding.cardPoster) }
         }
 
         // Formats "Type • Year" for the meta line below the title
         private fun buildMeta(item: SearchResult): String {
             val type = item.type.replaceFirstChar { it.uppercaseChar() }
-            return "$type • ${item.year}"
+            return "$type, ${item.year}"
         }
     }
 

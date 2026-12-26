@@ -1,28 +1,32 @@
 package com.neonnoir.presentation.search
 
+import com.neonnoir.presentation.common.motion.stagger
+import com.neonnoir.presentation.common.motion.prepareTransitions
+import com.neonnoir.presentation.common.motion.openFilm
+import com.neonnoir.presentation.common.motion.fadeTo
+import com.neonnoir.presentation.common.motion.enterAsTab
+import com.neonnoir.presentation.common.views.show
+import com.neonnoir.presentation.common.fitSystemBars
+import androidx.core.view.isVisible
+import androidx.core.view.children
 import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.DecelerateInterpolator
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
-import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.navigation.fragment.FragmentNavigatorExtras
-import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.chip.Chip
-import com.google.android.material.chip.ChipDrawable
 import com.neonnoir.MainActivity
 import com.neonnoir.R
 import com.neonnoir.databinding.FragmentSearchBinding
@@ -49,7 +53,6 @@ import com.neonnoir.presentation.common.noirSnackbar
 import com.neonnoir.presentation.common.showQuickActions
 import com.neonnoir.presentation.common.showWatchlistChange
 import com.neonnoir.util.hide
-import com.neonnoir.util.loadCurrentUserAvatar
 import com.neonnoir.util.show
 import com.neonnoir.util.startShimmer
 import com.neonnoir.util.stopShimmer
@@ -71,6 +74,15 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
     private lateinit var topAdapter: RankRowAdapter
     private lateinit var genreAdapter: GenreTileAdapter
     private var pendingTopScroll = false
+    private var argumentsApplied = false
+    private var filterMode: SearchMode? = null
+    private var panel: View? = null
+
+    // Search is a tab, so it fades through to its neighbours
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enterAsTab()
+    }
 
     // Inflates ViewBinding and returns the root view
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -89,15 +101,21 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
         setupStateActions()
         observeViewModel()
         collectEvents()
-        binding.pbGenres.startShimmer()
+        binding.rootSearch.fitSystemBars(top = true)
+        binding.scrollDefault.fitSystemBars(dock = true)
+        binding.scrollResults.fitSystemBars(dock = true)
+        binding.pbGenres.root.startShimmer()
+        filterMode = null
         val host = requireActivity() as MainActivity
         binding.scrollDefault.bindBottomNavScroll(host)
         binding.scrollResults.bindBottomNavScroll(host)
-        if (savedInstanceState == null) applyArguments()
+        if (savedInstanceState == null && !argumentsApplied) applyArguments()
+        prepareTransitions(view)
     }
 
     // Pre-fills a genre keyword, or jumps to the Top 10 when opened from Home's "See all"
     private fun applyArguments() {
+        argumentsApplied = true
         if (args.keyword.isNotBlank()) {
             binding.etSearch.setText(args.keyword)
             binding.etSearch.setSelection(args.keyword.length)
@@ -120,32 +138,32 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
 
     // Section titles for the default content
     private fun setupHeaders() {
-        header(binding.headerMoods, "Try a mood", "Tap one to search the curated catalog by feel")
-        header(binding.headerGenres, "Browse genres", "Jump into a genre search")
-        header(binding.headerTop, "Top 10 in Neon Noir", "By IMDb rating, from the curated catalog")
+        header(binding.headerMoods, "Try a mood")
+        header(binding.headerGenres, "Browse genres")
+        header(binding.headerTop, "Top 10 in Neon Noir", "By IMDb rating")
     }
 
     // Fills one section header
-    private fun header(h: ViewSectionHeaderBinding, title: String, subtitle: String) {
+    private fun header(h: ViewSectionHeaderBinding, title: String, subtitle: String? = null) {
         h.tvSectionTitle.text = title
         h.tvSectionSubtitle.text = subtitle
-        h.tvSectionSubtitle.show()
+        h.tvSectionSubtitle.isVisible = subtitle != null
     }
 
     // Creates the result, Top 10 and genre lists
     private fun setupLists() {
         titleAdapter = TitleResultAdapter(
-            onClick = { item, poster -> navigateToDetail(item.imdbId, poster) },
+            onClick = { item, poster -> navigateToDetail(item.imdbId, item.poster, poster) },
             onLongClick = { item ->
                 quickActions(QuickActionTarget(item.imdbId, item.title, item.poster, listOf(item.year, item.type).joinToString(" · ")))
             }
         )
-        moodAdapter = DiscoveryResultAdapter { imdbId -> navigateToDetail(imdbId) }
+        moodAdapter = DiscoveryResultAdapter { movie, poster -> navigateToDetail(movie.imdbId, movie.poster, poster) }
         binding.rvResults.layoutManager = LinearLayoutManager(requireContext())
         binding.rvResults.adapter = titleAdapter
 
         topAdapter = RankRowAdapter(
-            onClick = { item, poster -> navigateToDetail(item.imdbId, poster) },
+            onClick = { item, poster -> navigateToDetail(item.imdbId, item.poster, poster) },
             onLongClick = { item -> quickActions(QuickActionTarget(item.imdbId, item.title, item.poster, item.meta)) }
         )
         binding.rvTop.layoutManager = LinearLayoutManager(requireContext())
@@ -164,7 +182,7 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
     private fun setupSearchBar() {
         binding.etSearch.doAfterTextChanged { text ->
             val q = text?.toString().orEmpty()
-            binding.btnClear.visibility = if (q.isEmpty()) View.GONE else View.VISIBLE
+            binding.btnClear.fadeTo(q.isNotEmpty())
             viewModel.setQuery(q)
         }
         binding.btnClear.setOnClickListener {
@@ -183,15 +201,17 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
 
     // The Titles | By mood switch
     private fun setupModeToggle() {
-        binding.tabTitles.setOnClickListener { viewModel.setMode(SearchMode.TITLES) }
-        binding.tabMood.setOnClickListener { viewModel.setMode(SearchMode.MOOD) }
+        binding.tabsMode.setItems("Titles", "By mood") { index ->
+            viewModel.setMode(if (index == 0) SearchMode.TITLES else SearchMode.MOOD)
+        }
+        binding.tabsMode.setIcon(1, R.drawable.ic_sparkles)
     }
 
     // Mood suggestions: tapping one switches to mood search and fills the bar
     private fun setupMoodChips() {
         binding.chipMoods.removeAllViews()
         HomeShelves.MOODS.forEach { mood ->
-            binding.chipMoods.addView(chip(mood.label, checked = false, icon = MoodIcons.forMood(mood.id)) {
+            binding.chipMoods.addView(chip(mood.label, checked = false, icon = MoodIcons.forMood(mood.id), tint = MoodIcons.colorOf(mood.id)) {
                 viewModel.setMode(SearchMode.MOOD)
                 binding.etSearch.setText(mood.query)
                 binding.etSearch.setSelection(mood.query.length)
@@ -203,37 +223,39 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
     // Wires the empty-state buttons
     private fun setupStateActions() {
         binding.cardMoodHint.setOnClickListener { viewModel.setMode(SearchMode.MOOD) }
-        binding.btnStateSecondary.setOnClickListener { viewModel.clearFilters() }
     }
 
     // Builds one chip in the app's choice-chip style, optionally with an outline icon
-    private fun chip(text: String, checked: Boolean, icon: Int? = null, onClick: () -> Unit): Chip =
-        requireContext().noirChip(text, icon, checked, onClick)
+    private fun chip(text: String, checked: Boolean, icon: Int? = null, tint: Int? = null, onClick: () -> Unit): Chip =
+        requireContext().noirChip(text, icon, checked, tint, onClick)
 
-    // Rebuilds the filter chips for the current mode; type chips only apply to title search
+    // Shows the filter chips for the current mode; type chips only apply to title search.
+    // Chips are rebuilt only when the mode changes, so toggling one doesn't disturb the row.
     private fun renderFilterChips(mode: SearchMode, filters: SearchFilters) {
         val group = binding.chipFilters
-        group.removeAllViews()
-        if (mode == SearchMode.TITLES) {
-            TypeFilter.entries.forEach { type ->
-                group.addView(chip(type.label, filters.type == type) { viewModel.setType(type) })
+        if (filterMode != mode) {
+            filterMode = mode
+            group.removeAllViews()
+            fun add(key: Any, label: String, icon: Int? = null, onClick: () -> Unit) =
+                group.addView(chip(label, checked = false, icon = icon, onClick = onClick).apply { tag = key })
+            if (mode == SearchMode.TITLES) TypeFilter.entries.forEach { type -> add(type, type.label) { viewModel.setType(type) } }
+            DecadeFilter.entries.forEach { decade -> add(decade, decade.label) { viewModel.toggleDecade(decade) } }
+            add(UNDER_TWO, "Under 2h", R.drawable.ic_clock) { viewModel.toggleUnderTwoHours() }
+        }
+        group.children.filterIsInstance<Chip>().forEach { chip ->
+            chip.isChecked = when (val key = chip.tag) {
+                is TypeFilter -> filters.type == key
+                is DecadeFilter -> filters.decade == key
+                else -> filters.underTwoHours
             }
         }
-        DecadeFilter.entries.forEach { decade ->
-            group.addView(chip(decade.label, filters.decade == decade) { viewModel.toggleDecade(decade) })
-        }
-        group.addView(chip("Under 2h", filters.underTwoHours, icon = R.drawable.ic_clock) { viewModel.toggleUnderTwoHours() })
     }
 
-    // Styles the Titles | By mood switch and updates the bar's hint
+    // Moves the Titles | By mood switch and updates the bar's hint
     private fun renderMode(mode: SearchMode) {
         val onTitles = mode == SearchMode.TITLES
-        binding.tabTitles.setBackgroundResource(if (onTitles) R.drawable.bg_button_primary else 0)
-        binding.tabMood.setBackgroundResource(if (onTitles) 0 else R.drawable.bg_button_primary)
-        binding.tvTabTitles.setTextColor(color(if (onTitles) R.color.on_primary else R.color.on_surface_variant))
-        binding.tvTabMood.setTextColor(color(if (onTitles) R.color.on_surface_variant else R.color.on_primary))
-        binding.tvTabMood.setStartIcon(R.drawable.ic_sparkles, if (onTitles) R.color.on_surface_variant else R.color.on_primary, sizeDp = 16)
-        binding.etSearch.hint = if (onTitles) "A title, or a mood like “wintry mystery”" else "Describe a mood, in Arabic or English"
+        binding.tabsMode.select(if (onTitles) 0 else 1)
+        binding.etSearch.hint = if (onTitles) "Film or series title" else "Describe a mood"
     }
 
     // Observes results, default content and chips
@@ -242,8 +264,8 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
         viewModel.topTen.observe(viewLifecycleOwner) { topAdapter.submitList(it) { scrollToTopTen() } }
         viewModel.genreItems.observe(viewLifecycleOwner) { items ->
             if (items.isNotEmpty()) {
-                binding.pbGenres.stopShimmer()
-                binding.pbGenres.hide()
+                binding.pbGenres.root.stopShimmer()
+                binding.pbGenres.root.hide()
                 binding.rvGenres.show()
                 genreAdapter.submitList(items) { scrollToTopTen() }
             }
@@ -262,10 +284,23 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
     // Shows exactly one panel for the current state and fills it
     private fun render(state: SearchUiState) {
         val idle = state is SearchUiState.Idle
-        binding.scrollDefault.visibility = if (idle) View.VISIBLE else View.GONE
-        binding.pbLoading.visibility = if (state is SearchUiState.Loading) View.VISIBLE else View.GONE
-        binding.scrollResults.visibility = if (state is SearchUiState.Titles || state is SearchUiState.Mood) View.VISIBLE else View.GONE
-        binding.layoutState.visibility = if (state is SearchUiState.Empty || state is SearchUiState.Offline) View.VISIBLE else View.GONE
+        if (binding.scrollFilters.isVisible == idle) binding.scrollFilters.fadeTo(!idle)
+        val loading = state is SearchUiState.Loading
+        if (loading) binding.pbLoading.startShimmer() else binding.pbLoading.stopShimmer()
+        val next: View = when (state) {
+            is SearchUiState.Idle -> binding.scrollDefault
+            is SearchUiState.Loading -> binding.pbLoading
+            is SearchUiState.Titles, is SearchUiState.Mood -> binding.scrollResults
+            is SearchUiState.Empty, is SearchUiState.Offline -> binding.layoutState.root
+        }
+        val changed = next !== panel
+        panel = next
+        listOf(binding.scrollDefault, binding.pbLoading, binding.scrollResults, binding.layoutState.root).forEach { it.isVisible = it === next }
+        if (changed) (activity as? MainActivity)?.showBottomNav()
+        if (changed && next === binding.scrollResults) {
+            binding.scrollResults.scrollTo(0, 0)
+            binding.rvResults.stagger()
+        }
         when (state) {
             is SearchUiState.Titles -> showTitles(state)
             is SearchUiState.Mood -> showMood(state.result)
@@ -284,11 +319,9 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
         binding.tvSummary.text = buildString {
             append(if (state.items.size == 1) "1 title" else "${state.items.size} titles")
             if (filtered > 0) append(" · $filtered hidden by filters")
-            append(" · hold a poster to save")
         }
         binding.cardMoodHint.visibility = if (state.looksLikeMood) View.VISIBLE else View.GONE
-        binding.layoutExcluded.hide()
-        fadeIn(binding.scrollResults)
+        binding.layoutExcluded.root.hide()
     }
 
     // Fills the mood results with the same summary and "left out" note as Discover
@@ -301,8 +334,8 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
         parts += "ranked by mood"
         binding.tvSummary.text = parts.joinToString(" · ")
         binding.cardMoodHint.hide()
-        if (result.excluded.isEmpty()) binding.layoutExcluded.hide() else {
-            binding.tvExcluded.text = result.excluded.joinToString("\n") { ex ->
+        if (result.excluded.isEmpty()) binding.layoutExcluded.root.hide() else {
+            binding.layoutExcluded.tvExcluded.text = result.excluded.joinToString("\n") { ex ->
                 val why = when (ex.reason) {
                     ExclusionReason.RUNTIME_OVER_LIMIT -> "${RuntimeFormat.short(ex.movie.runtimeMinutes ?: 0)}, outside ${ExplanationBuilder.limitText(result.query.runtime!!, false)}"
                     ExclusionReason.RUNTIME_UNKNOWN -> "runtime unknown"
@@ -311,58 +344,43 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
                 }
                 "${ex.movie.title} · $why"
             }
-            binding.layoutExcluded.show()
+            binding.layoutExcluded.root.show()
         }
-        fadeIn(binding.scrollResults)
     }
 
     // Explains an empty result and offers the most useful next step
     private fun showEmpty(state: SearchUiState.Empty) {
-        binding.ivStateIcon.setImageResource(if (state.mode == SearchMode.MOOD) R.drawable.ic_moon else R.drawable.ic_film)
-        binding.btnStateSecondary.hide()
-        val action: Pair<String, () -> Unit>? = when {
-            state.mode == SearchMode.MOOD -> {
-                binding.tvStateTitle.text = "Nothing in the catalog fits that mood"
-                binding.tvStateBody.text = "Try words like wintry, mystery, neo-noir or melancholic, or loosen the limits."
-                "Search titles instead" to { viewModel.setMode(SearchMode.TITLES) }
-            }
-            state.reason == EmptyReason.TOO_MANY -> {
-                binding.tvStateTitle.text = "Keep typing…"
-                binding.tvStateBody.text = "“${state.query}” matches too many titles. Add a word or two."
-                null
-            }
-            state.reason == EmptyReason.FILTERED_OUT -> {
-                binding.tvStateTitle.text = "No titles match these filters"
-                binding.tvStateBody.text = "There are results for “${state.query}”, but the chips hide them."
-                binding.btnStateSecondary.show()
-                if (state.looksLikeMood) "Search it as a mood" to { viewModel.setMode(SearchMode.MOOD) } else null
-            }
-            else -> {
-                binding.tvStateTitle.text = "No titles for “${state.query}”"
-                binding.tvStateBody.text = if (state.looksLikeMood) "That sounds like a mood. Mood search ranks the curated catalog by feel."
-                else "Check the spelling, or try fewer words."
-                if (state.looksLikeMood) "Search it as a mood" to { viewModel.setMode(SearchMode.MOOD) } else null
-            }
+        val asMood: (() -> Unit)? = if (state.looksLikeMood) ({ viewModel.setMode(SearchMode.MOOD) }) else null
+        val asMoodLabel = if (state.looksLikeMood) "Search it as a mood" else null
+        when {
+            state.mode == SearchMode.MOOD -> binding.layoutState.show(
+                R.drawable.ic_moon, "Nothing fits that mood",
+                "Try words like wintry, mystery, neo-noir or melancholic, or loosen the limits.",
+                "Search titles instead", { viewModel.setMode(SearchMode.TITLES) }
+            )
+            state.reason == EmptyReason.TOO_MANY -> binding.layoutState.show(
+                R.drawable.ic_search, "Keep typing", "“${state.query}” matches too many titles. Add a word or two."
+            )
+            state.reason == EmptyReason.FILTERED_OUT -> binding.layoutState.show(
+                R.drawable.ic_tune, "Hidden by your filters",
+                "There are results for “${state.query}”, but the chips above hide them.",
+                "Clear filters", { viewModel.clearFilters() }, asMoodLabel, asMood
+            )
+            else -> binding.layoutState.show(
+                R.drawable.ic_film, "No titles for “${state.query}”",
+                if (state.looksLikeMood) "That sounds like a mood. Mood search ranks the curated catalog by feel."
+                else "Check the spelling, or try fewer words.",
+                asMoodLabel, asMood
+            )
         }
-        binding.btnStateAction.visibility = if (action == null) View.GONE else View.VISIBLE
-        action?.let { (label, onClick) ->
-            binding.btnStateAction.text = label
-            binding.btnStateAction.setOnClickListener { onClick() }
-        }
-        fadeIn(binding.layoutState)
     }
 
-    // Shows the offline card with Try again
-    private fun showOffline() {
-        binding.ivStateIcon.setImageResource(R.drawable.ic_wifi_off)
-        binding.tvStateTitle.text = "You're offline"
-        binding.tvStateBody.text = "Title search needs a connection. Mood search and the Top 10 still work offline."
-        binding.btnStateSecondary.hide()
-        binding.btnStateAction.show()
-        binding.btnStateAction.text = "Try again"
-        binding.btnStateAction.setOnClickListener { viewModel.retry() }
-        fadeIn(binding.layoutState)
-    }
+    // Explains that title search needs a connection
+    private fun showOffline() = binding.layoutState.show(
+        R.drawable.ic_wifi_off, "You're offline",
+        "Title search needs a connection. Mood search and the Top 10 still work.",
+        "Try again", { viewModel.retry() }
+    )
 
     // Recent searches as tappable chips; the section hides when empty
     private fun renderRecent(searches: List<String>) {
@@ -407,15 +425,6 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
         )
     }
 
-    // Fades a panel in when its content changes
-    private fun fadeIn(view: View) {
-        view.alpha = 0.4f
-        view.animate().alpha(1f).setDuration(180).setInterpolator(DecelerateInterpolator()).start()
-    }
-
-    // Resolves a colour resource
-    private fun color(res: Int): Int = ContextCompat.getColor(requireContext(), res)
-
     // Hides the soft keyboard
     private fun hideKeyboard() {
         val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
@@ -423,27 +432,21 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
         binding.etSearch.clearFocus()
     }
 
-    // Opens the existing detail screen, with a shared poster transition when a view is given
-    private fun navigateToDetail(imdbId: String, sharedView: View? = null) {
+    // Opens a film; when its poster was tapped, the poster grows into the page
+    private fun navigateToDetail(imdbId: String, posterUrl: String = "", poster: View? = null) {
         hideKeyboard()
-        val action = SearchFragmentDirections.actionSearchToDetail(imdbId)
-        if (sharedView != null) findNavController().navigate(action, FragmentNavigatorExtras(sharedView to "poster_$imdbId"))
-        else findNavController().navigate(action)
-    }
-
-    // Refreshes the avatar
-    override fun onResume() {
-        super.onResume()
-        binding.ivAvatar.loadCurrentUserAvatar()
+        openFilm(SearchFragmentDirections.actionSearchToDetail(imdbId, posterUrl), imdbId, poster)
     }
 
     // Cleans up ViewBinding reference to prevent memory leaks
     override fun onDestroyView() {
         super.onDestroyView()
+        panel = null
         _binding = null
     }
 
     companion object {
         const val SECTION_TOP = "top10"
+        private const val UNDER_TWO = "under-two-hours"
     }
 }

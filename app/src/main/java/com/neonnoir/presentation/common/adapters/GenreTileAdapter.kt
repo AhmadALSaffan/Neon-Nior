@@ -1,10 +1,10 @@
 package com.neonnoir.presentation.common.adapters
 
-import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.annotation.DrawableRes
+import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -38,42 +38,33 @@ class GenreTileAdapter(
 
     inner class ViewHolder(private val binding: ItemGenreTileBinding) : RecyclerView.ViewHolder(binding.root) {
 
-        // Shows the full-colour cover, the genre-tinted fade, its icon badge and title
+        // Shows the cover under a genre-tinted fade, its icon and title
         fun bind(item: GenreItem) {
             val style = styleFor(item)
             binding.tvGenreLabel.text = style.title
             binding.ivGenreIcon.setImageResource(style.icon)
             binding.ivGenreBg.loadPoster(item.coverUrl)
+            val shade = ColorUtils.blendARGB(style.accent, ContextCompat.getColor(binding.root.context, R.color.surface), 0.72f)
             binding.vTint.background = GradientDrawable(
                 GradientDrawable.Orientation.BOTTOM_TOP,
-                intArrayOf(
-                    ColorUtils.setAlphaComponent(blend(style.accent, Color.BLACK, 0.55f), 0xF2),
-                    ColorUtils.setAlphaComponent(blend(style.accent, Color.BLACK, 0.4f), 0x80),
-                    Color.TRANSPARENT
-                )
+                intArrayOf(ColorUtils.setAlphaComponent(shade, 0xF5), ColorUtils.setAlphaComponent(shade, 0xB0), ColorUtils.setAlphaComponent(shade, 0x40))
             )
-            binding.badge.background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(ColorUtils.setAlphaComponent(style.accent, 0xB3))
-            }
+            binding.ivGenreIcon.setColorFilter(style.accent)
             binding.root.contentDescription = "${style.title} genre"
             binding.root.setOnClickListener { onGenreClick(item.keyword) }
         }
     }
 
-    // Picks the title, accent colour and icon for a genre keyword
+    // Picks the title, light and icon for a genre keyword
     private fun styleFor(item: GenreItem): GenreStyle = when (item.keyword.lowercase()) {
-        "sci-fi" -> GenreStyle("Sci-Fi", 0xFF3FA9F5.toInt(), R.drawable.ic_genre_rocket)
-        "horror" -> GenreStyle("Horror", 0xFFD6263A.toInt(), R.drawable.ic_genre_ghost)
-        "drama" -> GenreStyle("Drama", 0xFFE0A93B.toInt(), R.drawable.ic_mood_mask)
-        "action" -> GenreStyle("Action", 0xFFFF6B2C.toInt(), R.drawable.ic_genre_flame)
-        "thriller" -> GenreStyle("Thriller", 0xFF8E6CFF.toInt(), R.drawable.ic_genre_knife)
-        "noir" -> GenreStyle("Neo-noir", 0xFFE83E8C.toInt(), R.drawable.ic_mood_city)
-        else -> GenreStyle(item.label.lowercase().replaceFirstChar { it.uppercase() }, 0xFFD6263A.toInt(), R.drawable.ic_film)
+        "sci-fi" -> GenreStyle("Sci-Fi", 0xFF8FC7EA.toInt(), R.drawable.ic_genre_rocket)
+        "horror" -> GenreStyle("Horror", 0xFF72BFAA.toInt(), R.drawable.ic_genre_ghost)
+        "drama" -> GenreStyle("Drama", 0xFFE8CF72.toInt(), R.drawable.ic_mood_mask)
+        "action" -> GenreStyle("Action", 0xFFFF8A5C.toInt(), R.drawable.ic_genre_flame)
+        "thriller" -> GenreStyle("Thriller", 0xFFAE98F2.toInt(), R.drawable.ic_genre_knife)
+        "noir" -> GenreStyle("Neo-noir", 0xFFF266AC.toInt(), R.drawable.ic_mood_city)
+        else -> GenreStyle(item.label.lowercase().replaceFirstChar { it.uppercase() }, 0xFFFF6B3D.toInt(), R.drawable.ic_film)
     }
-
-    // Mixes two colours, used to darken each accent for the fade
-    private fun blend(a: Int, b: Int, ratio: Float): Int = ColorUtils.blendARGB(a, b, ratio)
 
     class DiffCallback : DiffUtil.ItemCallback<GenreItem>() {
 

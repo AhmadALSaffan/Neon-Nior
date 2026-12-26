@@ -5,128 +5,128 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="24dp"
-    android:background="@color/surface_container">
+    android:paddingBottom="20dp"
+    android:paddingEnd="20dp"
+    android:paddingStart="20dp"
+    android:paddingTop="10dp">
 
-    <!-- Handle bar -->
     <View
-        android:layout_width="40dp"
+        android:layout_width="36dp"
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
-        android:layout_marginBottom="20dp"
-        android:background="@drawable/shape_dot"
-        android:backgroundTint="@color/outline_variant" />
+        android:background="@drawable/bg_sheet_handle" />
 
-    <!-- Title -->
     <TextView
+        style="@style/TextAppearance.NeonNoir.HeadlineLarge"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Write a Review"
-        android:textColor="@color/on_surface"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="20dp" />
-
-    <!-- Star rating selector -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="YOUR RATING"
-        android:textColor="@color/on_surface_variant"
-        android:textSize="11sp"
-        android:letterSpacing="0.1"
-        android:layout_marginBottom="12dp" />
+        android:layout_marginTop="18dp"
+        android:text="Your review" />
 
     <LinearLayout
-        android:layout_width="wrap_content"
+        android:id="@+id/row_stars"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginBottom="24dp">
+        android:layout_marginTop="14dp"
+        android:gravity="center"
+        android:orientation="horizontal">
 
         <ImageButton
             android:id="@+id/ib_star1"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="@android:color/transparent"
-            android:src="@drawable/ic_star"
+            style="@style/Widget.NeonNoir.Pressable"
+            android:layout_width="0dp"
+            android:layout_height="60dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_button_quiet"
             android:contentDescription="1 star"
-            app:tint="@color/outline_variant" />
+            android:padding="11dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_star"
+            app:tint="@color/surface_bright" />
 
         <ImageButton
             android:id="@+id/ib_star2"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="@android:color/transparent"
-            android:src="@drawable/ic_star"
+            style="@style/Widget.NeonNoir.Pressable"
+            android:layout_width="0dp"
+            android:layout_height="60dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_button_quiet"
             android:contentDescription="2 stars"
-            app:tint="@color/outline_variant" />
+            android:padding="11dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_star"
+            app:tint="@color/surface_bright" />
 
         <ImageButton
             android:id="@+id/ib_star3"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="@android:color/transparent"
-            android:src="@drawable/ic_star"
+            style="@style/Widget.NeonNoir.Pressable"
+            android:layout_width="0dp"
+            android:layout_height="60dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_button_quiet"
             android:contentDescription="3 stars"
-            app:tint="@color/outline_variant" />
+            android:padding="11dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_star"
+            app:tint="@color/surface_bright" />
 
         <ImageButton
             android:id="@+id/ib_star4"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="@android:color/transparent"
-            android:src="@drawable/ic_star"
+            style="@style/Widget.NeonNoir.Pressable"
+            android:layout_width="0dp"
+            android:layout_height="60dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_button_quiet"
             android:contentDescription="4 stars"
-            app:tint="@color/outline_variant" />
+            android:padding="11dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_star"
+            app:tint="@color/surface_bright" />
 
         <ImageButton
             android:id="@+id/ib_star5"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="@android:color/transparent"
-            android:src="@drawable/ic_star"
+            style="@style/Widget.NeonNoir.Pressable"
+            android:layout_width="0dp"
+            android:layout_height="60dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_button_quiet"
             android:contentDescription="5 stars"
-            app:tint="@color/outline_variant" />
-
+            android:padding="11dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_star"
+            app:tint="@color/surface_bright" />
     </LinearLayout>
-
-    <!-- Review text input -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="YOUR REVIEW"
-        android:textColor="@color/on_surface_variant"
-        android:textSize="11sp"
-        android:letterSpacing="0.1"
-        android:layout_marginBottom="8dp" />
 
     <EditText
         android:id="@+id/et_review_text"
+        style="@style/Widget.NeonNoir.Field"
         android:layout_width="match_parent"
-        android:layout_height="120dp"
-        android:background="@drawable/bg_input_default"
+        android:layout_height="148dp"
+        android:layout_marginTop="14dp"
         android:gravity="top|start"
-        android:hint="Share your thoughts about this film..."
+        android:hint="What stayed with you?"
         android:inputType="textMultiLine|textCapSentences"
-        android:minLines="4"
-        android:padding="12dp"
-        android:textColor="@color/on_surface"
-        android:textColorHint="@color/on_surface_variant"
-        android:textSize="14sp"
-        android:layout_marginBottom="24dp" />
+        android:lineSpacingMultiplier="1.2"
+        android:maxLines="20"
+        android:paddingBottom="16dp"
+        android:paddingTop="16dp"
+        android:textAlignment="viewStart"
+        android:textDirection="firstStrong" />
 
-    <!-- Submit button — backgroundTint must be @null to let custom gradient show -->
+    <TextView
+        android:id="@+id/tv_error"
+        style="@style/TextAppearance.NeonNoir.BodySmall"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:textColor="@color/error"
+        android:visibility="gone" />
+
     <Button
         android:id="@+id/btn_submit_review"
+        style="@style/Widget.NeonNoir.Button"
         android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:background="@drawable/bg_button_primary"
-        app:backgroundTint="@null"
-        android:text="SUBMIT REVIEW"
-        android:textColor="@color/on_primary"
-        android:textSize="14sp"
-        android:textStyle="bold"
-        android:letterSpacing="0.06"
-        android:layout_marginBottom="8dp" />
-
+        android:layout_height="@dimen/button_height"
+        android:layout_marginTop="16dp"
+        android:text="Post review" />
 </LinearLayout>

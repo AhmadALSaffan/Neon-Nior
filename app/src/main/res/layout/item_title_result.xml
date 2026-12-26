@@ -1,95 +1,77 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Title search result: poster, highlighted title, year · type · runtime · genre, rating -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="10dp"
-    android:background="@drawable/bg_auth_field"
-    android:foreground="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:padding="12dp">
+    android:paddingBottom="8dp"
+    android:paddingTop="8dp"
+    android:stateListAnimator="@animator/press">
 
     <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card_poster"
         style="@style/Widget.NeonNoir.PosterCard"
-        android:layout_width="64dp"
-        android:layout_height="96dp"
-        app:cardElevation="0dp">
+        android:layout_width="68dp"
+        android:layout_height="102dp"
+        app:cardCornerRadius="10dp">
 
         <ImageView
             android:id="@+id/iv_poster"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:contentDescription="@null"
-            android:scaleType="centerCrop"
-            tools:src="@tools:sample/backgrounds/scenic" />
-
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop" />
     </com.google.android.material.card.MaterialCardView>
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="14dp"
+        android:layout_marginStart="16dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
         <TextView
             android:id="@+id/tv_title"
+            style="@style/TextAppearance.NeonNoir.HeadlineSmall"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:maxLines="2"
-            style="@style/TextAppearance.NeonNoir.HeadlineSmall"
-            tools:text="Inception" />
+            android:maxLines="2" />
 
         <TextView
             android:id="@+id/tv_meta"
+            style="@style/TextAppearance.NeonNoir.BodySmall"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="3dp"
             android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="@color/on_surface_variant"
-            style="@style/TextAppearance.NeonNoir.LabelSmall"
-            tools:text="2010 · Movie · 2h 28m · Sci-Fi" />
-
-        <LinearLayout
-            android:id="@+id/layout_rating"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <ImageView
-                android:layout_width="12dp"
-                android:layout_height="12dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_star_small"
-                app:tint="@color/primary" />
-
-            <TextView
-                android:id="@+id/tv_rating"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                style="@style/TextAppearance.NeonNoir.LabelMedium"
-                tools:text="8.8" />
-
-        </LinearLayout>
-
+            android:maxLines="2" />
     </LinearLayout>
 
-    <ImageView
-        android:layout_width="20dp"
-        android:layout_height="20dp"
-        android:layout_marginStart="8dp"
-        android:contentDescription="@null"
-        android:rotation="180"
-        android:src="@drawable/ic_arrow_back"
-        app:tint="@color/secondary_fixed_dim" />
+    <LinearLayout
+        android:id="@+id/layout_rating"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
+        <ImageView
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_star"
+            app:tint="@color/primary" />
+
+        <TextView
+            android:id="@+id/tv_rating"
+            style="@style/TextAppearance.NeonNoir.LabelMedium"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="5dp" />
+    </LinearLayout>
 </LinearLayout>

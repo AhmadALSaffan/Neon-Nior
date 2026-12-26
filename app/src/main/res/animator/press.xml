@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every tappable thing answers the finger: quick in, softer out, interruptible -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true" android:state_enabled="true">
+        <set>
+            <objectAnimator android:propertyName="scaleX" android:duration="110" android:valueTo="0.965" android:interpolator="@interpolator/ease_out" />
+            <objectAnimator android:propertyName="scaleY" android:duration="110" android:valueTo="0.965" android:interpolator="@interpolator/ease_out" />
+        </set>
+    </item>
+    <item>
+        <set>
+            <objectAnimator android:propertyName="scaleX" android:duration="260" android:valueTo="1" android:interpolator="@interpolator/ease_out" />
+            <objectAnimator android:propertyName="scaleY" android:duration="260" android:valueTo="1" android:interpolator="@interpolator/ease_out" />
+        </set>
+    </item>
+</selector>

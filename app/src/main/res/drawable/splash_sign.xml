@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The sign switching on: the tube draws itself, then its core and glow catch -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M44,66V37.5c0,-3.6 4.6,-5 6.6,-2L65.4,63.5c2,3 6.6,1.6 6.6,-2V33" android:strokeColor="@color/logo_shadow" android:strokeWidth="5.5" android:strokeAlpha="1" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M36,73V44.5c0,-3.6 4.6,-5 6.6,-2L57.4,70.5c2,3 6.6,1.6 6.6,-2V40" android:strokeColor="@color/surface" android:strokeWidth="12" android:strokeAlpha="1" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:name="glow" android:pathData="M36,73V44.5c0,-3.6 4.6,-5 6.6,-2L57.4,70.5c2,3 6.6,1.6 6.6,-2V40" android:strokeColor="@color/primary" android:strokeWidth="14" android:strokeAlpha="0" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:name="tube" android:trimPathEnd="0" android:pathData="M36,73V44.5c0,-3.6 4.6,-5 6.6,-2L57.4,70.5c2,3 6.6,1.6 6.6,-2V40" android:strokeColor="@color/primary" android:strokeWidth="6.2" android:strokeAlpha="1" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:name="core" android:pathData="M36,73V44.5c0,-3.6 4.6,-5 6.6,-2L57.4,70.5c2,3 6.6,1.6 6.6,-2V40" android:strokeColor="#FFE3D8" android:strokeWidth="1.6" android:strokeAlpha="0" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        </vector>
+    </aapt:attr>
+    <target android:name="tube">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:duration="440" android:valueFrom="0" android:valueTo="1" android:interpolator="@interpolator/ease_in_out" />
+        </aapt:attr>
+    </target>
+    <target android:name="core">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="strokeAlpha" android:startOffset="360" android:duration="240" android:valueFrom="0" android:valueTo="0.95" android:interpolator="@interpolator/ease_out" />
+        </aapt:attr>
+    </target>
+    <target android:name="glow">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="strokeAlpha" android:startOffset="360" android:duration="260" android:valueFrom="0" android:valueTo="0.2" android:interpolator="@interpolator/ease_out" />
+        </aapt:attr>
+    </target>
+</animated-vector>

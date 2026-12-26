@@ -11,8 +11,8 @@
 [![OMDB API](https://img.shields.io/badge/API-OMDB-81ECFF?style=flat-square)](https://www.omdbapi.com/)
 [![Firebase](https://img.shields.io/badge/Auth-Firebase-FFCA28?style=flat-square&logo=firebase&logoColor=black)](https://firebase.google.com/)
 [![Release](https://img.shields.io/github/v/release/AhmadALSaffan/Neon-Nior?style=flat-square&color=FF6B3D)](https://github.com/AhmadALSaffan/Neon-Nior/releases/latest)
-[![RAG](https://img.shields.io/badge/RAG-Grounded%20itineraries-0F766E?style=flat-square&logo=databricks&logoColor=white)](#rag-grounded-itineraries)
-[![Languages](https://img.shields.io/badge/Mood%20search-English%20%C2%B7%20%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-1B1B1A?style=flat-square)](#rag-grounded-itineraries)
+[![RAG](https://img.shields.io/badge/RAG-Grounded%20mood%20search-0F766E?style=flat-square&logo=databricks&logoColor=white)](#rag-mood-discovery)
+[![Languages](https://img.shields.io/badge/Mood%20search-English%20%C2%B7%20%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-1B1B1A?style=flat-square)](#rag-mood-discovery)
 
 </div>
 <div align="center">
@@ -76,7 +76,7 @@
 - 🔐 **Authentication** — **Continue with Google** first (Credential Manager → Firebase), then email sign-up and sign-in, password reset by email, and optional two-step verification with an authenticator app; guests can still browse without an account
 - 🎬 **Curated Home Screen** — A swipeable hero that lights the page, a mood picker with its shelf, your watchlist, and recently viewed films
 - 🔍 **Search** — Real-time movie/series search with 400ms debounce and Paging 3
-- 🧭 **Discover by mood** *(new)* — Describe a mood in Arabic or English ("بدي فيلم غموض بأجواء شتوية وأقل من ساعتين") and get ranked movie cards from the curated catalog, each with its runtime and a short, spoiler-free reason built only from that movie's record. Runtime and year limits are strict filters. [More below](#rag-grounded-itineraries).
+- 🧭 **Discover by mood** *(new)* — Describe a mood in Arabic or English ("بدي فيلم غموض بأجواء شتوية وأقل من ساعتين") and get ranked movie cards from the curated catalog, each with its runtime and a short, spoiler-free reason built only from that movie's record. Runtime and year limits are strict filters. [More below](#rag-mood-discovery).
 - 🎞️ **Detail Screen** — Full plot, cast, runtime, IMDb rating, genre chips, and poster
 - 📚 **Watchlist** — Add/remove movies, persisted locally via Room Database
 - 🕒 **History** — View and manage your recently browsed titles
@@ -85,67 +85,73 @@
 
 ---
 
-<a id="rag-grounded-itineraries"></a>
+<a id="rag-mood-discovery"></a>
 
 ## RAG: grounded mood discovery
 
-Discover by mood uses **retrieval-augmented generation (RAG)** over the app's own curated catalog. Retrieval finds the matching records first. Each card's reason is then generated only from that record: its mood tags, genres, runtime and year. Everything runs on the phone from a bundled snapshot, with no language model in the loop and no OMDb call per search, so nothing in an answer can be invented.
+Describe how tonight should feel, in Arabic or English, and get ranked films with a short reason for each. It is **retrieval-augmented generation (RAG)** without a language model: the app retrieves matching records from its own catalog, then builds each reason only from the facts in that record. Everything runs on the phone, works offline and makes no OMDb call to rank films, and no reason can cite something the record doesn't say.
 
-| ع · the user story | Left out by the 2-hour limit | English, night-city | Every match filtered out |
+| Arabic request | Left out by the 2-hour limit | English request | Every match over the limit |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/discovery/screenshots/ar-user-story.png" width="190"> | <img src="docs/discovery/screenshots/ar-left-out.png" width="190"> | <img src="docs/discovery/screenshots/en-night-city.png" width="190"> | <img src="docs/discovery/screenshots/en-all-filtered.png" width="190"> |
+| <img src="docs/discovery/screenshots/ar-user-story.jpg" width="190" alt="Arabic request for a wintry mystery under two hours, with Arabic reasons"> | <img src="docs/discovery/screenshots/ar-left-out.jpg" width="190" alt="Films left out because they run longer than two hours"> | <img src="docs/discovery/screenshots/en-night-city.jpg" width="190" alt="Neon-lit night-city thriller under two hours, with strong and partial matches"> | <img src="docs/discovery/screenshots/en-all-filtered.jpg" width="190" alt="Epic fantasy under 90 minutes: no result, with the films the limit removed"> |
 
-**How it works** (`app/src/main/java/com/neonnoir/domain/discovery/`)
+**Where to find it:** the mood picker on Home and its *See all* page (**Discover by mood**), or **Search → By mood**, where the decade and runtime chips add strict limits.
 
-1. **The catalog**: every IMDb ID in `Editorial.kt` (the Home rows, the genre covers, and a new 33-title mood shelf), **49 titles** in total. `tools/discovery/build_catalog.py` fetches each title from OMDb once, caches the responses on disk and throttles requests (49 requests on the first run, 0 after that). It merges hand-curated mood tags from `tools/discovery/mood_tags.json` and writes `app/src/main/assets/discovery/catalog.json`. The app loads this file once per process and keeps the index in memory, the same caching pattern as `MovieRepositoryImpl`.
-2. **Read the request**: runtime and year limits are read first, in Arabic or English, including Arabic-Indic digits, prefixes like "و" and "بـ", and phrasings such as "أقل من ساعتين", "ساعة ونص", "under 2h", "2 hours or less", "from the 2010s", "قبل ٢٠١٠" and "من التسعينات". The rest of the request is mood text.
-3. **Retrieve by meaning**: a bilingual concept lexicon (49 concepts) links words such as *snowy*, *شتوية* and *ثلج* to *wintry*, or *whodunit* and *غموض* to *mystery*. A record's concepts come from its mood tags (weight 1.0), its OMDb genres (0.7) and words in its synopsis (0.35). Related concepts count at a reduced weight; for example, a request for mystery matches an investigation tag at 0.6. Rarer concepts count for more (IDF). A record must cover at least half of the request's concepts. There are no embeddings, so retrieval stays deterministic and explainable over a small catalog.
-4. **Apply hard filters**: runtime and year limits are checked against the structured metadata, never against mood, and they are identical whichever ranker runs.
-   - **"Under two hours" means strictly less than 120 minutes**, so *Collateral* (exactly 120 min) is left out.
-   - **A record with unknown runtime is excluded** whenever a runtime limit is set.
-5. **Explain only from the record**: each card shows the title, poster, runtime and IMDb ID straight from the retrieved record. Its reason is assembled from the record's own tags, genres, runtime and year, in the request's language. It never quotes the synopsis, so it stays spoiler-free. `ExplanationCheck` verifies every cited tag, genre, match, runtime and limit against the record, and flags any five-word run copied from the synopsis. Each card opens the existing movie detail screen.
+### How it works
 
-**Edge cases.** The app handles each of these and says so on screen:
+```mermaid
+flowchart LR
+    A["Request<br/>Arabic or English"] --> B["Read limits<br/>runtime, year"]
+    A --> C["Read mood<br/>49 concepts"]
+    C --> D["Retrieve<br/>49 bundled films"]
+    D --> E["Apply strict limits"]
+    B --> E
+    E -->|fits| F["Rank, then explain<br/>from the record"]
+    E -->|over the limit| G["Left out by<br/>your limits"]
+```
 
-- strong mood matches removed by a limit ("Left out by your limits: The Hateful Eight · 2h 48m, outside runtime < 120 min");
-- every match filtered out (an empty state that lists what the limits removed);
-- a request with no mood the lexicon knows ("tarantino vibes"), which gets an empty state with words to try;
-- partial matches, labeled as partial with what is missing ("Partial match: wintry, but not tagged mystery");
-- a catalog that cannot be read, which shows an error state with *Try again* (the next try reloads it).
+1. **Read the limits.** Runtime and year come first, in either language: "under 2h", "from the 2010s", "أقل من ساعتين", "قبل ٢٠١٠". The rest of the request is the mood.
+2. **Retrieve by meaning.** A bilingual lexicon of 49 concepts links words such as *snowy*, *شتوية* and *ثلج* to *wintry*. A film's concepts come from its mood tags (weight 1.0), genres (0.7) and synopsis (0.35). Related concepts count for less, rarer ones for more, and a film must cover at least half of the request. There are no embeddings, so the same request always gives the same answer.
+3. **Apply the limits strictly.** They are checked against the film's data, never its mood. "Under two hours" means less than 120 minutes, so *Collateral* (exactly 120) is left out, and so is any film with an unknown runtime.
+4. **Explain from the record.** Each reason uses only that film's tags, genres, runtime and year, in the language of the request. In the tests, `ExplanationCheck` compares every claim with the record and flags any five words in a row copied from the synopsis, to avoid spoilers.
 
-The card follows the request's language: Arabic reasons for Arabic requests, English for English.
+The code is in [`domain/discovery/`](app/src/main/java/com/neonnoir/domain/discovery). The catalog is built once by [`build_catalog.py`](tools/discovery/build_catalog.py) from OMDb data and [hand-written mood tags](tools/discovery/mood_tags.json), and ships inside the app.
 
-**Demo and evaluation**, reproducible from the dated snapshot (no network):
+### When there is no perfect answer
+
+| Case | What the app shows |
+|---|---|
+| Only part of the mood fits | A *Partial match* label and what is missing: "night-city, but not tagged suspense" |
+| Good matches break a limit | *Left out by your limits*, with each film and the reason |
+| Every match breaks a limit | An empty page. Discover also lists the films the limit removed |
+| No mood it knows ("tarantino vibes") | An empty page with words to try |
+| The catalog can't be read | An error with *Try again* |
+
+### Results
+
+Measured on 16 labelled requests, 6 of them in Arabic, against a plain keyword search (BM25) with the same limits:
+
+| Top 5 results | Keyword | Mood search |
+|---|:---:|:---:|
+| Precision | 0.43 | **0.59** |
+| Recall (capped at 5) | 0.75 | **0.93** |
+| Ranking quality (nDCG) | 0.73 | **0.94** |
+| First good result (MRR) | 0.78 | **1.00** |
+| Requests with no result | 2 | **0** |
+| Results that break a limit | 0 | 0 |
+
+All 18 reasons in the [demo](docs/discovery/demo.md) are supported by their record. The [full report](docs/discovery/eval-report.md) covers each request. Both files are written by the tests, which fail if a file is out of date:
 
 ```bash
 ./gradlew :app:testDebugUnitTest --tests "com.neonnoir.discovery.*"
 ```
 
-- [`docs/discovery/demo.md`](docs/discovery/demo.md) runs three requests:
-  - the Arabic user story: *The Thing*, *Wind River*, *Murder on the Orient Express* and *Fargo*, all under 120 minutes. *The Hateful Eight* (168 min), *Prisoners* and *The Girl with the Dragon Tattoo* are strong mood matches left out by runtime;
-  - *"A neon-lit night-city thriller under 2 hours"*, where *Collateral*, a strong match, is left out at exactly 120 minutes;
-  - *"mind-bending mystery from the 2010s"*, where *Memento* and *The Prestige* are left out by year.
-- [`docs/discovery/eval-report.md`](docs/discovery/eval-report.md) compares keyword ranking (BM25 over the records' literal words) with semantic ranking (the concept lexicon), using **identical hard filters**, on a labeled set ([`eval-set.json`](app/src/test/resources/discovery/eval-set.json)) of 16 requests, 6 of them in Arabic:
+### Limits
 
-| Metric (top 5) | Keyword | Semantic |
-|---|---|---|
-| Precision@5 | 0.43 | 0.59 |
-| Recall@5 (capped at 5) | 0.75 | 0.93 |
-| nDCG@5 | 0.73 | 0.94 |
-| MRR | 0.78 | 1.00 |
-| Requests with no results | 2 | 0 |
-| Results breaking a hard filter | 0 | 0 |
-| Explanations supported by their record (demo) | — | 18/18 |
-
-Both reports are regenerated by the tests and fail the build if the checked-in copy is stale (`UPDATE_DISCOVERY_DOCS=1` rewrites them).
-
-**Limits.**
-
-- The catalog has 49 titles, and I labeled the evaluation set myself, the same person who wrote the mood tags and the lexicon. These scores are a regression check, not a benchmark, and the semantic ranker's lead is partly built in.
-- One relation weight (neo-noir toward night-city) and the strong-match threshold were adjusted after reading these same outputs.
-- "Meaning" is limited to the concept lexicon. A word outside it only matches literally, and vague words like "short" or "قصير" do not set a limit.
-- The snapshot is dated (see `snapshotDate` in `catalog.json`). Re-run the build script to refresh it; the curated tags are not refreshed automatically.
-- The interface text is in English; the reasons follow the request's language.
+- **It is a regression check, not a benchmark.** The catalog has 49 films, and I wrote the mood tags, the lexicon and the test labels myself, so part of the lead is built in. I also adjusted one relation weight and the strong-match threshold after seeing these results.
+- **It only knows its 49 concepts.** Vague words such as "short" or "قصير" do not set a limit.
+- **The catalog is a snapshot** from 13 November 2026. Run the build script again to refresh it; mood tags are added by hand.
+- **The interface is in English.** Only the reasons follow the language of the request.
 
 ---
 
@@ -336,7 +342,7 @@ The Home screen is powered by a hardcoded editorial list of IMDb IDs — no back
 | Trending | Blade Runner 2049, Interstellar, Avengers: Endgame, The Matrix, The Dark Knight, Guardians of the Galaxy |
 | Recently Added | Inception, Pulp Fiction, The Prestige, Fellowship of the Ring, Return of the King |
 | Genre Tiles | SCI-FI · HORROR · DRAMA · ACTION · THRILLER · NEO-NOIR |
-| Mood shelf (`DISCOVERY_IDS`) | 33 extra titles (Fargo, Wind River, The Thing, Collateral, Arrival…) indexed with every ID above for [mood discovery](#rag-grounded-itineraries) |
+| Mood shelf (`DISCOVERY_IDS`) | 33 extra titles (Fargo, Wind River, The Thing, Collateral, Arrival…) indexed with every ID above for [mood discovery](#rag-mood-discovery) |
 
 ---
 
